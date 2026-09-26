@@ -77,13 +77,16 @@ public class TokenClassInteger implements TokenRecognizer {
             String result = input.substring(startIndex, index);
             
             try {
-                // C64 Integers are 16-bit signed values (-32768 to 32767)
-                // Note: Line numbers are 0-65535, but variables use signed 16-bit.
+                // A whole-number literal counts as an integer when its magnitude fits in
+                // 16 bits unsigned (0-65535): the C64 address space used by POKE, PEEK,
+                // SYS and WAIT (e.g. 53280, 54272), and the line-number range. The
+                // -32768..32767 limit only applies to integer variables (A%), not to
+                // literals, so larger values like 53280 are not an overflow. Anything
+                // beyond 65535 is left to the float recognizer.
                 long val = Long.parseLong(result);
 
-                if (val < -32768 || val > 32767) {
-                    System.err.println("Warning: C64 ?OVERFLOW ERROR (Integer out of range)");
-                    return null; 
+                if (Math.abs(val) > 65535) {
+                    return null;
                 }
 
             }

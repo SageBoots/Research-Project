@@ -7,7 +7,9 @@ public class TokenClassIntegerTest {
         // 1. Standard Positive Integers
         test(recognizer, "123", "Standard Positive");
         test(recognizer, "0", "Zero");
-        test(recognizer, "32767", "Maximum Positive Bound");
+        test(recognizer, "32767", "Signed 16-bit Maximum");
+        test(recognizer, "53280", "Hardware Address (VIC)");
+        test(recognizer, "65535", "Maximum Bound (16-bit)");
 
         // 2. Standard Negative Integers
         test(recognizer, "-123", "Standard Negative");
@@ -17,9 +19,9 @@ public class TokenClassIntegerTest {
         test(recognizer, "+500", "Explicit Positive Sign");
         test(recognizer, "007", "Leading Zeros");
 
-        // 4. Overflow Tests (Outside 16-bit signed range)
-        test(recognizer, "32768", "Positive Overflow (32767 + 1)");
-        test(recognizer, "-32769", "Negative Overflow (-32768 - 1)");
+        // 4. Out-of-range Tests (magnitude above 65535 is left to the float recognizer)
+        test(recognizer, "65536", "Out of Range (65535 + 1)");
+        test(recognizer, "-65536", "Out of Range (-65535 - 1)");
         test(recognizer, "99999", "Large Out of Range");
 
         // 5. Invalid Numeric Formats (For Integers)

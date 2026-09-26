@@ -2,269 +2,474 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
-import java.util.regex.*;
+import java.util.stream.*;
 
 /**
  * GameProfiler
  * ------------
- * Builds a "Game" category profile the same way CorpusProfiler builds author
- * profiles: extract a small set of concrete, explainable signals from every
- * program, aggregate them across a labelled set, and score any given program
- * against that aggregate.
+ * Builds a "Game" category profile from the data points BasicAnalyzer extracts, and
+ * scores any program against it.
  *
- * The 14 files the user confirmed as games (from the source repo's own
- * categorisation) are the positive-label set. There is no equivalent negative
- * ground truth, so a negative set is inferred from program titles/content
- * that are unambiguously non-game utilities (disk tools, checksummers, text
- * editors, terminal programs, hardware/monitor tools, BASIC extensions) --
- * this inference is mine, not sourced from the repo, and is flagged as such
- * in the report.
+ * Every signal in the profile is a value from AnalysisMetrics -- the same numbers the
+ * style-analysis report prints -- computed with every AnalysisConfig group enabled. Counts
+ * are divided by the analyzer's own token or line totals so long and short listings are
+ * comparable; nothing is measured that the analyzer does not already search for.
  *
- * Signals are computed by regex over the raw source text rather than the
- * Lexer's token stream, so the classifier still works on the one confirmed
- * game (Invaders.txt) that uses a non-standard PROC/EXEC compiler dialect
- * the Lexer can't tokenize cleanly.
+ * The frequency maps the analyzer produces (command frequencies, comment and string word
+ * dictionaries, variable letter preference) are used as whole distributions: each program
+ * gets (cosine similarity to the average game map) - (cosine similarity to the average
+ * non-game map).
+ *
+ * Profile:  for every data point, the mean and spread among the labelled games and the
+ *           labelled non-games. Its weight is the standardised difference between the two
+ *           group means (|Cohen's d|), so a data point that barely separates the groups
+ *           contributes almost nothing, whatever its units.
+ * Score:    for every data point, where the program's value sits between the non-game
+ *           mean (0) and the game mean (1), clamped to [0, 1]; the score is the
+ *           weight-averaged position. Programs at or above the threshold (midpoint of the
+ *           two groups' average training scores) are predicted Game.
+ *
+ * Labels:   every file in the corpus "Games" folder is a game (source-repo ground truth).
+ *           The non-game set is a curated list of utilities (LABEL_NOT_GAME). Everything
+ *           else in the corpus is unlabelled and only scored.
  */
 public class GameProfiler
 {
-    static final Set<String> LABEL_GAME = new HashSet<>(Arrays.asList(
-        "Apocalypse_Now.txt", "Crown_No1.txt", "Fight_like_in_Ancient_Rome.txt", "PAC-BOY_data.txt",
-        "Space_Invaders.txt", "Brain_training_with_Supermemory.txt", "Driving_SImulator.txt",
-        "Emergency_Landing.txt", "Hot_Wheels.txt", "Invaders.txt", "Mastermind_as_a_4-line_poem.txt",
-        "PAC-BOY.txt", "Playing_in_the_third_dimension.txt", "Race_without_a_helmet.txt"
-    ));
+    // =====================================================================================
+    // Labelled corpus
+    // =====================================================================================
 
-    // Inferred by title/content, NOT source-repo ground truth -- see class javadoc.
-    static final Set<String> LABEL_NOT_GAME = new HashSet<>(Arrays.asList(
-        "Floppy_Disk_Master.txt", "Internal_floppy_disk.txt", "Checksum_C64", "Checksum_VC20",
-        "New_check_number_64.txt", "toolkit_1.txt", "toolkit_2.txt", "View_BAM.txt",
-        "Save_machine_programs_to_diskette.txt", "Save_machine_programs_to_diskette.xt",
-        "Copy_program_for_relative_files.txt", "Copy_with_ease-_Super_Copy.txt",
-        "List_and_deletion_protection_made_easy.txt", "Floppy_Lister.txt",
-        "Track_18_-_Organizing_the_chaos.txt", "RAM_floppy.txt", "File_protect.txt",
-        "Software-based_gluing.txt", "Disk_designer.txt", "Floppy_disk_magic.txt",
-        "First_aid_for_the_C64_-_RENEW.txt", "Troubleshooting_made_easy_LIST-STOP.txt",
-        "Read_Error_-_Theory_and_Practice.txt", "The_perfect_disk_sorter.txt",
-        "Autostart_with_reverse_gear_1.txt", "Autostart_with_reverse_gear_2.txt",
-        "Hypra-Load_times_four_1.txt", "Hypra-Load_times_four_2.txt", "Hypra-Load_times_four_3.txt",
-        "News_from_Hypra_Load_Hypra-Perfect.txt", "SMON_Part_3.txt", "SMON_Part_4.txt",
-        "User_port_display.txt", "User_port_keyboard.txt", "Character_editor.txt",
-        "Supersprite_editor.txt", "Image_storage.txt", "HiRes_under_control_1.txt",
-        "HiRes_under_control_2.txt", "Tiny_forth_compiler.txt",
-        "Command_extension_for_Simon_s_Basic_1.txt", "Command_extension_for_Simon_s_Basic_2.txt",
-        "Command_extension_for_Simon_s_Basic_3.txt", "Command_extension_for_Simon_s_Basic_4.txt",
-        "Command_extension_for_Simon_s_Basic_5.txt", "Worktool.txt", "Print_list.txt",
-        "Printing_like_a_painting.txt", "Formatted_listing.txt", "Newsroom_prints_in_German_1.txt",
-        "Newsroom_prints_in_German_2.txt", "Top_Class_Terminal_Program_1.txt",
-        "Top_Class_Terminal_Program_2.txt", "Top_Class_Terminal_Program_3.txt",
-        "Black_on_white_1.txt", "Black_on_white_2.txt", "MSE_-_Typing_made_safe_and_easy.txt",
-        "Typing_made_safe_and_easy.txt", "MSE_-_Cursor_control_made_easy",
-        "The_search_for_synthetic.txt", "VIC_-_The_intelligent_program.txt", "KEYS.txt",
-        "Programmed_LISTing_LISTX-Y_1.txt", "Programmed_LISTing_LISTX-Y_2.txt",
-        "Programmed_LISTing_LISTX-Y_3.txt", "More_about_SYS.txt", "Restore_for_subroutines.txt",
-        "Family_Planning_for_VC20.txt", "From_screen_to_cassette_floppy_disk.txt",
-        "Keyboard_beep.txt", "Competition_Screen_page_Top_programs_on_one_screen_-_X_Equation.txt",
-        "Hex-DATA_machine.txt", "DATA_generator.txt", "Electrical_engineering_drawing_with_the_VC20"
-    ));
+    /** Corpus sub-folder whose files are the confirmed games (positive set). */
+    public static final String GAMES_FOLDER = "Games";
 
-    // ---- signal regexes (raw text, case-insensitive) ------------------------------------
-    static final Pattern GET_RE    = Pattern.compile("(?i)\\bGET#?");
-    static final Pattern INPUT_RE  = Pattern.compile("(?i)\\bINPUT#?");
-    static final Pattern RND_RE    = Pattern.compile("(?i)\\bRND\\b");
-    static final Pattern SHORT_FOR_RE = Pattern.compile(
-        "(?i)FOR\\s*[A-Z][A-Z0-9]*\\s*=\\s*[^:\\n]{1,20}?\\s*:?\\s*NEXT\\b");
+    /**
+     * Non-game comparison set: utilities chosen by title/content (disk tools, checksummers,
+     * editors, terminal programs, hardware tools, BASIC extensions). This is a curated
+     * judgement, not source-repo ground truth.
+     *
+     * Deliberately left out: Floppy Lister.txt and SMON Part 4.txt (hex dumps),
+     * Autostart with reverse gear_2.txt (6502 assembly) -- none of them is BASIC, so the
+     * analyzer's data points say nothing about them -- and Save machine programs to
+     * diskette.xt, a byte-identical duplicate of the .txt file.
+     */
+    public static final Set<String> LABEL_NOT_GAME = Collections.unmodifiableSet(new TreeSet<>(Arrays.asList(
+        "Autostart with reverse gear_1.txt", "Black on white_1.txt", "Black on white_2.txt",
+        "Character editor.txt", "Checksum C64", "Checksum VC20",
+        "Command extension for Simon's Basic_1.txt", "Command extension for Simon's Basic_2.txt",
+        "Command extension for Simon's Basic_3.txt", "Command extension for Simon's Basic_4.txt",
+        "Command extension for Simon's Basic_5.txt",
+        "Competition Screen page Top programs on one screen - X Equation.txt",
+        "Copy program for relative files.txt", "Copy with ease- Super Copy.txt",
+        "DATA generator.txt", "Disk designer.txt",
+        "Electrical engineering drawing with the VC20", "Family Planning for VC20.txt",
+        "File protect.txt", "First aid for the C64 - RENEW.txt", "Floppy Disk Master.txt",
+        "Floppy disk magic.txt", "Formatted listing.txt",
+        "From screen to cassette floppy disk.txt", "Hex-DATA machine.txt",
+        "HiRes under control_1.txt", "HiRes under control_2.txt", "Hypra-Load times four_1.txt",
+        "Hypra-Load times four_2.txt", "Hypra-Load times four_3.txt", "Image storage.txt",
+        "Internal floppy disk.txt", "KEYS.txt", "Keyboard beep.txt",
+        "List and deletion protection made easy.txt", "MSE - Cursor control made easy",
+        "MSE - Typing made safe and easy.txt", "More about SYS.txt", "New check number 64.txt",
+        "News from Hypra Load Hypra-Perfect.txt", "Newsroom prints in German_1.txt",
+        "Newsroom prints in German_2.txt", "Print list.txt", "Printing like a painting.txt",
+        "Programmed LISTing LISTX-Y_1.txt", "Programmed LISTing LISTX-Y_2.txt",
+        "Programmed LISTing LISTX-Y_3.txt", "RAM floppy.txt",
+        "Read Error - Theory and Practice.txt", "Restore for subroutines.txt", "SMON Part 3.txt",
+        "Save machine programs to diskette.txt", "Software-based gluing.txt",
+        "Supersprite editor.txt", "The perfect disk sorter.txt", "The search for synthetic.txt",
+        "Tiny forth compiler.txt", "Top Class Terminal Program_1.txt",
+        "Top Class Terminal Program_2.txt", "Top Class Terminal Program_3.txt",
+        "Track 18 - Organizing the chaos.txt", "Troubleshooting made easy LIST-STOP.txt",
+        "Typing made safe and easy.txt", "User port display.txt", "User port keyboard.txt",
+        "VIC - The intelligent program.txt", "View BAM.txt", "Worktool.txt", "toolkit_1.txt",
+        "toolkit_2.txt"
+    )));
 
-    // Direct literal address: POKE/PEEK (53248 / 53269 / 56320 / ...)
-    static final Pattern DIRECT_ADDR_RE = Pattern.compile("(?i)(POKE|PEEK)\\s*\\(?\\s*(\\d{3,5})");
-    // Symbolic or literal base + small offset: POKEV+21, POKE53248+21, PEEKSI+24
-    static final Pattern OFFSET_ADDR_RE = Pattern.compile(
-        "(?i)(POKE|PEEK)\\s*\\(?\\s*(?:([A-Z]{1,4})|(53248|54272))\\s*\\+\\s*(\\d{1,2})");
+    static final String GAME = "GAME";
+    static final String NOT_GAME = "NOT_GAME";
 
-    static final Pattern VIC_BASE_RE = Pattern.compile("(?i)\\b[A-Z]{1,3}\\s*=\\s*53248\\b");
-    static final Pattern SID_BASE_RE = Pattern.compile("(?i)\\b[A-Z]{1,4}\\s*=\\s*5427[0-9]\\b");
+    // =====================================================================================
+    // Profile features -- the shared analyzer data points (see AnalysisDataPoints)
+    // =====================================================================================
 
-    static final Pattern GAME_VOCAB_RE = Pattern.compile("(?i)\\b(score|highscore|punkte|spiel|spieler|spielfeld|game|" +
-        "play|level|crash|crashes|win|lose|gewonnen|verloren|joystick|taste|tasten|press|gegner|schuss|treffer|leben|" +
-        "angriff|feind|feindlich\\w*|vernicht\\w*|verteidig\\w*|feuer|enemy|monster|invader|invaders|ghost|alien|" +
-        "shoot|fire|bomb|sieger|congratulat|herzlichen|glueck|rekorde)\\b");
-    static final Pattern UTIL_VOCAB_RE = Pattern.compile("(?i)\\b(checksum|pruefsumme|diskette|directory|disk|byte|" +
-        "block|sector|track|device|baud|terminal|editor|compiler|assembler|parameter|backup|format|verify|catalog|" +
-        "filename|kopieren|copy)\\b");
+    static final List<AnalysisDataPoints.DataPoint> FEATURES = AnalysisDataPoints.ALL;
 
-    /** Counts POKE/PEEK hits whose *effective* address (direct literal, or base+offset,
-     *  symbolic or literal base) falls within [lo, hi]. */
-    static int countAddrRange(String text, int lo, int hi)
+    static AnalysisConfig fullConfig()
     {
-        int n = 0;
-        Matcher m = DIRECT_ADDR_RE.matcher(text);
-        while (m.find())
-        {
-            try { int v = Integer.parseInt(m.group(2)); if (v >= lo && v <= hi) n++; } catch (Exception ignored) {}
-        }
-        Matcher m2 = OFFSET_ADDR_RE.matcher(text);
-        while (m2.find())
-        {
-            String litBase = m2.group(3);
-            int base = litBase != null ? Integer.parseInt(litBase) : -1;
-            // only meaningful when the base is a known hardware base (literal 53248/54272);
-            // a bare symbolic base by itself is ambiguous, so it's handled via VIC/SID_BASE_RE instead
-            if (base < 0) continue;
-            try
-            {
-                int off = Integer.parseInt(m2.group(4));
-                int v = base + off;
-                if (v >= lo && v <= hi) n++;
-            }
-            catch (Exception ignored) {}
-        }
-        return n;
+        return AnalysisDataPoints.fullConfig();
     }
 
-    /** Symbolic base+offset (POKEV+21 style) where V was assigned a hardware base earlier
-     *  in the file -- counted once per matching offset occurrence, gated by presence of the
-     *  corresponding base-assignment idiom anywhere in the file. */
-    static int countSymbolicOffset(String text, boolean vicBaseSeen, boolean sidBaseSeen, int loOff, int hiOff, int base)
+    static List<String> uncoveredConfigFlags()
     {
-        if (base == 53248 && !vicBaseSeen) return 0;
-        if (base == 54272 && !sidBaseSeen) return 0;
-        int n = 0;
-        Matcher m = OFFSET_ADDR_RE.matcher(text);
-        while (m.find())
-        {
-            if (m.group(2) == null) continue; // symbolic-base branch only
-            try
-            {
-                int off = Integer.parseInt(m.group(4));
-                if (off >= loOff && off <= hiOff) n++;
-            }
-            catch (Exception ignored) {}
-        }
-        return n;
-    }
-
-    static class Signals
-    {
-        String fileName, title;
-        int lines;
-        double getRate, inputRate, rndRate, shortForRate, spritePtrRate, joystickRate,
-               collisionRate, spriteEnRate, sidBaseRate, vicBaseRate, gameVocabRate, utilVocabRate,
-               getInputLogRatio;
-        double score;
-        boolean predictedGame;
-        String label; // "GAME", "NOT_GAME", or "" (unlabeled)
-    }
-
-    static Signals compute(String fileName, String text)
-    {
-        Signals s = new Signals();
-        s.fileName = fileName;
-        s.title = fileName.replaceAll("\\.[a-zA-Z0-9]+$", "").replace("_", " ");
-        int lines = 0;
-        for (String l : text.split("\n", -1)) if (!l.trim().isEmpty()) lines++;
-        s.lines = Math.max(1, lines);
-
-        int get = count(GET_RE, text), input = count(INPUT_RE, text), rnd = count(RND_RE, text);
-        int shortFor = count(SHORT_FOR_RE, text);
-        boolean vicBase = VIC_BASE_RE.matcher(text).find();
-        boolean sidBase = SID_BASE_RE.matcher(text).find();
-
-        int spritePtr = countAddrRange(text, 2040, 2047);
-        int spriteReg = countAddrRange(text, 53248, 53294)
-                       + countSymbolicOffset(text, vicBase, sidBase, 0, 46, 53248);
-        int collision = countAddrRange(text, 53278, 53279); // subset of spriteReg, tracked separately too
-        int joystick  = countAddrRange(text, 56320, 56322);
-        int sidReg    = countAddrRange(text, 54272, 54296)
-                       + countSymbolicOffset(text, vicBase, sidBase, 0, 24, 54272);
-        int gameVocab = count(GAME_VOCAB_RE, text), utilVocab = count(UTIL_VOCAB_RE, text);
-
-        s.getRate = (double) get / s.lines;
-        s.inputRate = (double) input / s.lines;
-        s.rndRate = (double) rnd / s.lines;
-        s.shortForRate = (double) shortFor / s.lines;
-        s.spritePtrRate = (double) spritePtr / s.lines;
-        s.joystickRate = (double) joystick / s.lines;
-        s.collisionRate = (double) collision / s.lines;
-        s.spriteEnRate = (double) spriteReg / s.lines;
-        s.sidBaseRate = (double) sidReg / s.lines;
-        s.vicBaseRate = vicBase ? 1.0 / s.lines : 0.0;
-        s.gameVocabRate = (double) gameVocab / s.lines;
-        s.utilVocabRate = (double) utilVocab / s.lines;
-        s.getInputLogRatio = Math.log((get + 1.0) / (input + 1.0));
-
-        return s;
-    }
-
-    static int count(Pattern p, String text)
-    {
-        Matcher m = p.matcher(text);
-        int n = 0;
-        while (m.find()) ++n;
-        return n;
-    }
-
-    // ---- weighted-centroid scoring, calibrated from the labelled sets -------------------
-    interface Getter { double get(Signals s); }
-    static class Signal { String name; Getter g; double posMean, negMean, weight; Signal(String n, Getter g){name=n;this.g=g;} }
-
-    static List<Signal> buildSignalDefs()
-    {
-        List<Signal> defs = new ArrayList<>();
-        defs.add(new Signal("GET / line", s -> s.getRate));
-        defs.add(new Signal("INPUT / line", s -> s.inputRate));
-        defs.add(new Signal("RND / line", s -> s.rndRate));
-        defs.add(new Signal("Short delay FOR..NEXT / line", s -> s.shortForRate));
-        defs.add(new Signal("Sprite pointer POKE (2040-2047) / line", s -> s.spritePtrRate));
-        defs.add(new Signal("Joystick PEEK (56320-56322) / line", s -> s.joystickRate));
-        defs.add(new Signal("Sprite collision PEEK (53278/53279) / line", s -> s.collisionRate));
-        defs.add(new Signal("Sprite register access, full VIC range (53248-53294) / line", s -> s.spriteEnRate));
-        defs.add(new Signal("SID register access, full range (54272-54296) / line", s -> s.sidBaseRate));
-        defs.add(new Signal("VIC base assignment (X=53248) / line", s -> s.vicBaseRate));
-        defs.add(new Signal("Game-vocabulary hits / line", s -> s.gameVocabRate));
-        defs.add(new Signal("Utility-vocabulary hits / line", s -> s.utilVocabRate));
-        defs.add(new Signal("log(GET+1 / INPUT+1)", s -> s.getInputLogRatio));
-        return defs;
-    }
-
-    static void calibrate(List<Signal> defs, List<Signals> pos, List<Signals> neg)
-    {
-        for (Signal d : defs)
-        {
-            d.posMean = pos.stream().mapToDouble(d.g::get).average().orElse(0);
-            d.negMean = neg.stream().mapToDouble(d.g::get).average().orElse(0);
-            d.weight = Math.abs(d.posMean - d.negMean);
-        }
-    }
-
-    static double score(Signals s, List<Signal> defs)
-    {
-        double num = 0, den = 0;
-        for (Signal d : defs)
-        {
-            double span = d.posMean - d.negMean;
-            double t = Math.abs(span) < 1e-9 ? 0.5 : (d.g.get(s) - d.negMean) / span; // 0..1-ish position
-            num += d.weight * t;
-            den += d.weight;
-        }
-        return den == 0 ? 0.5 : num / den;
+        return AnalysisDataPoints.uncoveredConfigFlags();
     }
 
     // =====================================================================================
-    // GUI-facing API: classify a single in-editor program against the labelled corpus,
-    // the same pattern CorpusProfiler.identifyAuthorWithCorpus() uses for authorship.
+    // Per-program data
     // =====================================================================================
+
+    static final class Program
+    {
+        final String path;        // relative to the corpus root (or the editor file name)
+        final String title;
+        final String label;       // GAME, NOT_GAME or "" (unlabelled)
+        final AnalysisMetrics metrics;
+        final double[] scalars;                 // per FEATURES index; unused for distributions
+        final List<Map<String, Double>> shares; // per FEATURES index; null for scalars
+        double score, looScore = Double.NaN;
+        boolean looPredictedGame;
+
+        Program(String path, String label, AnalysisMetrics metrics)
+        {
+            this.path = path;
+            this.title = Paths.get(path).getFileName().toString().replaceAll("\\.(txt|xt|bas)$", "");
+            this.label = label;
+            this.metrics = metrics;
+            this.scalars = new double[FEATURES.size()];
+            this.shares = new ArrayList<>();
+            for (int i = 0; i < FEATURES.size(); i++)
+            {
+                AnalysisDataPoints.DataPoint ft = FEATURES.get(i);
+                if (ft.isDistribution())
+                {
+                    scalars[i] = Double.NaN;
+                    shares.add(normalise(ft.frequencies.of(metrics)));
+                }
+                else
+                {
+                    scalars[i] = ft.metric.of(metrics);
+                    shares.add(null);
+                }
+            }
+        }
+
+        boolean isGame() { return GAME.equals(label); }
+    }
+
+    private static Map<String, Double> normalise(Map<?, Integer> counts)
+    {
+        double total = 0;
+        for (Integer v : counts.values()) total += v;
+        Map<String, Double> out = new HashMap<>();
+        if (total <= 0) return out;
+        for (Map.Entry<?, Integer> e : counts.entrySet())
+            out.put(String.valueOf(e.getKey()), e.getValue() / total);
+        return out;
+    }
+
+    /** Lexes a source file into a temporary token stream and runs BasicAnalyzer over it. */
+    static AnalysisMetrics analyzeFile(Path source) throws Exception
+    {
+        Path xml = Files.createTempFile("c64_profile_", ".xml");
+        try
+        {
+            new Lexer().analyze(source.toString(), xml.toString());
+            return BasicAnalyzer.analyze(xml.toString(), source.toString(), fullConfig());
+        }
+        finally
+        {
+            Files.deleteIfExists(xml);
+        }
+    }
+
+    static AnalysisMetrics analyzeSource(String sourceText) throws Exception
+    {
+        Path source = Files.createTempFile("c64_profile_", ".bas");
+        try
+        {
+            Files.writeString(source, sourceText, StandardCharsets.UTF_8);
+            return analyzeFile(source);
+        }
+        finally
+        {
+            Files.deleteIfExists(source);
+        }
+    }
+
+    /** Analyzes every regular file under the corpus directory, labelling games and non-games. */
+    static List<Program> loadCorpus(Path corpusDirectory) throws IOException
+    {
+        List<Program> programs = new ArrayList<>();
+        if (corpusDirectory == null || !Files.isDirectory(corpusDirectory)) return programs;
+
+        List<Path> files;
+        try (Stream<Path> stream = Files.walk(corpusDirectory))
+        {
+            files = stream.filter(Files::isRegularFile)
+                          .filter(p -> !p.getFileName().toString().startsWith("."))
+                          .sorted()
+                          .collect(Collectors.toList());
+        }
+        for (Path file : files)
+        {
+            Path rel = corpusDirectory.relativize(file);
+            String label = rel.getNameCount() > 1 && rel.getName(0).toString().equals(GAMES_FOLDER) ? GAME
+                         : rel.getNameCount() == 1 && LABEL_NOT_GAME.contains(rel.toString()) ? NOT_GAME
+                         : "";
+            try
+            {
+                programs.add(new Program(rel.toString(), label, analyzeFile(file)));
+            }
+            catch (Exception ignored)
+            {
+                // unreadable / unparseable file: leave it out of the profile
+            }
+        }
+        return programs;
+    }
+
+    // =====================================================================================
+    // The profile: per-feature group statistics, distribution centroids, threshold
+    // =====================================================================================
+
+    static final class FeatureStats
+    {
+        int gameN, nonGameN;
+        double gameMean, gameSd, nonGameMean, nonGameSd, effectSize, weight;
+    }
+
+    public static final class GameProfile
+    {
+        final int gameCount, nonGameCount;
+        final FeatureStats[] stats = new FeatureStats[FEATURES.size()];
+        // distribution features: summed share maps and contributing program counts per group
+        final List<Map<String, Double>> gameSums = new ArrayList<>(), nonGameSums = new ArrayList<>();
+        final int[] gameSumN = new int[FEATURES.size()], nonGameSumN = new int[FEATURES.size()];
+        double threshold;
+        double gameMeanScore, nonGameMeanScore;
+
+        GameProfile(int gameCount, int nonGameCount)
+        {
+            this.gameCount = gameCount;
+            this.nonGameCount = nonGameCount;
+        }
+
+        /**
+         * Full feature vector for a program. For a program that is itself part of the
+         * training set, its own share map is left out of its group's centroid, so the
+         * distribution features are never measured against a centroid that contains them.
+         */
+        double[] vector(Program p, boolean isTrainingMember)
+        {
+            double[] v = new double[FEATURES.size()];
+            for (int i = 0; i < v.length; i++)
+            {
+                if (!FEATURES.get(i).isDistribution()) { v[i] = p.scalars[i]; continue; }
+                Map<String, Double> x = p.shares.get(i);
+                if (x.isEmpty()) { v[i] = Double.NaN; continue; }
+                boolean self = isTrainingMember && !p.label.isEmpty();
+                Map<String, Double> g = centroid(gameSums.get(i), gameSumN[i], self && p.isGame() ? x : null);
+                Map<String, Double> n = centroid(nonGameSums.get(i), nonGameSumN[i], self && !p.isGame() ? x : null);
+                v[i] = (g == null || n == null) ? Double.NaN : cosine(x, g) - cosine(x, n);
+            }
+            return v;
+        }
+
+        /** Weighted average position of each value between the non-game (0) and game (1) means. */
+        double score(double[] v)
+        {
+            double num = 0, den = 0;
+            for (int i = 0; i < v.length; i++)
+            {
+                FeatureStats s = stats[i];
+                if (Double.isNaN(v[i]) || s.weight <= 0) continue;
+                num += s.weight * position(v[i], s);
+                den += s.weight;
+            }
+            return den == 0 ? 0.0 : num / den;
+        }
+
+        double totalWeight()
+        {
+            double t = 0;
+            for (FeatureStats s : stats) t += s.weight;
+            return t;
+        }
+    }
+
+    private static double position(double x, FeatureStats s)
+    {
+        double t = (x - s.nonGameMean) / (s.gameMean - s.nonGameMean);
+        return Math.max(0.0, Math.min(1.0, t));
+    }
+
+    private static Map<String, Double> centroid(Map<String, Double> sum, int n, Map<String, Double> exclude)
+    {
+        int count = n - (exclude != null ? 1 : 0);
+        if (count <= 0) return null;
+        Map<String, Double> c = new HashMap<>();
+        for (Map.Entry<String, Double> e : sum.entrySet())
+        {
+            double val = e.getValue() - (exclude != null ? exclude.getOrDefault(e.getKey(), 0.0) : 0.0);
+            if (val > 1e-12) c.put(e.getKey(), val / count);
+        }
+        return c;
+    }
+
+    private static double cosine(Map<String, Double> a, Map<String, Double> b)
+    {
+        double dot = 0, na = 0, nb = 0;
+        for (Map.Entry<String, Double> e : a.entrySet())
+        {
+            na += e.getValue() * e.getValue();
+            Double o = b.get(e.getKey());
+            if (o != null) dot += e.getValue() * o;
+        }
+        for (double v : b.values()) nb += v * v;
+        return (na == 0 || nb == 0) ? 0.0 : dot / Math.sqrt(na * nb);
+    }
+
+    /** Calibrates a profile from labelled games and non-games. */
+    static GameProfile calibrate(List<Program> games, List<Program> nonGames)
+    {
+        GameProfile prof = new GameProfile(games.size(), nonGames.size());
+
+        for (int i = 0; i < FEATURES.size(); i++)
+        {
+            Map<String, Double> gs = new HashMap<>(), ns = new HashMap<>();
+            if (FEATURES.get(i).isDistribution())
+            {
+                for (Program p : games) if (!p.shares.get(i).isEmpty()) { add(gs, p.shares.get(i)); prof.gameSumN[i]++; }
+                for (Program p : nonGames) if (!p.shares.get(i).isEmpty()) { add(ns, p.shares.get(i)); prof.nonGameSumN[i]++; }
+            }
+            prof.gameSums.add(gs);
+            prof.nonGameSums.add(ns);
+        }
+
+        List<double[]> gv = games.stream().map(p -> prof.vector(p, true)).collect(Collectors.toList());
+        List<double[]> nv = nonGames.stream().map(p -> prof.vector(p, true)).collect(Collectors.toList());
+
+        for (int i = 0; i < FEATURES.size(); i++)
+        {
+            FeatureStats s = new FeatureStats();
+            double[] g = column(gv, i), n = column(nv, i);
+            s.gameN = g.length;
+            s.nonGameN = n.length;
+            s.gameMean = mean(g);
+            s.nonGameMean = mean(n);
+            s.gameSd = sd(g, s.gameMean);
+            s.nonGameSd = sd(n, s.nonGameMean);
+            double pooled = (g.length + n.length > 2)
+                    ? Math.sqrt(((g.length - 1) * sq(s.gameSd) + (n.length - 1) * sq(s.nonGameSd)) / (g.length + n.length - 2))
+                    : 0.0;
+            boolean usable = g.length >= 2 && n.length >= 2 && pooled > 1e-12
+                             && Math.abs(s.gameMean - s.nonGameMean) > 1e-12;
+            s.effectSize = usable ? (s.gameMean - s.nonGameMean) / pooled : 0.0;
+            s.weight = Math.abs(s.effectSize);
+            prof.stats[i] = s;
+        }
+
+        double gSum = 0, nSum = 0;
+        for (double[] v : gv) gSum += prof.score(v);
+        for (double[] v : nv) nSum += prof.score(v);
+        prof.gameMeanScore = gv.isEmpty() ? 1.0 : gSum / gv.size();
+        prof.nonGameMeanScore = nv.isEmpty() ? 0.0 : nSum / nv.size();
+        prof.threshold = (prof.gameMeanScore + prof.nonGameMeanScore) / 2.0;
+        return prof;
+    }
+
+    private static void add(Map<String, Double> sum, Map<String, Double> x)
+    {
+        for (Map.Entry<String, Double> e : x.entrySet()) sum.merge(e.getKey(), e.getValue(), Double::sum);
+    }
+
+    private static double[] column(List<double[]> rows, int i)
+    {
+        return rows.stream().mapToDouble(r -> r[i]).filter(d -> !Double.isNaN(d)).toArray();
+    }
+
+    private static double mean(double[] a)
+    {
+        return a.length == 0 ? Double.NaN : DoubleStream.of(a).average().orElse(Double.NaN);
+    }
+
+    private static double sd(double[] a, double mean)
+    {
+        if (a.length < 2) return 0.0;
+        double ss = 0;
+        for (double v : a) ss += sq(v - mean);
+        return Math.sqrt(ss / (a.length - 1));
+    }
+
+    private static double sq(double x) { return x * x; }
+
+    /** Per-feature pull of a program toward Game (+) or Not a Game (-), as a share of total weight. */
+    static List<Evidence> evidence(GameProfile prof, double[] v)
+    {
+        double den = 0;
+        for (int i = 0; i < v.length; i++) if (!Double.isNaN(v[i]) && prof.stats[i].weight > 0) den += prof.stats[i].weight;
+        List<Evidence> out = new ArrayList<>();
+        if (den == 0) return out;
+        for (int i = 0; i < v.length; i++)
+        {
+            FeatureStats s = prof.stats[i];
+            if (Double.isNaN(v[i]) || s.weight <= 0) continue;
+            out.add(new Evidence(FEATURES.get(i), v[i], s, s.weight * (position(v[i], s) - 0.5) / den));
+        }
+        out.sort((a, b) -> Double.compare(Math.abs(b.pull), Math.abs(a.pull)));
+        return out;
+    }
+
+    static final class Evidence
+    {
+        final AnalysisDataPoints.DataPoint feature;
+        final double value, pull;
+        final FeatureStats stats;
+
+        Evidence(AnalysisDataPoints.DataPoint feature, double value, FeatureStats stats, double pull)
+        {
+            this.feature = feature;
+            this.value = value;
+            this.stats = stats;
+            this.pull = pull;
+        }
+
+        String describe()
+        {
+            String unit = feature.isDistribution() ? " (similarity to games minus similarity to non-games)" : "";
+            return String.format("%s [%s] %s: %s%s  (games avg %s, non-games avg %s)",
+                    pull >= 0 ? "+" : "-", feature.group, feature.name, fmt(value), unit,
+                    fmt(stats.gameMean), fmt(stats.nonGameMean));
+        }
+    }
+
+    static String fmt(double d)
+    {
+        if (Double.isNaN(d)) return "n/a";
+        if (d == Math.rint(d) && Math.abs(d) < 1e6) return String.valueOf((long) d);
+        if (Math.abs(d) >= 100) return String.format("%.1f", d);
+        if (Math.abs(d) >= 1) return String.format("%.2f", d);
+        return String.format("%.4f", d);
+    }
+
+    // =====================================================================================
+    // GUI-facing API
+    // =====================================================================================
+
     public static class TypeClassificationResult
     {
         public final String predictedType;   // "Game" or "Not a Game"; null if undetermined
         public final double score;
+        public final double threshold;
         public final boolean determined;
         public final List<String> topSignals;
+        final int gameCount, nonGameCount;
 
-        TypeClassificationResult(String predictedType, double score, boolean determined, List<String> topSignals)
+        TypeClassificationResult(String predictedType, double score, double threshold, boolean determined,
+                                 List<String> topSignals, int gameCount, int nonGameCount)
         {
             this.predictedType = predictedType;
             this.score = score;
+            this.threshold = threshold;
             this.determined = determined;
             this.topSignals = topSignals;
+            this.gameCount = gameCount;
+            this.nonGameCount = nonGameCount;
+        }
+
+        static TypeClassificationResult undetermined()
+        {
+            return new TypeClassificationResult(null, 0, 0, false, Collections.emptyList(), 0, 0);
         }
 
         public String getDisplayMessage()
@@ -273,226 +478,383 @@ public class GameProfiler
                 return "Program type could not be determined (labelled comparison corpus not available).";
             StringBuilder sb = new StringBuilder();
             sb.append("Predicted type: ").append(predictedType)
-              .append(String.format("  (score %.2f, threshold 0.50)", score)).append("\n\n");
-            /*sb.append("Note: only Game vs. Not-a-Game is currently supported. Finance / Hardware / Music / ")
-              .append("Word Processing / Graphics / Extension / General Application are not yet implemented ")
-              .append("as separate categories.\n");
+              .append(String.format("  (score %.2f, threshold %.2f)", score, threshold)).append("\n\n");
+            sb.append(String.format("Compared against the Game profile built from %d games and %d non-game programs, ",
+                    gameCount, nonGameCount))
+              .append("using only BasicAnalyzer data points (all AnalysisConfig groups).\n");
             if (!topSignals.isEmpty())
             {
-                sb.append("\nMost influential signals for this corpus:\n");
-                for (String s : topSignals) sb.append("  - ").append(s).append("\n");
-            }*/
+                sb.append("\nStrongest evidence (+ towards Game, - towards Not a Game):\n");
+                for (String s : topSignals) sb.append("  ").append(s).append("\n");
+            }
             return sb.toString();
         }
     }
 
-    /** Loads only the labelled (positive/negative) files from a corpus directory. */
-    private static List<Signals>[] loadLabelled(Path corpusDirectory) throws IOException
+    private static final Object CACHE_LOCK = new Object();
+    private static String cachedKey;
+    private static GameProfile cachedProfile;
+    private static String cachedCorpusKey;
+    private static List<Program> cachedCorpus;
+
+    /**
+     * Every program under a corpus directory, analyzed with all AnalysisConfig groups on and
+     * labelled (Games folder / curated non-games / unlabelled). Cached until the corpus changes;
+     * shared by the Game profile and the radar charts.
+     */
+    static List<Program> corpusFor(Path corpusDirectory) throws IOException
     {
-        List<Signals> pos = new ArrayList<>();
-        List<Signals> neg = new ArrayList<>();
-        if (corpusDirectory != null && Files.isDirectory(corpusDirectory))
+        String key = corpusSignature(corpusDirectory);
+        synchronized (CACHE_LOCK)
         {
-            try (java.util.stream.Stream<Path> stream = Files.walk(corpusDirectory))
-            {
-                for (Path path : (Iterable<Path>) stream.filter(Files::isRegularFile)::iterator)
-                {
-                    String name = path.getFileName().toString();
-                    boolean isPos = LABEL_GAME.contains(name), isNeg = LABEL_NOT_GAME.contains(name);
-                    if (!isPos && !isNeg) continue;
-                    try
-                    {
-                        String text = Files.readString(path, StandardCharsets.UTF_8);
-                        Signals s = compute(name, text);
-                        (isPos ? pos : neg).add(s);
-                    }
-                    catch (Exception ignored) {}
-                }
-            }
+            if (key != null && key.equals(cachedCorpusKey)) return cachedCorpus;
         }
-        @SuppressWarnings("unchecked")
-        List<Signals>[] result = new List[]{pos, neg};
-        return result;
+        List<Program> corpus = Collections.unmodifiableList(loadCorpus(corpusDirectory));
+        synchronized (CACHE_LOCK)
+        {
+            cachedCorpusKey = key;
+            cachedCorpus = corpus;
+        }
+        return corpus;
     }
 
-    /** Classify a program's source text against every labelled file found under corpusDirectory. */
+    /** The calibrated profile for a corpus directory, rebuilt only when the corpus changes. */
+    static GameProfile profileFor(Path corpusDirectory) throws IOException
+    {
+        String key = corpusSignature(corpusDirectory);
+        synchronized (CACHE_LOCK)
+        {
+            if (key != null && key.equals(cachedKey)) return cachedProfile;
+        }
+        List<Program> corpus = corpusFor(corpusDirectory);
+        List<Program> games = corpus.stream().filter(Program::isGame).collect(Collectors.toList());
+        List<Program> nonGames = corpus.stream().filter(p -> NOT_GAME.equals(p.label)).collect(Collectors.toList());
+        GameProfile prof = (games.size() < 2 || nonGames.size() < 2) ? null : calibrate(games, nonGames);
+        synchronized (CACHE_LOCK)
+        {
+            cachedKey = key;
+            cachedProfile = prof;
+        }
+        return prof;
+    }
+
+    private static String corpusSignature(Path dir) throws IOException
+    {
+        if (dir == null || !Files.isDirectory(dir)) return null;
+        StringBuilder sb = new StringBuilder(dir.toAbsolutePath().normalize().toString());
+        try (Stream<Path> stream = Files.walk(dir))
+        {
+            for (Path p : (Iterable<Path>) stream.filter(Files::isRegularFile)
+                    .filter(f -> !f.getFileName().toString().startsWith(".")).sorted()::iterator)
+                sb.append('|').append(p).append(':').append(Files.size(p)).append(':').append(Files.getLastModifiedTime(p).toMillis());
+        }
+        return sb.toString();
+    }
+
+    /** Classify a program's source text against the labelled files found under corpusDirectory. */
     public static TypeClassificationResult classifyProgram(String fileName, String sourceText, Path corpusDirectory)
             throws IOException
     {
         if (sourceText == null || sourceText.trim().isEmpty())
-            return new TypeClassificationResult(null, 0, false, Collections.emptyList());
+            return TypeClassificationResult.undetermined();
 
-        List<Signals>[] labelled = loadLabelled(corpusDirectory);
-        List<Signals> pos = labelled[0], neg = labelled[1];
-        if (pos.isEmpty() || neg.isEmpty())
-            return new TypeClassificationResult(null, 0, false, Collections.emptyList());
+        GameProfile prof = profileFor(corpusDirectory);
+        if (prof == null)
+            return TypeClassificationResult.undetermined();
 
-        List<Signal> defs = buildSignalDefs();
-        calibrate(defs, pos, neg);
+        AnalysisMetrics metrics;
+        try
+        {
+            metrics = analyzeSource(sourceText);
+        }
+        catch (Exception e)
+        {
+            return TypeClassificationResult.undetermined();
+        }
 
-        Signals target = compute(fileName == null ? "editor_program.bas" : fileName, sourceText);
-        double sc = score(target, defs);
+        Program target = new Program(fileName == null ? "editor_program.bas" : fileName, "", metrics);
+        double[] v = prof.vector(target, false);
+        double sc = prof.score(v);
 
-        List<Signal> sorted = new ArrayList<>(defs);
-        sorted.sort((a, b) -> Double.compare(b.weight, a.weight));
-        List<String> topSignals = new ArrayList<>();
-        for (int i = 0; i < Math.min(3, sorted.size()); i++) topSignals.add(sorted.get(i).name);
-
-        return new TypeClassificationResult(sc >= 0.5 ? "Game" : "Not a Game", sc, true, topSignals);
+        List<String> top = evidence(prof, v).stream().limit(6).map(Evidence::describe).collect(Collectors.toList());
+        return new TypeClassificationResult(sc >= prof.threshold ? "Game" : "Not a Game", sc, prof.threshold, true,
+                top, prof.gameCount, prof.nonGameCount);
     }
 
-    /** Resolves Root/BASIC Programs when C64 Compiler is the current working directory
-     *  (same convention CorpusProfiler uses for stylometric author attribution). */
+    /** Resolves Root/BASIC Programs when C64 BASIC compiler is the current working directory. */
     public static TypeClassificationResult classifyProgram(String fileName, String sourceText) throws IOException
     {
+        return classifyProgram(fileName, sourceText, defaultCorpusDirectory());
+    }
+
+    static Path defaultCorpusDirectory()
+    {
         Path compilerDir = Paths.get(System.getProperty("user.dir")).toAbsolutePath().normalize();
-        Path corpusDir = compilerDir.getParent() != null
+        return compilerDir.getParent() != null
                 ? compilerDir.getParent().resolve("BASIC Programs")
                 : compilerDir.resolve("BASIC Programs");
-        return classifyProgram(fileName, sourceText, corpusDir);
     }
+
+    // =====================================================================================
+    // Batch mode: build the profile, evaluate it, and write game_profile.md + CSV
+    // =====================================================================================
 
     public static void main(String[] args) throws Exception
     {
-        String corpusDir = args.length > 0 ? args[0] : "/home/claude/corpus";
-        String outDir = args.length > 1 ? args[1] : "/home/claude/work/analysis";
-        Files.createDirectories(Paths.get(outDir));
+        Path corpusDir = args.length > 0 ? Paths.get(args[0]) : defaultCorpusDirectory();
+        Path outDir = args.length > 1 ? Paths.get(args[1]) : Paths.get(".");
+        Files.createDirectories(outDir);
 
-        File[] files = new File(corpusDir).listFiles(File::isFile);
-        Arrays.sort(files, Comparator.comparing(File::getName));
+        // The Lexer reports every unrecognised character on stderr; keep batch output readable.
+        PrintStream stderr = System.err;
+        List<Program> all;
+        System.setErr(new PrintStream(OutputStream.nullOutputStream()));
+        try { all = loadCorpus(corpusDir); }
+        finally { System.setErr(stderr); }
 
-        List<Signals> all = new ArrayList<>();
-        for (File f : files)
+        List<Program> games = all.stream().filter(Program::isGame).collect(Collectors.toList());
+        List<Program> nonGames = all.stream().filter(p -> NOT_GAME.equals(p.label)).collect(Collectors.toList());
+        if (games.size() < 2 || nonGames.size() < 2)
         {
-            String text = Files.readString(f.toPath(), StandardCharsets.UTF_8);
-            Signals s = compute(f.getName(), text);
-            if (LABEL_GAME.contains(f.getName())) s.label = "GAME";
-            else if (LABEL_NOT_GAME.contains(f.getName())) s.label = "NOT_GAME";
-            else s.label = "";
-            all.add(s);
+            System.err.println("Need at least two games (in " + GAMES_FOLDER + "/) and two labelled non-games under " + corpusDir);
+            return;
         }
 
-        List<Signals> pos = all.stream().filter(s -> s.label.equals("GAME")).collect(java.util.stream.Collectors.toList());
-        List<Signals> neg = all.stream().filter(s -> s.label.equals("NOT_GAME")).collect(java.util.stream.Collectors.toList());
+        GameProfile prof = calibrate(games, nonGames);
+        for (Program p : all) p.score = prof.score(prof.vector(p, true));
 
-        List<Signal> defs = buildSignalDefs();
-        calibrate(defs, pos, neg);
-
-        double threshold = 0.5; // midpoint between the two calibration group means, by construction
-        int tp = 0, fn = 0, tn = 0, fp = 0;
-        for (Signals s : all)
+        // Leave-one-out: re-calibrate without each labelled program, then score it as unseen.
+        List<Program> labelled = new ArrayList<>(games);
+        labelled.addAll(nonGames);
+        for (Program held : labelled)
         {
-            s.score = score(s, defs);
-            s.predictedGame = s.score >= threshold;
-            if (s.label.equals("GAME")) { if (s.predictedGame) tp++; else fn++; }
-            if (s.label.equals("NOT_GAME")) { if (!s.predictedGame) tn++; else fp++; }
+            List<Program> g = games.stream().filter(p -> p != held).collect(Collectors.toList());
+            List<Program> n = nonGames.stream().filter(p -> p != held).collect(Collectors.toList());
+            GameProfile loo = calibrate(g, n);
+            double s = loo.score(loo.vector(held, false));
+            held.looScore = s;
+            held.looPredictedGame = s >= loo.threshold;
         }
 
-        writeProfileReport(defs, pos, neg, all, tp, fn, tn, fp, outDir);
-        writeClassificationCsv(all, outDir);
+        writeProfileReport(prof, all, games, nonGames, corpusDir, outDir);
+        writeClassificationCsv(prof, all, outDir);
 
-        System.out.println("Positive (labelled game) files: " + pos.size());
-        System.out.println("Negative (inferred non-game) files: " + neg.size());
-        System.out.println("Calibration recall on labelled games: " + tp + "/" + (tp + fn));
-        System.out.println("Calibration specificity on labelled non-games: " + tn + "/" + (tn + fp));
-        System.out.println("Total files scored: " + all.size());
-        System.out.println("Predicted GAME overall: " + all.stream().filter(s -> s.predictedGame).count());
+        long tp = games.stream().filter(p -> p.score >= prof.threshold).count();
+        long tn = nonGames.stream().filter(p -> p.score < prof.threshold).count();
+        long ltp = games.stream().filter(p -> p.looPredictedGame).count();
+        long ltn = nonGames.stream().filter(p -> !p.looPredictedGame).count();
+        System.out.println("Games (" + GAMES_FOLDER + "/): " + games.size() + "   labelled non-games: " + nonGames.size()
+                + "   unlabelled: " + (all.size() - games.size() - nonGames.size()));
+        System.out.printf("Threshold: %.3f%n", prof.threshold);
+        System.out.println("Calibration fit    -- games " + tp + "/" + games.size() + ", non-games " + tn + "/" + nonGames.size());
+        System.out.println("Leave-one-out      -- games " + ltp + "/" + games.size() + ", non-games " + ltn + "/" + nonGames.size());
+        List<String> uncovered = uncoveredConfigFlags();
+        if (!uncovered.isEmpty()) System.out.println("WARNING: AnalysisConfig flags with no profile feature: " + uncovered);
+        System.out.println("Wrote " + outDir.resolve("game_profile.md") + " and " + outDir.resolve("game_classification.csv"));
     }
 
-    private static void writeClassificationCsv(List<Signals> all, String outDir) throws IOException
+    private static final Map<String, String> GROUP_TITLES = new LinkedHashMap<>();
+    static
     {
-        StringBuilder csv = new StringBuilder("file,label,predicted,score\n");
-        for (Signals s : all)
-            csv.append(csvEsc(s.fileName)).append(",").append(s.label.isEmpty() ? "unlabeled" : s.label)
-               .append(",").append(s.predictedGame ? "GAME" : "NOT_GAME")
-               .append(",").append(String.format("%.3f", s.score)).append("\n");
-        Files.writeString(Paths.get(outDir, "game_classification.csv"), csv.toString());
+        GROUP_TITLES.put("lineIntervals", "Line number intervals");
+        GROUP_TITLES.put("commandClassification", "Command classification");
+        GROUP_TITLES.put("controlFlowMetrics", "Code structure and control flow (parsed)");
+        GROUP_TITLES.put("arithmeticOperators", "Arithmetic operators");
+        GROUP_TITLES.put("numericConstants", "Numeric constants");
+        GROUP_TITLES.put("errorsAndComments", "Errors and comments");
+        GROUP_TITLES.put("layoutAndSpacing", "Layout and spacing");
+        GROUP_TITLES.put("variableMetrics", "Variable metrics");
+        GROUP_TITLES.put("stringLiterals", "String literals");
+        GROUP_TITLES.put("petsciiGraphics", "PETSCII graphics");
+        GROUP_TITLES.put("documentation", "Documentation");
+        GROUP_TITLES.put("ioDeviceTracking", "I/O device tracking");
+        GROUP_TITLES.put("codeDensity", "Code density");
+        GROUP_TITLES.put("dataPayloadVolume", "DATA payload volume");
+        GROUP_TITLES.put("subroutineMapping", "Subroutine mapping");
+        GROUP_TITLES.put("memoryManipulation", "Memory manipulation");
+    }
+
+    private static String groupTitle(String group)
+    {
+        return GROUP_TITLES.getOrDefault(group, "Extended check");
+    }
+
+    private static void writeProfileReport(GameProfile prof, List<Program> all, List<Program> games,
+                                           List<Program> nonGames, Path corpusDir, Path outDir) throws IOException
+    {
+        double totalWeight = prof.totalWeight();
+        long tp = games.stream().filter(p -> p.score >= prof.threshold).count();
+        long tn = nonGames.stream().filter(p -> p.score < prof.threshold).count();
+        long ltp = games.stream().filter(p -> p.looPredictedGame).count();
+        long ltn = nonGames.stream().filter(p -> !p.looPredictedGame).count();
+        long scalarCount = FEATURES.stream().filter(ft -> !ft.isDistribution()).count();
+        long distCount = FEATURES.size() - scalarCount;
+
+        StringBuilder md = new StringBuilder();
+        md.append("# Game category profile\n\n");
+        md.append("Generated by `GameProfiler` (run `java GameProfiler [corpusDir] [outDir]`). Every data point below is a value ");
+        md.append("`BasicAnalyzer` extracts with all `AnalysisConfig` groups enabled -- the same numbers the Analysis tab reports. ");
+        md.append("Nothing is measured that the analyzer does not already search for.\n\n");
+
+        md.append("## How the profile works\n\n");
+        md.append(String.format("- **Data points:** %d scalar values plus %d frequency maps, covering all %d `AnalysisConfig` flags. ",
+                scalarCount, distCount, FEATURES.stream().map(ft -> ft.group).distinct().count()));
+        md.append("Counts are divided by the analyzer's own token total or line count so long and short listings are comparable. ");
+        md.append("Each frequency map (command frequencies, comment and string word dictionaries, variable letter preference) ");
+        md.append("is compared as a whole: similarity to the average game map minus similarity to the average non-game map.\n");
+        md.append("- **Weights:** each data point is weighted by |Cohen's d|, the gap between the game mean and the non-game mean ");
+        md.append("in units of their pooled standard deviation. Data points that do not separate the groups get (almost) no weight.\n");
+        md.append("- **Score:** for each data point, where the program's value falls between the non-game mean (0) and the game ");
+        md.append("mean (1), clamped to [0, 1]; the score is the weighted average of those positions.\n");
+        md.append(String.format("- **Threshold:** %.3f, the midpoint between the average training score of the games (%.3f) and of ",
+                prof.threshold, prof.gameMeanScore));
+        md.append(String.format("the non-games (%.3f). Programs scoring at or above it are predicted Game.\n\n", prof.nonGameMeanScore));
+
+        md.append("## Labelled programs\n\n");
+        md.append(String.format("- **Games (%d):** every file in `%s/%s/` -- source-repo ground truth: ", games.size(),
+                corpusDir.getFileName(), GAMES_FOLDER));
+        md.append(games.stream().map(p -> p.title).collect(Collectors.joining(", "))).append(".\n");
+        md.append(String.format("- **Non-games (%d):** a curated list of utilities (disk tools, checksummers, editors, terminal ", nonGames.size()));
+        md.append("programs, hardware tools, BASIC extensions) chosen by title and content, not source-repo ground truth. ");
+        md.append("See `GameProfiler.LABEL_NOT_GAME`.\n");
+        md.append("- **Left out of the non-game set:** `Floppy Lister.txt` and `SMON Part 4.txt` (hex dumps) and ");
+        md.append("`Autostart with reverse gear_2.txt` (6502 assembly), because they are not BASIC; `Save machine programs to ");
+        md.append("diskette.xt`, a byte-identical duplicate of the `.txt` file.\n\n");
+
+        md.append("## How well it separates games from non-games\n\n");
+        md.append("| Evaluation | Games predicted Game | Non-games predicted Not a Game |\n|---|---:|---:|\n");
+        md.append(String.format("| Calibration fit (scored by the profile they helped build) | %d/%d | %d/%d |\n",
+                tp, games.size(), tn, nonGames.size()));
+        md.append(String.format("| Leave-one-out (each program scored by a profile built without it) | %d/%d | %d/%d |\n\n",
+                ltp, games.size(), ltn, nonGames.size()));
+        md.append("Leave-one-out is the honest estimate of how the profile will do on a program it has not seen.\n\n");
+
+        // --- most discriminating data points
+        List<Integer> order = IntStream.range(0, FEATURES.size()).boxed()
+                .sorted((a, b) -> Double.compare(prof.stats[b].weight, prof.stats[a].weight))
+                .collect(Collectors.toList());
+        md.append("## Most discriminating data points\n\n");
+        md.append("| AnalysisConfig flag | Data point | Games mean | Non-games mean | Effect size d | Weight share |\n");
+        md.append("|---|---|---:|---:|---:|---:|\n");
+        for (int k = 0; k < Math.min(12, order.size()); k++)
+        {
+            int i = order.get(k);
+            FeatureStats s = prof.stats[i];
+            if (s.weight <= 0) break;
+            md.append(featureRow(FEATURES.get(i), s, totalWeight));
+        }
+        md.append("\nPositive d means the data point is higher in games; negative d means it is higher in non-games.\n\n");
+
+        // --- the whole profile, grouped by AnalysisConfig flag
+        md.append("## Full profile by AnalysisConfig group\n\n");
+        md.append("`n` is how many programs in each group have a defined value (averages over zero loops, strings, etc. are ");
+        md.append("undefined rather than zero).\n\n");
+        md.append("| AnalysisConfig flag | Data point | Games mean (sd, n) | Non-games mean (sd, n) | Effect size d | Weight share |\n");
+        md.append("|---|---|---:|---:|---:|---:|\n");
+        for (int i = 0; i < FEATURES.size(); i++)
+        {
+            AnalysisDataPoints.DataPoint ft = FEATURES.get(i);
+            FeatureStats s = prof.stats[i];
+            md.append(String.format("| `%s` | %s%s | %s (%s, %d) | %s (%s, %d) | %s | %s |\n",
+                    ft.group, ft.name, ft.isDistribution() ? " *(similarity)*" : "",
+                    fmt(s.gameMean), fmt(s.gameSd), s.gameN, fmt(s.nonGameMean), fmt(s.nonGameSd), s.nonGameN,
+                    s.weight > 0 ? String.format("%+.2f", s.effectSize) : "0",
+                    s.weight > 0 ? String.format("%.1f%%", 100 * s.weight / totalWeight) : "--"));
+        }
+        List<String> silent = new ArrayList<>();
+        for (int i = 0; i < FEATURES.size(); i++)
+            if (prof.stats[i].weight <= 0 && prof.stats[i].gameSd == 0 && prof.stats[i].nonGameSd == 0
+                    && prof.stats[i].gameMean == prof.stats[i].nonGameMean)
+                silent.add("`" + FEATURES.get(i).group + "` " + FEATURES.get(i).name);
+        if (!silent.isEmpty())
+        {
+            md.append("\n**No signal in this corpus** (the same value for every labelled program, so weight 0): ");
+            md.append(String.join("; ", silent)).append(".\n");
+        }
+        md.append("\n");
+
+        // --- scores
+        md.append("## Labelled games\n\n");
+        appendLabelledTable(md, games, prof);
+        md.append("## Labelled non-games\n\n");
+        appendLabelledTable(md, nonGames, prof);
+
+        List<Program> unlabelled = all.stream().filter(p -> p.label.isEmpty())
+                .sorted((a, b) -> Double.compare(b.score, a.score)).collect(Collectors.toList());
+        md.append("## Unlabelled corpus programs\n\n");
+        md.append("Not used to build the profile; scored to show the profile applied to arbitrary programs.\n\n");
+        md.append("| Program | Score | Predicted |\n|---|---:|---|\n");
+        for (Program p : unlabelled)
+            md.append(String.format("| %s | %.3f | %s |\n", p.path, p.score, p.score >= prof.threshold ? "Game" : "Not a Game"));
+        md.append("\n");
+
+        // --- data-driven error analysis
+        List<Program> missed = new ArrayList<>();
+        for (Program p : games) if (!p.looPredictedGame) missed.add(p);
+        for (Program p : nonGames) if (p.looPredictedGame) missed.add(p);
+        md.append("## Leave-one-out misclassifications\n\n");
+        if (missed.isEmpty())
+        {
+            md.append("None.\n");
+        }
+        else
+        {
+            md.append("The data points that pulled each misclassified program furthest in the wrong direction ");
+            md.append("(measured against the full profile).\n\n");
+            for (Program p : missed)
+            {
+                boolean wantGame = p.isGame();
+                md.append(String.format("- **%s** (%s, leave-one-out score %.3f):", p.title,
+                        wantGame ? "game predicted Not a Game" : "non-game predicted Game", p.looScore));
+                List<Evidence> ev = evidence(prof, prof.vector(p, true)).stream()
+                        .filter(e -> wantGame ? e.pull < 0 : e.pull > 0).limit(3).collect(Collectors.toList());
+                for (Evidence e : ev)
+                    md.append(String.format(" %s = %s (games %s, non-games %s);", e.feature.name, fmt(e.value),
+                            fmt(e.stats.gameMean), fmt(e.stats.nonGameMean)));
+                md.setLength(md.length() - (ev.isEmpty() ? 0 : 1));
+                md.append("\n");
+            }
+        }
+        md.append("\n");
+
+        Files.writeString(outDir.resolve("game_profile.md"), md.toString());
+    }
+
+    private static String featureRow(AnalysisDataPoints.DataPoint ft, FeatureStats s, double totalWeight)
+    {
+        return String.format("| `%s` | %s%s | %s | %s | %+.2f | %.1f%% |\n", ft.group, ft.name,
+                ft.isDistribution() ? " *(similarity)*" : "", fmt(s.gameMean), fmt(s.nonGameMean),
+                s.effectSize, 100 * s.weight / totalWeight);
+    }
+
+    private static void appendLabelledTable(StringBuilder md, List<Program> programs, GameProfile prof)
+    {
+        md.append("| Program | Score | Leave-one-out score | Leave-one-out prediction |\n|---|---:|---:|---|\n");
+        programs.stream().sorted((a, b) -> Double.compare(b.score, a.score)).forEach(p ->
+                md.append(String.format("| %s | %.3f | %.3f | %s |\n", p.title, p.score, p.looScore,
+                        p.looPredictedGame ? "Game" : "Not a Game")));
+        md.append("\n");
+    }
+
+    private static void writeClassificationCsv(GameProfile prof, List<Program> all, Path outDir) throws IOException
+    {
+        StringBuilder csv = new StringBuilder("file,label,score,predicted,loo_score,loo_predicted\n");
+        for (Program p : all)
+        {
+            boolean labelled = !p.label.isEmpty();
+            csv.append(csvEsc(p.path)).append(',')
+               .append(labelled ? p.label : "unlabelled").append(',')
+               .append(String.format("%.4f", p.score)).append(',')
+               .append(p.score >= prof.threshold ? GAME : NOT_GAME).append(',')
+               .append(labelled ? String.format("%.4f", p.looScore) : "").append(',')
+               .append(labelled ? (p.looPredictedGame ? GAME : NOT_GAME) : "").append('\n');
+        }
+        Files.writeString(outDir.resolve("game_classification.csv"), csv.toString());
     }
 
     private static String csvEsc(String s)
     {
         if (s.contains(",") || s.contains("\"")) return "\"" + s.replace("\"", "\"\"") + "\"";
         return s;
-    }
-
-    private static void writeProfileReport(List<Signal> defs, List<Signals> pos, List<Signals> neg,
-                                            List<Signals> all, int tp, int fn, int tn, int fp,
-                                            String outDir) throws IOException
-    {
-        StringBuilder md = new StringBuilder();
-        md.append("# Game category profile\n\n");
-        md.append("A weighted-centroid classifier: each signal is a regex-derived rate computed directly from the ");
-        md.append("raw source text (not the Lexer token stream), so it still works on the one confirmed game that ");
-        md.append("uses a non-standard PROC/EXEC compiler dialect (`Invaders.txt`). Each signal's weight is how far ");
-        md.append("apart its average value is between the labelled game and labelled non-game groups; a file's score ");
-        md.append("is the weighted average of where its own rate falls between those two group means (0 = typical ");
-        md.append("non-game, 1 = typical game). Files scoring >= 0.5 are predicted GAME.\n\n");
-
-        md.append("**Positive label set:** ").append(pos.size())
-          .append(" files confirmed as games in the source repo (user-supplied ground truth).\n\n");
-        md.append("**Negative label set:** ").append(neg.size())
-          .append(" files inferred by Claude from titles/content as non-game utilities (disk tools, checksummers, ");
-        md.append("editors, terminal programs, hardware tools, BASIC extensions) -- **not** source-repo ground truth.\n\n");
-
-        md.append("## Calibration fit (on the labelled files themselves)\n\n");
-        md.append(String.format("- Recall on labelled games: %d/%d correctly predicted GAME\n", tp, tp + fn));
-        md.append(String.format("- Specificity on labelled non-games: %d/%d correctly predicted NOT_GAME\n", tn, tn + fp));
-        md.append("\n");
-
-        md.append("## Signal weights and group means\n\n");
-        md.append("| Signal | Game mean | Non-game mean | Weight |\n|---|---:|---:|---:|\n");
-        List<Signal> sorted = new ArrayList<>(defs);
-        sorted.sort((a, b) -> Double.compare(b.weight, a.weight));
-        for (Signal d : sorted)
-            md.append(String.format("| %s | %.4f | %.4f | %.4f |\n", d.name, d.posMean, d.negMean, d.weight));
-        md.append("\n");
-
-        md.append("## Labelled games -- individual scores\n\n");
-        md.append("| Program | Score | Predicted |\n|---|---:|---|\n");
-        for (Signals s : pos.stream().sorted((a, b) -> Double.compare(b.score, a.score)).collect(java.util.stream.Collectors.toList()))
-            md.append(String.format("| %s | %.3f | %s |\n", s.title, s.score, s.predictedGame ? "GAME" : "NOT_GAME"));
-        md.append("\n");
-
-        md.append("## Labelled non-games -- individual scores\n\n");
-        md.append("| Program | Score | Predicted |\n|---|---:|---|\n");
-        for (Signals s : neg.stream().sorted((a, b) -> Double.compare(b.score, a.score)).collect(java.util.stream.Collectors.toList()))
-            md.append(String.format("| %s | %.3f | %s |\n", s.title, s.score, s.predictedGame ? "GAME" : "NOT_GAME"));
-        md.append("\n");
-
-        md.append("## Every other (unlabeled) corpus file, scored\n\n");
-        md.append("These were not used to calibrate the classifier; scoring them is a sanity check / demonstration ");
-        md.append("of applying the profile to an arbitrary program.\n\n");
-        md.append("| Program | Score | Predicted |\n|---|---:|---|\n");
-        List<Signals> unlabeled = all.stream().filter(s -> s.label.isEmpty())
-                .sorted((a, b) -> Double.compare(b.score, a.score)).collect(java.util.stream.Collectors.toList());
-        for (Signals s : unlabeled)
-            md.append(String.format("| %s | %.3f | %s |\n", s.title, s.score, s.predictedGame ? "GAME" : "NOT_GAME"));
-
-        md.append("## Known confusions and limitations\n\n");
-        md.append("- **Menu-driven utilities vs. games**: programs with heavy `GET`-based key-press menus (disk ");
-        md.append("directory tools, terminal programs) can score as GAME purely on the GET/INPUT signal even ");
-        md.append("with no actual gameplay -- e.g. `Track 18 - Organizing the chaos.txt`, the `Top Class Terminal ");
-        md.append("Program` series.\n");
-        md.append("- **Music vs. games**: SID register access is a strong game signal (sound effects), but it ");
-        md.append("fires just as hard for pure music pieces -- e.g. `Sound Master 3.txt` (\"Moonlight Shadow\") ");
-        md.append("scores as GAME.\n");
-        md.append("- **Loader-only visible logic**: `PAC-BOY.txt`/`PAC-BOY_data.txt` load and hand off to a machine-");
-        md.append("code binary (`LOAD\"ma-pac\",8,1`); the actual gameplay (ghost AI, collision, scoring) runs in ");
-        md.append("that binary and is invisible to a BASIC-source classifier -- the visible BASIC is mostly a menu/");
-        md.append("loader wrapper, which structurally resembles a utility.\n");
-        md.append("- **Non-standard dialect**: `Invaders.txt` abstracts hardware access through custom `PROC`/`EXEC`/");
-        md.append("`fill`/`mem:design` commands rather than `POKE`/`PEEK`, so the hardware-address signals don't ");
-        md.append("apply to it at all; only its `GET` usage and English/German game vocabulary carry any signal.\n");
-        md.append("- **Minimalist, non-visual games**: `Mastermind as a 4-line poem.txt` is a 4-line, code-golfed, ");
-        md.append("purely numeric logic game with no sprites, sound, or vocabulary cues -- nothing in the current ");
-        md.append("signal set is built to catch this.\n");
-        md.append("- **Turn-based / board games without sound**: unlabeled `Chess for the C64` and `Samurai Strategy ");
-        md.append("game` both score NOT_GAME -- they render a board with `PRINT`/colour codes and take moves via ");
-        md.append("`INPUT`-based coordinate entry rather than `GET`/joystick, and have no SID sound effects, so ");
-        md.append("none of the current signals fire. `Playing in the third dimension` (also board-based) escapes ");
-        md.append("this only because it adds SID move-sound effects. A signal for a rendered coordinate grid / ");
-        md.append("board (repeated `PRINT` cells in a loop) would likely help catch this whole sub-category.\n\n");
-
-        Files.writeString(Paths.get(outDir, "game_profile.md"), md.toString());
     }
 }

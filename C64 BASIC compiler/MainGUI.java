@@ -2,7 +2,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import javax.imageio.ImageIO;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.text.JTextComponent;
 
 public class MainGUI extends JFrame
@@ -14,8 +21,17 @@ public class MainGUI extends JFrame
     private JTextPane analysisArea;
     private JTextArea profilerArea;
     private JLabel statusLabel;
-    private JButton identifyAuthorButton;
     private JButton determineTypeButton;
+    private JTabbedPane tabs;
+
+    // Radar chart tab
+    private JPanel radarTab;
+    private RadarChartPanel radarPanel;
+    private JTable radarTable;
+    private JCheckBox radarProgramBox, radarGamesBox, radarNonGamesBox, radarCorpusBox, radarFolderBox;
+    private JLabel radarFolderLabel;
+    private Path radarFolder;
+    private JButton radarGenerateButton;
 
     private File currentFile;
     private ErrorHighlighter errorHighlighter;
@@ -53,13 +69,13 @@ public class MainGUI extends JFrame
         fileMenu.add(exitItem);
 
         JMenuItem analyzeItem = new JMenuItem("Run Analyzer");
-        JMenuItem identifyAuthorItem = new JMenuItem("Identify Author");
         JMenuItem determineTypeItem = new JMenuItem("Determine Program Type");
+        JMenuItem radarItem = new JMenuItem("Generate Radar Chart");
         JMenuItem optionsItem = new JMenuItem("Analysis Settings...");
 
         analyzeMenu.add(analyzeItem);
-        analyzeMenu.add(identifyAuthorItem);
         analyzeMenu.add(determineTypeItem);
+        analyzeMenu.add(radarItem);
         analyzeMenu.addSeparator();
         analyzeMenu.add(optionsItem);
 
@@ -77,8 +93,8 @@ public class MainGUI extends JFrame
         JButton openButton = new JButton("Open");
         JButton saveButton = new JButton("Save");
         JButton analyzeButton = new JButton("Analyze");
-        identifyAuthorButton = new JButton("Identify Author");
         determineTypeButton = new JButton("Determine Program Type");
+        JButton radarButton = new JButton("Radar Chart");
         JButton settingsButton = new JButton("Options");
         JButton exportButton = new JButton("Export XML");
         JButton clearButton = new JButton("Clear");
@@ -87,8 +103,8 @@ public class MainGUI extends JFrame
         toolBar.add(saveButton);
         toolBar.addSeparator();
         toolBar.add(analyzeButton);
-        toolBar.add(identifyAuthorButton);
         toolBar.add(determineTypeButton);
+        toolBar.add(radarButton);
         toolBar.add(settingsButton);
         toolBar.add(exportButton);
         toolBar.addSeparator();
@@ -111,7 +127,7 @@ public class MainGUI extends JFrame
         //----------------------------------
         // Tabs
         //----------------------------------
-        JTabbedPane tabs = new JTabbedPane();
+        tabs = new JTabbedPane();
 
         tokenTable = new JTable();
         tabs.add("Tokens", new JScrollPane(tokenTable));
@@ -145,6 +161,9 @@ public class MainGUI extends JFrame
         profilerArea.setText("No profiling performed yet.");
         tabs.add("Profiler Results", new JScrollPane(profilerArea));
 
+        radarTab = buildRadarTab();
+        tabs.add("Radar Chart", radarTab);
+
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, sourcePane, tabs);
         splitPane.setResizeWeight(0.45);
         add(splitPane, BorderLayout.CENTER);
@@ -176,8 +195,12 @@ public class MainGUI extends JFrame
         openItem.addActionListener(e -> openButton.doClick());
         saveItem.addActionListener(e -> saveButton.doClick());
         analyzeItem.addActionListener(e -> analyzeButton.doClick());
-        identifyAuthorItem.addActionListener(e -> identifyAuthorButton.doClick());
         determineTypeItem.addActionListener(e -> determineTypeButton.doClick());
+        radarItem.addActionListener(e -> radarButton.doClick());
+        radarButton.addActionListener(e -> {
+            tabs.setSelectedComponent(radarTab);
+            generateRadarChart();
+        });
         optionsItem.addActionListener(e -> showAnalysisOptionsDialog());
         settingsButton.addActionListener(e -> showAnalysisOptionsDialog());
         exitItem.addActionListener(e -> System.exit(0));
@@ -205,11 +228,12 @@ public class MainGUI extends JFrame
             xmlArea.setText("");
             analysisArea.setText("");
             profilerArea.setText("No profiling performed yet.");
+            radarPanel.setMessage("No radar chart yet. Pick the series above and press Generate.");
+            radarTable.setModel(new DefaultTableModel());
             currentFile = null;
             statusLabel.setText("Ready");
         });
 
-        identifyAuthorButton.addActionListener(e -> identifyCurrentAuthor());
         determineTypeButton.addActionListener(e -> determineCurrentProgramType());
 
         analyzeButton.addActionListener(e -> {
@@ -229,12 +253,10 @@ public class MainGUI extends JFrame
                     List<LexicalError> errors = AnalyzerRunner.getLexicalErrors();
                     String style = AnalyzerRunner.runStyleAnalysis(analysisConfig);
                     // Explicit in-program credit only (REM/PRINT header "by NAME" etc.) --
-                    // deliberately NOT the stylometric nearest-neighbour guess, since this
-                    // banner should only appear when the author is actually present in the
-                    // source, not inferred from writing style against other programs.
+                    // the banner only appears when the author is actually named in the source.
                     List<String> authors;
                     try {
-                        authors = CorpusProfiler.identifyAuthors(fileName, sourceText);
+                        authors = AuthorDetector.identifyAuthors(fileName, sourceText);
                     } catch (Exception ex) {
                         authors = java.util.Collections.emptyList();
                     }
@@ -321,46 +343,6 @@ public class MainGUI extends JFrame
         } catch (javax.swing.text.BadLocationException ex) {
             analysisArea.setText(reportText);
         }
-    }
-
-    private void identifyCurrentAuthor() {
-        final String sourceText = sourceEditor.getText();
-        if (sourceText == null || sourceText.trim().isEmpty()) {
-            profilerArea.setText("Author could not be determined because there is no BASIC source to profile.");
-            statusLabel.setText("Profiler: No source");
-            return;
-        }
-
-        final String fileName = currentFile != null ? currentFile.getName() : "editor_program.bas";
-        profilerArea.setText("Profiling program...\n\nComparing the program against the labelled BASIC Programs corpus.");
-        statusLabel.setText("Profiling author...");
-        identifyAuthorButton.setEnabled(false);
-
-        SwingWorker<CorpusProfiler.AttributionResult, Void> worker =
-                new SwingWorker<>() {
-                    @Override
-                    protected CorpusProfiler.AttributionResult doInBackground() throws Exception {
-                        return CorpusProfiler.identifyAuthorWithCorpus(fileName, sourceText);
-                    }
-
-                    @Override
-                    protected void done() {
-                        try {
-                            CorpusProfiler.AttributionResult result = get();
-                            profilerArea.setText(result.getDisplayMessage());
-                            statusLabel.setText(result.determined
-                                    ? "Profiler: Author identified"
-                                    : "Profiler: Author not determined");
-                        } catch (Exception ex) {
-                            profilerArea.setText("Author could not be determined from the available corpus.");
-                            statusLabel.setText("Profiler: Failed");
-                            ex.printStackTrace();
-                        } finally {
-                            identifyAuthorButton.setEnabled(true);
-                        }
-                    }
-                };
-        worker.execute();
     }
 
     private void determineCurrentProgramType() {
@@ -482,8 +464,13 @@ public class MainGUI extends JFrame
         scrollPane.setPreferredSize(new Dimension(450, 520));
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton selectAllBtn = new JButton("Select all");
+        JButton clearAllBtn = new JButton("Clear all");
         JButton saveBtn = new JButton("Apply");
         JButton cancelBtn = new JButton("Cancel");
+
+        selectAllBtn.addActionListener(e -> setAllCheckBoxes(panel, true));
+        clearAllBtn.addActionListener(e -> setAllCheckBoxes(panel, false));
 
         saveBtn.addActionListener(e -> {
             analysisConfig.lineIntervals = chkIntervals.isSelected();
@@ -521,10 +508,13 @@ public class MainGUI extends JFrame
             analysisConfig.userportInterfacing = chkUserport.isSelected();
 
             dialog.dispose();
+            refreshRadarView(); // the radar chart's spokes follow the analysis settings
         });
 
         cancelBtn.addActionListener(e -> dialog.dispose());
 
+        btnPanel.add(selectAllBtn);
+        btnPanel.add(clearAllBtn);
         btnPanel.add(saveBtn);
         btnPanel.add(cancelBtn);
         dialog.add(scrollPane, BorderLayout.CENTER);
@@ -532,6 +522,243 @@ public class MainGUI extends JFrame
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+    }
+
+
+    private static void setAllCheckBoxes(Container container, boolean selected) {
+        for (Component c : container.getComponents()) {
+            if (c instanceof JCheckBox) ((JCheckBox) c).setSelected(selected);
+        }
+    }
+
+    //----------------------------------
+    // Radar chart
+    //----------------------------------
+
+    /**
+     * The Radar Chart tab: pick the series (the program in the editor and/or categories of
+     * programs), generate, and save the chart as PNG + CSV. The spokes are the analysis data
+     * points whose groups are ticked in Analysis Settings ("Data points...").
+     */
+    private JPanel buildRadarTab() {
+        JPanel tab = new JPanel(new BorderLayout());
+
+        JPanel seriesRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        seriesRow.add(new JLabel("Series:"));
+        radarProgramBox = new JCheckBox("Current program", true);
+        radarGamesBox = new JCheckBox("Games", true);
+        radarNonGamesBox = new JCheckBox("Non-games");
+        radarCorpusBox = new JCheckBox("Whole corpus");
+        radarFolderBox = new JCheckBox("Folder:");
+        radarFolderBox.setEnabled(false);
+        radarFolderLabel = new JLabel("(none chosen)");
+        JButton chooseFolderButton = new JButton("Choose…");
+        seriesRow.add(radarProgramBox);
+        seriesRow.add(radarGamesBox);
+        seriesRow.add(radarNonGamesBox);
+        seriesRow.add(radarCorpusBox);
+        seriesRow.add(radarFolderBox);
+        seriesRow.add(radarFolderLabel);
+        seriesRow.add(chooseFolderButton);
+
+        JPanel actionRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        JButton dataPointsButton = new JButton("Data points…");
+        radarGenerateButton = new JButton("Generate");
+        JButton saveChartButton = new JButton("Save PNG + CSV…");
+        JButton zoomOutButton = new JButton("\u2212");
+        JButton zoomInButton = new JButton("+");
+        JButton zoomFitButton = new JButton("Fit");
+        JLabel zoomLabel = new JLabel("100%");
+        zoomLabel.setPreferredSize(new Dimension(44, zoomLabel.getPreferredSize().height));
+        zoomLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        zoomOutButton.setToolTipText("Zoom out (or scroll down over the chart)");
+        zoomInButton.setToolTipText("Zoom in (or scroll up over the chart)");
+        zoomFitButton.setToolTipText("Show the whole chart (or double-click the chart)");
+        actionRow.add(dataPointsButton);
+        actionRow.add(radarGenerateButton);
+        actionRow.add(saveChartButton);
+        actionRow.add(Box.createHorizontalStrut(12));
+        actionRow.add(new JLabel("Zoom:"));
+        actionRow.add(zoomOutButton);
+        actionRow.add(zoomLabel);
+        actionRow.add(zoomInButton);
+        actionRow.add(zoomFitButton);
+        actionRow.add(new JLabel("  Scroll to zoom, drag to pan, hover a spoke for values."));
+
+        JPanel controls = new JPanel(new GridLayout(2, 1));
+        controls.add(seriesRow);
+        controls.add(actionRow);
+
+        radarPanel = new RadarChartPanel();
+        radarPanel.addPropertyChangeListener("zoom",
+                e -> zoomLabel.setText(String.format("%.0f%%", radarPanel.getZoom() * 100)));
+        radarTable = new JTable();
+        radarTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        radarTable.setFillsViewportHeight(true);
+
+        JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, radarPanel, new JScrollPane(radarTable));
+        split.setResizeWeight(0.65);
+
+        tab.add(controls, BorderLayout.NORTH);
+        tab.add(split, BorderLayout.CENTER);
+
+        chooseFolderButton.addActionListener(e -> chooseRadarFolder());
+        dataPointsButton.addActionListener(e -> showAnalysisOptionsDialog());
+        radarGenerateButton.addActionListener(e -> generateRadarChart());
+        saveChartButton.addActionListener(e -> saveRadarChart());
+        zoomInButton.addActionListener(e -> radarPanel.zoomIn());
+        zoomOutButton.addActionListener(e -> radarPanel.zoomOut());
+        zoomFitButton.addActionListener(e -> radarPanel.resetView());
+        return tab;
+    }
+
+    private void chooseRadarFolder() {
+        JFileChooser chooser = new JFileChooser(GameProfiler.defaultCorpusDirectory().toFile());
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        chooser.setDialogTitle("Choose a folder of BASIC programs to chart as a category");
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            radarFolder = chooser.getSelectedFile().toPath();
+            radarFolderLabel.setText(radarFolder.getFileName() == null ? radarFolder.toString()
+                                                                      : radarFolder.getFileName().toString());
+            radarFolderBox.setEnabled(true);
+            radarFolderBox.setSelected(true);
+        }
+    }
+
+    private void generateRadarChart() {
+        RadarChart.Request request = new RadarChart.Request()
+                .games(radarGamesBox.isSelected())
+                .nonGames(radarNonGamesBox.isSelected())
+                .wholeCorpus(radarCorpusBox.isSelected())
+                .folder(radarFolderBox.isSelected() ? radarFolder : null);
+
+        if (radarProgramBox.isSelected()) {
+            String source = sourceEditor.getText();
+            if (source == null || source.trim().isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "There is no BASIC program in the editor. Open one, or untick \"Current program\" to chart categories only.");
+                return;
+            }
+            request.program(currentFile != null ? currentFile.getName() : "Editor program", source);
+        }
+        if (request.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Tick at least one series (the current program or a category) to chart.");
+            return;
+        }
+
+        radarGenerateButton.setEnabled(false);
+        radarPanel.setMessage("Analyzing the selected programs… (the first chart also analyzes the whole corpus for the spoke scales)");
+        statusLabel.setText("Generating radar chart...");
+
+        SwingWorker<RadarChart, Void> worker = new SwingWorker<>() {
+            @Override
+            protected RadarChart doInBackground() throws Exception {
+                return RadarChart.build(request, GameProfiler.defaultCorpusDirectory());
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    RadarChart chart = get();
+                    radarPanel.setChart(chart, analysisConfig);
+                    refreshRadarView();
+                    int spokes = chart.axes(analysisConfig).size();
+                    statusLabel.setText(spokes == 0
+                            ? "Radar chart generated - tick analysis groups under Data points to choose its spokes"
+                            : "Radar chart generated (" + spokes + " data points)");
+                } catch (Exception ex) {
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    radarPanel.setMessage("The radar chart could not be generated: " + cause.getMessage());
+                    radarTable.setModel(new DefaultTableModel());
+                    statusLabel.setText("Radar chart failed");
+                    ex.printStackTrace();
+                } finally {
+                    radarGenerateButton.setEnabled(true);
+                }
+            }
+        };
+        worker.execute();
+    }
+
+    /** Re-draws the chart and its value table for the spokes currently ticked in Analysis Settings. */
+    private void refreshRadarView() {
+        if (radarPanel == null) return;
+        RadarChart chart = radarPanel.getChart();
+        if (chart == null) return;
+        radarPanel.setChart(chart, analysisConfig);
+
+        List<String> columns = new ArrayList<>();
+        columns.add("#");
+        columns.add("Analysis group");
+        columns.add("Data point");
+        for (RadarChart.Series s : chart.getSeries()) {
+            columns.add(s.getName());
+            columns.add(s.getName() + " (scale %)");
+        }
+        DefaultTableModel model = new DefaultTableModel(columns.toArray(), 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        int spoke = 1;
+        for (RadarChart.Axis axis : chart.axes(analysisConfig)) {
+            List<Object> row = new ArrayList<>();
+            row.add(spoke++);
+            row.add(axis.getGroup());
+            row.add(axis.getName());
+            for (RadarChart.Series s : chart.getSeries()) {
+                double raw = s.raw[axis.dataPoint];
+                double scaled = s.scaled[axis.dataPoint];
+                row.add(Double.isNaN(raw) ? "n/a" : GameProfiler.fmt(raw));
+                row.add(Double.isNaN(scaled) ? "" : String.format("%.0f", scaled * 100));
+            }
+            model.addRow(row.toArray());
+        }
+        radarTable.setModel(model);
+        radarTable.getColumnModel().getColumn(0).setPreferredWidth(32);
+        radarTable.getColumnModel().getColumn(1).setPreferredWidth(150);
+        radarTable.getColumnModel().getColumn(2).setPreferredWidth(260);
+        for (int c = 3; c < columns.size(); c++) {
+            radarTable.getColumnModel().getColumn(c).setPreferredWidth(c % 2 == 1 ? 110 : 90);
+        }
+    }
+
+    /** Saves the chart as a PNG and its values as a CSV with the same name (radar_charts/ by default). */
+    private void saveRadarChart() {
+        RadarChart chart = radarPanel.getChart();
+        if (chart == null) {
+            JOptionPane.showMessageDialog(this, "Generate a radar chart first.");
+            return;
+        }
+
+        File dir = new File("radar_charts");
+        dir.mkdirs();
+        StringBuilder name = new StringBuilder("radar");
+        for (RadarChart.Series s : chart.getSeries()) {
+            name.append('_').append(s.getName().replaceAll("\\.(txt|bas|xt)$", ""));
+        }
+        String base = name.toString().replaceAll("[^A-Za-z0-9]+", "_").replaceAll("_+$", "").toLowerCase();
+        if (base.length() > 70) base = base.substring(0, 70);
+        base += "_" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+
+        JFileChooser chooser = new JFileChooser(dir);
+        chooser.setDialogTitle("Save radar chart (a CSV of its values is saved alongside)");
+        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("PNG image", "png"));
+        chooser.setSelectedFile(new File(dir, base + ".png"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        File png = chooser.getSelectedFile();
+        if (!png.getName().toLowerCase().endsWith(".png")) png = new File(png.getParentFile(), png.getName() + ".png");
+        File csv = new File(png.getParentFile(), png.getName().replaceAll("(?i)\\.png$", ".csv"));
+        try {
+            if (png.getParentFile() != null) Files.createDirectories(png.getParentFile().toPath());
+            ImageIO.write(radarPanel.renderImage(), "png", png);
+            chart.writeCsv(csv.toPath(), analysisConfig);
+            statusLabel.setText("Saved radar chart: " + png.getName() + " and " + csv.getName());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Unable to save the radar chart: " + ex.getMessage());
+        }
     }
 
     public static void main(String[] args) {

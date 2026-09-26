@@ -53,23 +53,39 @@ public class TokenClassLineNum implements TokenRecognizer
         }
     }
 
+    // Set by the Lexer, which knows the preceding tokens; null = infer from the raw text.
+    private Boolean contextOverride = null;
+
     public void reset()
     {
         currentState = State.START;
     }
 
     /**
+     * Lets the Lexer say whether the next token sits in a line-number position (line start,
+     * after GOTO/GOSUB/THEN/RUN/LIST/RESTORE, or inside an ON..GOTO/GOSUB or LIST target
+     * list). The Lexer decides from the tokens it has already emitted, which also works for
+     * crunched code such as "ifx=1then100". Pass null to fall back to the raw-text check.
+     */
+    public void setLineNumberContext(Boolean isLineNumberContext)
+    {
+        this.contextOverride = isLineNumberContext;
+    }
+
+    /**
      * Checks if the current index is preceded by a valid line-number context.
      */
     private boolean isValidContext(String input, int startIndex) {
-        // Condition 1: Start of the line (Line Definition)
-        if (startIndex == 0) return true;
+        if (contextOverride != null) return contextOverride;
 
-        // Condition 2: Check for Trigger Keywords or commas (for ON...GOTO or LIST)
         String prefix = input.substring(0, startIndex).trim().toUpperCase();
-        
-        // Check for trailing comma (e.g., ON X GOTO 10, 20) or dash (LIST 10-20)
-        if (prefix.endsWith(",") || prefix.endsWith("-")) return true;
+
+        // Condition 1: Start of the line (Line Definition), allowing leading whitespace
+        if (prefix.isEmpty()) return true;
+
+        // Condition 2: a comma or dash continues a target list (ON X GOTO 10, 20 / LIST 10-20)
+        // only when the list really follows GOTO/GOSUB/LIST -- not after POKE 53280, 0 or A-5
+        if (prefix.endsWith(",") || prefix.endsWith("-")) return continuesTargetList(prefix);
 
         // Check for keywords
         for (String cmd : TRIGGER_KEYWORDS) {
@@ -82,6 +98,16 @@ public class TokenClassLineNum implements TokenRecognizer
             }
         }
         return false;
+    }
+
+    /** True when the text before a trailing ',' or '-' is a GOTO/GOSUB/LIST target list. */
+    private boolean continuesTargetList(String prefix) {
+        int k = prefix.length();
+        while (k > 0 && (Character.isDigit(prefix.charAt(k - 1)) || " ,-".indexOf(prefix.charAt(k - 1)) >= 0)) {
+            --k;
+        }
+        String head = prefix.substring(0, k);
+        return head.endsWith("GOTO") || head.endsWith("GOSUB") || head.endsWith("LIST");
     }
 
     @Override

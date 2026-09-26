@@ -26,7 +26,7 @@ public class XMLTokenReader
                 Element tok = (Element) tokNodes.item(i);
                 String cls = textOf(tok, "CLASS");
                 String word = textOf(tok, "WORD");
-                tokens.add(new Token(cls, word));
+                tokens.add(new Token(cls, word, lineOf(tok)));
             }
         }
         catch (Exception e)
@@ -34,6 +34,21 @@ public class XMLTokenReader
             e.printStackTrace();
         }
         return tokens;
+    }
+
+    /** The token's physical source line, or -1 for token XML written without LINE elements. */
+    private static int lineOf(Element tok)
+    {
+        String line = textOf(tok, "LINE").trim();
+        if (line.isEmpty()) return -1;
+        try
+        {
+            return Integer.parseInt(line);
+        }
+        catch (NumberFormatException e)
+        {
+            return -1;
+        }
     }
 
     private static String textOf(Element parent, String tag)

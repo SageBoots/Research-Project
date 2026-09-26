@@ -516,6 +516,7 @@ public class ReservedKeywordsDFA implements TokenRecognizer
         // --- S ---
         acceptingStates.put(State.SAVE, "save");
         acceptingStates.put(State.SGN, "sgn");
+        acceptingStates.put(State.SPC, "spc");
         acceptingStates.put(State.SIN, "sin");
         acceptingStates.put(State.SQR, "sqr");
         acceptingStates.put(State.ST, "st");
