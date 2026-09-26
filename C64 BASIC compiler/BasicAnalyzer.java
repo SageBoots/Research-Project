@@ -29,7 +29,7 @@ public class BasicAnalyzer
         try
         {
             StringBuilder report = new StringBuilder();
-            File inputFile = new File("output.xml");
+            File inputFile = new File(xmlFile);
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
             Document doc = dBuilder.parse(inputFile);
@@ -99,6 +99,41 @@ public class BasicAnalyzer
             int totalCommentLength = 0;
             Map<String, Integer> commentWordFrequencies = new TreeMap<>();
 
+            // --- Advanced Architecture Metrics ---
+            int colonCount = 0;
+            Set<Integer> subroutineTargets = new HashSet<>();
+            List<Integer> memoryArguments = new ArrayList<>();
+            boolean inDataBlock = false;
+            int dataTokenLength = 0;
+            int dataNumericCount = 0;
+            int ioCommandCount = 0;
+
+            // Extended architectural / behavioral analysis state
+            Set<Integer> interruptVectorAddresses = new LinkedHashSet<>();
+            Set<Integer> zeroPageAddresses = new LinkedHashSet<>();
+            Set<Integer> vicAddresses = new LinkedHashSet<>();
+            List<String> memoryAudits = new ArrayList<>();
+
+            boolean hexParsingDetected = false;
+            boolean bcdDetected = false;
+            boolean selfDestructDetected = false;
+            boolean perspectiveDetected = false;
+            boolean sentinelDetected = false;
+            boolean teletypeDetected = false;
+            boolean matrixOffsetsDetected = false;
+            boolean restoreRunDetected = false;
+            boolean sidDetected = false;
+            boolean ciaDetected = false;
+            boolean checksumDetected = false;
+            boolean lineBreakDetected = false;
+            boolean userportDetected = false;
+
+            String previousKeyword = "";
+            boolean seenData = false;
+            boolean seenDim = false;
+            String lastActiveKeyword = "";
+            Set<String> ioKeywords = new HashSet<>(Arrays.asList("OPEN", "CLOSE", "CMD", "PRINT#", "INPUT#", "GET#"));
+
             for (int i = 0; i < nList.getLength(); ++i)
             {
                 Node nNode = nList.item(i);
@@ -109,7 +144,60 @@ public class BasicAnalyzer
                     String className = eElement.getElementsByTagName("CLASS").item(0).getTextContent();
                     String wordValue = eElement.getElementsByTagName("WORD").item(0).getTextContent();
 
-                    totalTokens++;
+                    // Reset DATA payload tracking on a new line number
+                    if (config.dataPayloadVolume && className.equalsIgnoreCase("line_number")) {
+                        inDataBlock = false; 
+                    }
+
+                    // Track DATA payload length and numeric values
+                    if (config.dataPayloadVolume && inDataBlock && !wordValue.equalsIgnoreCase("DATA")) {
+                        dataTokenLength++;
+                        if (className.equalsIgnoreCase("integer") || className.equalsIgnoreCase("float")) {
+                            dataNumericCount++;
+                        }
+                    }                    // Track Keywords for I/O and State Context
+                    if (className.equalsIgnoreCase("reserved_keyword")) {
+                        previousKeyword = lastActiveKeyword;
+                        lastActiveKeyword = wordValue.toUpperCase();
+
+                        if (config.dataPayloadVolume && lastActiveKeyword.equals("DATA")) {
+                            inDataBlock = true;
+                        }
+                        if (config.sentinelArrayScanning && lastActiveKeyword.equals("DATA") && !seenDim) {
+                            seenData = true;
+                        }
+                        if (config.sentinelArrayScanning && lastActiveKeyword.equals("DIM")) {
+                            seenDim = true;
+                        }
+                        if (config.restoreRunChaining &&
+                                previousKeyword.equals("RESTORE") && lastActiveKeyword.equals("RUN")) {
+                            restoreRunDetected = true;
+                        }
+                        if (config.ioDeviceTracking && ioKeywords.contains(lastActiveKeyword)) {
+                            ioCommandCount++;
+                        }
+                    }
+
+                    // Track Code Density (Command Packing)
+                    if (config.codeDensity && className.equalsIgnoreCase("symbol") && wordValue.equals(":")) {
+                        colonCount++;
+                    }
+
+                    // Track Subroutine Targets and Memory Manipulations
+                    if (className.equalsIgnoreCase("integer")) {
+                        if (config.subroutineMapping && lastActiveKeyword.equals("GOSUB")) {
+                            try {
+                                subroutineTargets.add(Integer.parseInt(wordValue));
+                            } catch (NumberFormatException ignored) {}
+                        }
+                        if (config.memoryManipulation && (lastActiveKeyword.equals("POKE") || lastActiveKeyword.equals("PEEK") || lastActiveKeyword.equals("SYS"))) {
+                            try {
+                                memoryArguments.add(Integer.parseInt(wordValue));
+                            } catch (NumberFormatException ignored) {}
+                        }
+                    }
+
+                    ++totalTokens;
 
                     if (config.petsciiGraphics) {
                         totalCharactersScanned += wordValue.length();
@@ -252,6 +340,91 @@ public class BasicAnalyzer
                         }
                     }
 
+                    if (className.equalsIgnoreCase("integer")) {
+                        try {
+                            int value = Integer.parseInt(wordValue);
+
+                            if (config.interruptHijacking &&
+                                    (value == 788 || value == 789 || value == 792 || value == 793)) {
+                                interruptVectorAddresses.add(value);
+                            }
+                            if (config.pointerRelocation && value >= 45 && value <= 50) {
+                                zeroPageAddresses.add(value);
+                            }
+                            if (config.vicDisplayMapping && value >= 53248 && value <= 55295) {
+                                vicAddresses.add(value);
+                            }
+                            if (config.sidSynthesis && value >= 54272 && value <= 54300) {
+                                sidDetected = true;
+                            }
+                            if (config.ciaClockSync && value >= 56320 && value <= 56335) {
+                                ciaDetected = true;
+                            }
+                            if (config.userportInterfacing && (value == 56577 || value == 56579)) {
+                                userportDetected = true;
+                            }
+                            if (config.matrixPerimeterOffsets &&
+                                    (value == 39 || value == 40 || value == 41)) {
+                                matrixOffsetsDetected = true;
+                            }
+
+                            if (config.memoryManipulation &&
+                                    (lastActiveKeyword.equals("POKE") ||
+                                     lastActiveKeyword.equals("PEEK") ||
+                                     lastActiveKeyword.equals("SYS"))) {
+                                memoryAudits.add(lastActiveKeyword + " " + value);
+                            }
+
+                            if (config.checksumDataLoading && inDataBlock &&
+                                    lastActiveKeyword.equals("SYS")) {
+                                checksumDetected = true;
+                            }
+
+                            if (config.selfDestructWipe && lastActiveKeyword.equals("POKE") && value == 45 &&
+                                    i + 2 < nList.getLength()) {
+                                Node valueNode = nList.item(i + 2);
+                                if (valueNode.getNodeType() == Node.ELEMENT_NODE) {
+                                    String nextValue = ((Element) valueNode)
+                                            .getElementsByTagName("WORD").item(0).getTextContent();
+                                    selfDestructDetected = "3".equals(nextValue);
+                                }
+                            }
+                        } catch (NumberFormatException ignored) {
+                            // Already classified as integer, but keep analysis resilient.
+                        }
+                    }
+
+                    if (config.hexDataParsing && className.equalsIgnoreCase("string")) {
+                        String value = wordValue.replace("\"", "").toUpperCase();
+                        hexParsingDetected |= value.matches("[0-9A-F]{2,}");
+                    }
+
+                    if (config.naturalLanguageInversion && className.equalsIgnoreCase("string")) {
+                        String value = wordValue.toUpperCase();
+                        perspectiveDetected |= value.contains("I ") || value.contains("YOU ")
+                                || value.contains("MY ") || value.contains("YOUR ");
+                    }
+
+                    if (config.bcdConversion &&
+                            (wordValue.contains("*16") || wordValue.contains("/10"))) {
+                        bcdDetected = true;
+                    }
+
+                    if (config.lineBreakBuffer && className.equalsIgnoreCase("reserved_keyword")
+                            && wordValue.equalsIgnoreCase("MID$")) {
+                        lineBreakDetected = true;
+                    }
+
+                    if (config.soundTeletypeText && className.equalsIgnoreCase("reserved_keyword")
+                            && wordValue.equalsIgnoreCase("MID$")
+                            && memoryAudits.stream().anyMatch(a -> a.contains("54272") || a.startsWith("POKE"))) {
+                        teletypeDetected = true;
+                    }
+
+                    if (config.sentinelArrayScanning && seenData && !seenDim) {
+                        sentinelDetected = true;
+                    }
+
                     if (config.arithmeticOperators && (className.equalsIgnoreCase("symbol") || className.equalsIgnoreCase("operator"))) 
                     {
                         if (arithmeticOperators.contains(wordValue)) {
@@ -370,6 +543,10 @@ public class BasicAnalyzer
                 report.append("  Command Frequency Map:          ").append(commandAbsoluteFrequencies.toString()).append("\n\n");
             }
 
+            if (config.controlFlowMetrics) {
+                report.append(generateControlFlowReport(xmlFile));
+            }
+
             if (config.arithmeticOperators) {
                 report.append("[MATHEMATICAL ARITHMETIC OPERATORS]\n");
                 for (String op : arithmeticOperators) {
@@ -440,8 +617,71 @@ public class BasicAnalyzer
                 report.append("  Remarks (REM Counters):         ").append(remarkCount).append("\n\n");
             }
 
+            if (config.ioDeviceTracking || config.codeDensity || config.dataPayloadVolume || config.subroutineMapping || config.memoryManipulation) {
+                report.append("[ADVANCED ARCHITECTURE CHECKS]\n");
+                if (config.ioDeviceTracking) {
+                    report.append("  I/O Device Commands:            ").append(ioCommandCount).append("\n");
+                }
+                if (config.codeDensity) {
+                    report.append("  Code Density (':' delimiters):  ").append(colonCount).append("\n");
+                }
+                if (config.dataPayloadVolume) {
+                    report.append("  DATA Payload Tokens:            ").append(dataTokenLength).append("\n");
+                    report.append("  DATA Payload Numerics:          ").append(dataNumericCount).append("\n");
+                }
+                if (config.subroutineMapping) {
+                    report.append("  Subroutine Mapping (GOSUBs):    ").append(subroutineTargets.toString()).append("\n");
+                }
+                if (config.memoryManipulation) {
+                    report.append("  Memory Manipulation Args:       ").append(memoryArguments.toString()).append("\n");
+                }
+                report.append("\n");
+            }
+
+            if (config.interruptHijacking || config.pointerRelocation || config.vicDisplayMapping ||
+                    config.hexDataParsing || config.bcdConversion || config.selfDestructWipe ||
+                    config.naturalLanguageInversion || config.sentinelArrayScanning || config.soundTeletypeText ||
+                    config.matrixPerimeterOffsets || config.restoreRunChaining || config.sidSynthesis ||
+                    config.ciaClockSync || config.checksumDataLoading || config.lineBreakBuffer ||
+                    config.userportInterfacing) {
+                report.append("[EXTENDED ARCHITECTURAL & BEHAVIORAL ANALYSIS]\n");
+                if (config.interruptHijacking)
+                    report.append("  Interrupt Vector Hijacking:      ").append(interruptVectorAddresses).append("\n");
+                if (config.pointerRelocation)
+                    report.append("  Zero-Page Pointer Relocation:    ").append(zeroPageAddresses).append("\n");
+                if (config.vicDisplayMapping)
+                    report.append("  VIC-II Display RAM Allocation:   ").append(vicAddresses).append("\n");
+                if (config.hexDataParsing)
+                    report.append("  Hexadecimal String Parsing:       ").append(hexParsingDetected).append("\n");
+                if (config.bcdConversion)
+                    report.append("  BCD Conversion Functions:        ").append(bcdDetected).append("\n");
+                if (config.selfDestructWipe)
+                    report.append("  Self-Destruct Host Memory Wipe:  ").append(selfDestructDetected).append("\n");
+                if (config.naturalLanguageInversion)
+                    report.append("  Perspective Inversion Tokenizer: ").append(perspectiveDetected).append("\n");
+                if (config.sentinelArrayScanning)
+                    report.append("  Sentinel Pre-Scan Dynamic Arrays:").append(sentinelDetected).append("\n");
+                if (config.soundTeletypeText)
+                    report.append("  Sound-Synchronized Teletype:      ").append(teletypeDetected).append("\n");
+                if (config.matrixPerimeterOffsets)
+                    report.append("  Matrix Perimeter Animation:       ").append(matrixOffsetsDetected).append("\n");
+                if (config.restoreRunChaining)
+                    report.append("  RESTORE:RUN Harness Chaining:    ").append(restoreRunDetected).append("\n");
+                if (config.sidSynthesis)
+                    report.append("  Hardware SID Envelope Synthesis:  ").append(sidDetected).append("\n");
+                if (config.ciaClockSync)
+                    report.append("  CIA Clock Synchronization:        ").append(ciaDetected).append("\n");
+                if (config.checksumDataLoading)
+                    report.append("  Checksum Data Stream Loading:     ").append(checksumDetected).append("\n");
+                if (config.lineBreakBuffer)
+                    report.append("  Responsive Line Break Buffer:     ").append(lineBreakDetected).append("\n");
+                if (config.userportInterfacing)
+                    report.append("  Userport Hardware Interfacing:    ").append(userportDetected).append("\n");
+                report.append("\n");
+            }
+
             report.append("======================================================================\n");
-            report.append("SUCCESS: Advanced metrics exported to 'analysis_results.json'\n");
+            report.append("SUCCESS: Advanced metrics generated successfully\n");
 
             return report.toString();
         }
@@ -451,5 +691,44 @@ public class BasicAnalyzer
         }
         
         return xmlFile;
+    }
+
+    /**
+     * Runs the Parser over the same token-stream XML to compute the four structural
+     * metrics that need actual parsing rather than a flat token-frequency count: Loop
+     * Body Length, Nesting Depth, Branching Width, and Jump Distance. This re-reads the
+     * XML independently of the main token loop above (a second, self-contained DOM
+     * parse) rather than threading Token objects through the existing loop, so the
+     * existing single-pass logic above is untouched.
+     */
+    private static String generateControlFlowReport(String xmlFile)
+    {
+        StringBuilder section = new StringBuilder();
+        section.append("[CODE STRUCTURE AND CONTROL FLOW - PARSED]\n");
+        try
+        {
+            java.util.List<Token> parseTokens = XMLTokenReader.readTokensFromXML(xmlFile);
+            Parser parser = new Parser(parseTokens);
+            parser.parseProgram();
+
+            section.append(String.format("  Loop Body Length (avg over %d loop(s)):    %.2f statement(s)\n",
+                parser.getLoopCount(), parser.getAverageLoopBodyLength()));
+            section.append(String.format("  Nesting Depth (avg over %d loop(s)):       %.2f\n",
+                parser.getLoopCount(), parser.getAverageNestingDepth()));
+            section.append(String.format("  Branching Width (avg over %d IF-chain(s)): %.2f\n",
+                parser.getBranchCount(), parser.getAverageBranchingWidth()));
+            section.append(String.format("  Jump Distance (avg over %d target(s)):     %.2f line(s)\n",
+                parser.getJumpCount(), parser.getAverageJumpDistance()));
+        }
+        catch (SyntaxError e)
+        {
+            section.append("  Could not fully parse control-flow structure: ").append(e.getMessage()).append("\n");
+        }
+        catch (Exception e)
+        {
+            section.append("  Control-flow parsing failed: ").append(e.getMessage()).append("\n");
+        }
+        section.append("\n");
+        return section.toString();
     }
 }
