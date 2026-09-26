@@ -1,0 +1,283 @@
+1 rem 'vic' an AI program for vc20 + 8kb
+2 rem robert treichler
+3 rem fl-9497 triesenberg (f.tum liechtenstein)
+10 rem
+20 rem init.+title
+30 rem
+50 print"{clr} vic{down}{down}{down}"
+60 print"copy on printer? {down}<j/n>"
+70 getz$:ifz$=""then70
+80 ifz$="n"then100
+90 d=1:open4,4:print#4,chr$(14)"vic - interview"chr$(15)+chr$(10)
+100 print"{clr}{down}{down}{down}I need to concentrate for a moment.":ea=50:fa=50:sv=3:gosub3200
+110 dima%(25),e$(ea),f$(fa),s$(sa),s%(sa,sv),t$(tk+tn),t2$(tk),tv$(tv),tf$(tf)
+120 gosub3000:f$="Hello, my name is Vic! What's your name?":gosub2500:gosub1000
+130 n$=e$(w):f$="also "+n$+", tell me something about you and your family.":goto500
+197 rem
+198 rem input+comp.
+199 rem
+200 gosub1000:fori=0tow:a=asc(e$(i))-65:ifa<0ora>25then290
+210 s=a%(a):ifs=0then290
+220 fors=stosa:ifs%(s,0)>tkthenz$=left$(e$(i),len(s$(s))):goto250
+230 z$=e$(i)
+250 ifz$>s$(s)thennexts:goto290
+260 ifz$<s$(s)then290
+270 gosub2000
+290 nexti
+297 rem
+298 rem output prep.
+299 rem
+310 ifff=0then350
+320 ff=0:iftf>0thentf=tf-1
+330 f$=tf$(tf):goto500
+350 ifw<2andf<1thenf$="Make a decent sentence, please!":goto500
+360 iff<1then400
+370 f$=f$(f):f$(f)="":f=f-1:goto500
+397 rem
+398 rem asking awkward questions
+399 rem
+400 ifta<3then430
+410 f$="So, now I have to stop. Bye "+n$
+420 gosub2500:close4:end
+430 t=int(rnd(1)*tv):iftv$(t)=""then430
+460 ta=ta+1:f$=tv$(t):tv$(t)=""
+497 rem
+498 rem question spend
+499 rem
+500 gosub2500
+510 goto200
+990 rem
+991 rem***************
+992 rem
+993 rem routines:
+994 rem
+995 rem
+997 rem input
+998 rem
+999 rem get char
+1000 e=0:e$="":geta$:ifa$>""then1000
+1010 print"{rvon} {rvof}{left}";
+1020 geta$:ifa$=""then1020
+1030 a=asc(a$):ifa<>20then1100
+1040 ife<1then1020
+1050 e=e-1:e$=left$(e$,e):print" {left}{left}";:goto1010
+1100 ifa=13thena$="."
+1110 ifa$<" "ora$>"z"then1020
+1120 e$=e$+a$:e=e+1:printa$;
+1130 ifa$="!"ora$="."then1200
+1140 ifa$="?"thenff=1:goto1200
+1150 goto1010
+1199 rem to break down into words
+1200 ife<1thenreturn
+1202 print:print"{down}{down}let me think."
+1205 w=-1:wa=0:fori=1toe:a$=mid$(e$,i,1):a=asc(a$)
+1210 ifa>64anda<91ora>47anda<58then1300
+1220 ifwa=0orwt=1then1350
+1230 ifa=45thenwt=1:goto1350
+1250 wa=0:goto1350
+1300 ifwa=0thenwa=1:w=w+1:e$(w)="":ifw>ea-1thenreturn
+1310 wt=0:e$(w)=e$(w)+a$
+1350 next
+1399 rem 1.pers replace by 2.pers.
+1400 fori=0tow:iflen(e$(i))>6then1490
+1405 z$=left$(e$(i),4)
+1410 ifz$="ich"thene$(i)="du":goto1450
+1415 ifz$="du"thene$(i)="ich":goto1450
+1420 ifz$="me"then1480
+1425 ifz$="dich"then1470
+1430 ifz$="my"then1480
+1435 ifz$="your"then1470
+1440 ifz$="mir"then1480
+1445 ifz$="dir"then1470
+1450 goto1490
+1470 e$(i)="m"+right$(e$(i),len(e$(i))-1):goto1490
+1480 e$(i)="d"+right$(e$(i),len(e$(i))-1)
+1490 next
+Print 1500 rem
+1520 ifdthenprint#4,"du: ";e$
+1530 return
+1997 rem
+1998 rem fragen vorber.
+1999 rem
+2000 iff>fa-1thenreturn
+Search for unused texts in 2010
+2020 z=0:forj=0tosv:t=s%(s,j):ift$(t)>""thenz(z)=t:z=z+1
+2030 nextj
+2050 ifz=0thenreturn
+2060 t=z(rnd(1)*z):ift=<tkandi=wthenreturn
+2100 rem text fetch
+2120 f=f+1:f$(f)=t$(t):t$(t)="":ift>tkthenreturn
+2200 rem text composition
+2210 ife$(i+1)="ich"ore$(i+1)="du"then2230
+2220 forj=i+1tow:goto2250
+2230 forj=0tow:ifj=ithenj=j+2:rem inversion
+2250 ife$(j)="and"ore$(j)="or"thenj=w:goto2270
+2260 f$(f)=f$(f)+" "+e$(j)
+2270 nextj
+2280 f$(f)=f$(f)+" "+t2$(t)
+2290 return
+2497 rem
+2498 rem bs edit
+2499 rem
+2500 print"{clr}":x$=f$
+2510 z=22
+2520 z$=mid$(f$,z,1):ifz$=""then2550
+2530 ifasc(z$)<65then2550
+2540 z=z-1:goto2520
+2550 z$=left$(f$,z):printz$:ifz<22thenprint"{down}";
+2560 ifz=>len(f$)then2580
+2570 f$=right$(f$,len(f$)-z):iff$<>""then2510
+2580 print"{down}{down}":ifd=1thenprint#4,"vic:";x$
+2590 return
+2997 rem
+2998 rem data's read
+2999 rem
+3000 restore:fori=1tosa:reads$(i):j=0:a=asc(s$(i))-65:ifa%(a)=0thena%(a)=i
+3030 readz:ifz=0then3050
+3040 s%(i,j)=abs(z)-tk*(z>0):j=j+1:goto3030
+3050 next:readz$
+3060 fori=tk+1totk+tn:readt$(i):next:readz$
+3070 fori=1totk:readt$(i),t2$(i):next:readz$
+3080 fori=0totv-1:readtv$(i):next:readz$
+3090 fori=0totf-1:readtf$(i):next:readz$:ifz$<>"$"thenprint"{clr}data-error{down}":end
+3100 return
+3200 rem
+3201 rem data's count
+3202 rem
+3210 gosub3300:sa=z:gosub3300:tn=z:gosub3300:tk=z/2:gosub3300:tv=z:gosub3300:tf=z:return
+3300 z=0
+3320 readz$:ifz$="$"thenreturn
+3330 a=asc(z$):ifa>57ora<45ora=46thenz=z+1
+3340 goto3320
+9999 rem *************
+10000 rem
+10010 rem keywords + concatenation
+10020 rem
+10650 dataaerger,14,25,0,poor,2,22,0
+10660 databin,-1,-12,-13,-19,0,bist,-17,-35,-37,-38,0,bleibe,-7,-30,0
+10662 databrauche,-14,0,bruder,9,0,brueder,9,0
+10670 datacomputer,11,0
+10680 datadarf,-3,-29,0
+10700 datafinde,-34,0,frau,3,4,0,freund,15,0
+10710 datagebe,-32,0,gehe,-15,0,geld,2,0,geschwister,9,0
+10712 datagesund,21,22,0,glaube,-5,27,29,0,glueck,23,0
+10720 datahabe,-2,-22,-39,0,haette,17,0,hast,-36,0,hat,-25,0,hoffe,-6,0
+10730 dataidiot,20,0
+10750 datakann,-4,-24,0,kannst,-18,-42,0,koennte,17,0
+10752 datacom,-33.0,sick,22.0,sorrow,25.0
+10760 datalieb,6,28,0,lust,24,0
+10770 datamache,-11,-21,-27,-28,0,men,5.0,man,5.0
+10772 data would like,-16,-31,0,possible,13,0,must,-20,-26,0,mother,7,0
+10790 dataonkel,10,0
+10820 datareich,2,22,0
+10830 datasag,12,29,0,sister-in-law,10,0,brother-in-law,10,0
+10832 data sister, 9, 0, sex, 26, 0, sons, 1, 0, worries, 25, 0, game, 16, 0
+10834 dataspinner,20,0,streit,25,0,stress,25,0
+10840 datatante,10,0,toechter,1,0,traurig,14,25,0,trottel,20,0
+10850 dataunglueck,14,23,0,unzufrieden,14,0
+10860 datavater,8,0,verwandt,10,0,vielleicht,13,0
+10870 datawaere,17,0,weiss,-10,0,werde,-9,-23,-40,-41,0,wetter,18,0
+10872 datawill,-8,-9,-41,0,wuerde,17,0,wunsch,19,0
+19990 data$
+19997 rem
+19998 rem texts
+19999 rem
+20001 data: You're surely proud of your children. What are they doing?
+20002 data money alone does not make you happy!
+20003 data I believe women are a sensitive topic.
+20004 data"By the way, what should your dream woman be like?"
+20005 data, do you care a lot about men?
+20006 data with love, it's just a complicated matter.
+20007 data tell me more about your mother.
+20008 datawar Was your father very strict with you?
+20009 dataerzaehl mir etwas mehr von deinen Geschwistern.
+20010 data: Are there any relatives you like?
+20011 data"What do you think, are computers a curse or a blessing for humanity?"
+20012 data, I believe that's a rumor.
+20013 datadu seems to be somewhat unsure.
+20014 data attempts to keep such negative thoughts away from you.
+20015 data, but you're not married, are you?
+20016 datagambler!
+20017 data seems to be quite certain, though - or is it?
+20018 data, don't you have a better topic than the weather?
+20019 data wishes are the driving force of humanity. (Good - right?)
+20020 data"By the way: I don't want to hear any more swear words!"
+20021 data"a votre sante! (Did you see, I can even speak French.)"
+20022 data"You probably also say to yourself: better healthy and rich than sick and poor."
+20023 data"You know the story of Hans in Luck, right?"
+20024 data"apropos lust: I would like a beer right now."
+20025 data you should take life a little more lightly.
+20026 data, do you know how nuns count? 1 2 3 4 5, yuck!
+20027 data, I can't quite believe that.
+20028 data: Does love also go through your stomach?
+20029 data, do you really believe that?
+29990 data$
+29997 rem
+29998 rem composition texts
+29999 rem
+30001 data"Are you proud that you are?"
+30002 data"what a coincidence, I have it too".
+30003 data "who decides that you are allowed to?"
+30004 data "I thought you could".
+30005 data, why do you think so?
+30006 data "Are you hoping for something else besides?"
+30007 data "Your steadfastness is admirable. But is it really wise to stay?"
+30008 data "What do you think of when you want?"
+30009 data "Do you think it would be good if you would?"
+30010 data "What exactly do you mean by that, you would know?"
+30011 data also mach,. ist mir auch gleich.
+30012 data "Who cares that you are?"
+30013 data"oh, I would like to too".
+30014 data maybe you really need it.
+30015 data I actually want to go too.
+30016 data "What do you think of when you want?"
+30017 data"by the way:you are yourself",!
+30018 data "we bet you can do it yourself?"
+30019 data "So, so. So you are". Does anyone care?
+30020 data "Can I help you next time you need to?"
+30021 data"tell me more about how you do it.
+30022 data "What do you think is the source of that you have?"
+30023 data why will you?
+30024 data "can you explain to me how one can?"
+30025 datawer has anything else?
+30026 data, you're not the only one. I should too.
+30027 data "What are you thinking when you do it?"
+30028 data "what would happen if everyone did it?"
+30029 data"someone should tell me that I'm allowed to!"
+30030 data, why can you be and remain so stubborn?
+30031 data" "," - many would like that!"
+30032 data"I think it's generous of you that you give."
+30033 data, anyone else coming?
+30034 data: I completely agree with you. I think so too.
+30035 data"ok, ich bin"," - was ist dich?"
+30036 data"everyone knows that I have".
+30037 data"It took a long time for you to realize that I am".
+30038 data"idiot! Everyone knows that I am".
+30039 data"are you glad that you have?"
+30040 datawer will be used for anything else?
+30041 data if only all would!
+30042 data why should I be able to?
+30043 data"Do you think that impresses me, that you can?"
+39990 data$
+39997 rem
+39998 rem embarrassment texts
+39999 rem
+40001 data, do you always talk such simple stuff?
+40002 dataerzaehle mir was du von mir denkst.
+40003 data"Do you also think that I am somewhat superior to you?"
+40004 data: Why are you talking to a computer?
+40005 data, can't you say something more sensible?
+40006 data: Are you as intelligent as I am?
+40007 data"By the way: what do you actually think of our conversation?"
+40008 data"If ​​it gets too stupid for you, just unplug me."
+40009 dataein ges ramech mit dir ist ganz einfaillich.
+40010 data"Judging from our conversation, you're not exactly the brightest!"
+40990 data$
+40998 rem
+40999 rem misplaced texts on?
+41000 rem
+41001 data, your questioning is getting on my nerves!
+41002 dumb question! Everyone knows that!
+41003 data no idea! What do you actually expect from me?
+41004 data, you probably know that better than I do. Tell me more!
+49999 data$

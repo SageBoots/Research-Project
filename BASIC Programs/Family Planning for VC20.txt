@@ -1,0 +1,161 @@
+10 rem**********************
+20 rem** family planning **
+30 rem** for vc 20 **
+40 rem** edited by **
+50 rem** Peter Sprockhoff **
+60 rem** Roonstr. 11 **
+70 rem** 4790 paderborn **
+80 rem** 4614 bytes **
+90 rem**********************
+100 dima(24):rem values ​​for 2 years
+110 print"{clr}** family planning **"
+120 print"{down}{down}all used data must be between the"
+130 print"1.1.1973 - 31.12.1999 lie."
+140 print"{down}the order of the data must not be interrupted."
+150 print"{down}the year must be 4 digits."
+160 print"{down}are there data on disk? ":gosub930
+170 x=0:fori=1to1000:next:print"{clr}"
+180 ifa=1theninput"{down} name: ";f$:gosub1310:goto200
+190 ifa<>1theninput"{down}for whom should the data be collected?{down}";f$:goto270
+200 print"{down}should further data be added?:gosub930
+210 :
+220 rem check if only 1 value
+230 :
+240 ifa<>1andx<2thenprint"{clr}{down}one value is not sufficient !":goto270
+250 ifa<>1then330
+260 ifx=1anda=0then310
+270 ifx>=1anda=1thenprint"{clr}"
+280 :
+290 rem input date & time separated by ","
+300 :
+310 x=x+1:print"{down}please enter the"x".th value."
+320 print"day,month,year,time ":inputd,m,y,t:gosub860:a(x)=h:goto200
+330 gosub980:ifa<>1then350
+340 gosub1380
+350 print"{clr}{down}calculation ("x"values)":v=0:w=0:aa=0
+360 z=(a(x)-a(1))/(x-1):b=0
+370 :
+380 rem mask setup
+390 :
+400 print"{down}date {SHIFT--}clock-{SHIFT--}duration{SHIFT--}from-"
+410 printtab(8)"{SHIFT--}time"tab(13)"{SHIFT--}er"tab(17)"{SHIFT--}soft {SHIFT--} {SHIFT--} {SHIFT--}hung"
+420 fori=0to21:printtab(i)"{up}-":next
+430 fork=1tox:h=a(k):gosub1030:gosub1470:ifk=1thenprint"{up}":nextk
+440 s=a(k)-a(k-1):print"{up}"tab(14)int((s/2.4)/10)
+450 :
+460 rem calculation duration and deviation
+470 :
+480 u=sz:a$=str$(int(u)):print"{up}"tab(18)a$
+490 b=b+u*u
+500 ifu>wthenw=u
+510 ifu<vthenv=u
+520 nextk:gosub960:ifa=0then110
+530 ifa=1thenaa=1
+540 :
+550 rem output of duration and deviation
+560 :
+570 print"{clr}{down}results:":print:w=int(0.5+w):v=-int(0.5+abs(v))
+580 h=z:gosub1220:print"medium"d;"days";t;"hrs.";"{down} (+";w;"/";v;")"
+590 a=b/(x-1):a=sqr(a):print"{down}scatter"int(10*a+0.5)/10;"std."
+600 :
+610 rem check if values ​​are suitable
+620 :
+630 b$="very good":ifa>14thenb$="good"
+640 ifa>24thenb$="satisfactory"
+650 ifa>44thenb$="deficient"
+660 ifa>54thenb$="insufficient"
+670 print"{down}remark: values ​​are "
+680 print" "+b$+".:print
+690 print"{down}{down}{down}{down}{down}{down} please press key"
+700 poke198,0:wait198,1
+710 :
+720 rem output of the pause and next data
+730 :
+740 print"{clr}":s=a(x)+z
+750 h=sa-410:b$="pause from ":gosub1270
+760 h=s+a-300:b$=" to ":gosub1270
+770 h=s:b$="next p. ":gosub1270
+780 h=s-336:b$="eisprung ":gosub1270
+790 h=s+6048:b$="birth ":gosub1270
+800 print:gosub970:ifa=1then350
+810 ifa=0thenclr:print"{clr}"spc(225)"thank you":end
+820 end
+830 :
+840 rem calculation of hours since 1.1.1972 0.00 o'clock
+850 :
+860 y=y-1972:ify<1ory>27thenprint"year is inadmissible !":stop
+870 h=24*(365*y+int(y/4)+d)+t:if(int(y/4)=y/4)andm<3thenh=h-24
+880 fori=1tom:readd:next:restore:h=h+24*d:return
+890 data0,31,59,90,120,151,181,212,243,273,304,334,365
+900 :
+Answer question 910 with yes or no
+920 :
+930 j=1:n=0:input"{down}(y/n)";a$:ifa$="j"thena=1:return
+940 ifa$="n"thena=0:return
+950 print"{down}answer with j or n":goto930
+960 print"{down}are the values ​​usable?":gosub930:return
+970 print"{down}Do you want to see the dates again?:gosub930:return
+980 print"{down}should data be stored?":gosub930:return
+990 :
+1000 rem calculation of the absolute date from h (since 1972)
+1010 rem calculation of the year
+1020 :
+1030 y=1972:h=h-8784:ifh<0thenprint"error !":stop
+1040 y=y+1:ifh<8760then1100
+1050 ifint(y/4)<>y/4thenh=h-8760:goto1040
+1060 ifh>=8784thenh=h-8784:goto1040
+1070 :
+1080 rem calculation of the month
+1090 :
+1100 m = -1
+1110 m=m+1:n=j:readj:ifm>1andint(y/4)=y/4thenj=j+1
+1120 ifh>=j*24then1110
+1130 restore:h=hn*24
+1140 :
+1150 rem calculation of day and time
+1160 :
+1170 gosub1220:d=d+1
+1180 return
+1190 :
+1200 rem conversion of hours to days and hours
+1210 :
+1220 ifh>2000orh<0thenprint"{down}hours outside the range !":stop
+1230 d=int(h/24):t=int(h-24*d):return
+1240 :
+1250 rem calculation and printout of date with note
+1260 :
+1270 gosub1030:gosub1460:print:return
+1280 :
+1290 rem file read from floppy disk
+1300 :
+1310 open2,8,2,f$+",s,r"
+1320 input#2,f$:input#2,x
+1330 forj=1tox:input#2,a(j):next
+1340 close2:return
+1350 :
+Write 1360 rem file to floppy disk
+1370 :
+1380 open2,8,2,"@:"+f$+",s,w"
+1390 print#2,f$:print#2,x
+1400 forj=1tox:print#2,a(j):next
+1410 close2:return
+1420 :
+1430 rem expression of date and note
+1440 rem conversion of d,m,y,t to string
+1450 :
+1460 printb$;
+1470 d$=str$(d):m$=str$(m):y$=str$(y-1900):t$=str$(int(t+0.5)):k$=".":u$=".00"
+1480 y$=right$(y$,2)
+1490 iflen(t$)=2thent$=right$(t$,1)
+1500 iflen(t$)>2thent$=right$(t$,2)
+1510 iflen(d$)=3andlen(m$)=2then1550
+1520 iflen(d$)=2andlen(m$)=3then1560
+1530 iflen(d$)=3andlen(m$)=3then1570
+1540 d$=right$(d$,1):m$=right$(m$,1):goto1580
+1550 d$=right$(d$,2):m$=right$(m$,1):goto1580
+1560 d$=right$(d$,1):m$=right$(m$,2):goto1580
+1570 d$=right$(d$,2):m$=right$(m$,2):goto1580
+1580 ifaa=1then1600
+1590 printd$+k$+m$+k$+y$tab(9)t$+u$:return
+1600 printd$+k$+m$+k$+y$
+1610 printtab(12)t$+u$;" uhr":return

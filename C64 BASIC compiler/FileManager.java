@@ -1,13 +1,23 @@
 import javax.swing.*;
 import javax.swing.text.JTextComponent;
-
 import java.io.*;
 
 public class FileManager {
 
+    /**
+     * Helper method to determine the parent folder of the working directory.
+     * Falls back to the current working directory if no parent exists (e.g., system root).
+     */
+    private static File getParentDirectory() {
+        File currentDir = new File(System.getProperty("user.dir"));
+        File parentDir = currentDir.getParentFile();
+        return (parentDir != null) ? parentDir : currentDir;
+    }
+
     public static File openFile(JFrame parent, JTextComponent editor) {
 
-        JFileChooser chooser = new JFileChooser();
+        // Pass the parent directory to JFileChooser constructor
+        JFileChooser chooser = new JFileChooser(getParentDirectory());
 
         int option = chooser.showOpenDialog(parent);
 
@@ -51,7 +61,8 @@ public class FileManager {
 
         if (file == null) {
 
-            JFileChooser chooser = new JFileChooser();
+            // Pass the parent directory here as well
+            JFileChooser chooser = new JFileChooser(getParentDirectory());
 
             int option = chooser.showSaveDialog(parent);
 
@@ -76,5 +87,4 @@ public class FileManager {
                     JOptionPane.ERROR_MESSAGE);
         }
     }
-
 }

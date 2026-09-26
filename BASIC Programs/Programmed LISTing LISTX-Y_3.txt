@@ -1,0 +1,18 @@
+10 rem list-demo
+20 rem =========
+30 rem
+40 rem
+50 rem
+60 rem
+70 print"list-demo"
+80 print
+90 input"from";x:input"to";y
+100 print
+110 gosub63000:rem list xy
+120 print:print"** ok ** (button)"
+130 geta$:ifa$=""then130
+140 print:print
+150 goto70
+160 rem
+170 rem
+180 rem
