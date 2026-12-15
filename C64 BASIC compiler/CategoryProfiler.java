@@ -5,61 +5,12 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.*;
 
-/**
- * CategoryProfiler
- * ----------------
- * Builds one profile per program category from the data points BasicAnalyzer extracts,
- * and scores any program against every category.
- *
- * Categories are the corpus folders (BASIC Programs/Games, Application, Floppy, Graphic,
- * Hardware, Music, Printer, Programming, Utility -- sorted after the 64'er magazine's own
- * listing categories). A category is profiled once it has at least MIN_LISTINGS labelled
- * listings, so a new folder becomes a new category without code changes.
- *
- * Every signal is a value from AnalysisMetrics -- the same numbers the style-analysis report
- * prints -- computed with every AnalysisConfig group enabled (AnalysisDataPoints). Counts
- * are divided by the analyzer's own token or line totals so long and short listings are
- * comparable. The frequency maps (command frequencies, comment and string word
- * dictionaries, variable letter preference) are used as whole distributions: similarity to
- * the category's average map minus similarity to the other categories' average map.
- *
- * Profile (one per category, "this category" vs "every other category"):
- *   for every data point, the mean and spread among the category's programs and among all
- *   other labelled programs. Its weight is the standardised difference between the two
- *   means (|Cohen's d|), so a data point that barely separates them contributes almost
- *   nothing, whatever its units.
- * Score: for every data point, where the program's value sits between the other-categories
- *   mean (0) and the category mean (1), clamped to [0, 1]; the score is the weight-averaged
- *   position. The threshold is the midpoint of the two groups' average training scores.
- * Fit:   the score rescaled so 0 = the other categories' average training score and 1 = the
- *   category members' average training score. Fits are comparable across categories:
- *   fit >= 0.5 (the threshold) is a match, and the best-matching category is the one with
- *   the highest fit.
- *
- * Labels: every BASIC file in a category folder is a member of that category. Top-level
- *   files and NON_CATEGORY_FOLDERS (test fixtures) are unlabelled and only scored. Files
- *   that are not BASIC (hex dumps, 6502 assembler source) and byte-identical duplicates are
- *   detected automatically and never labelled.
- *
- * Evaluation holds out whole listings: all files of one listing (Sound Master_1..3,
- * "Chess for the C64 - main program" / "- machine routines", PAC-BOY / PAC-BOY_data) are
- * left out together, so no program is scored by a profile built from its own parts.
- *
- * Games is an ordinary category like the others: no category has a yes/no verdict of its
- * own. A program's predicted type is the category it fits best (rankCategories). For a
- * program from the corpus the ranking uses profiles built without its listing, so it is
- * never predicted by a profile built from itself.
- */
 public class CategoryProfiler
 {
     // =====================================================================================
     // Corpus layout and labels
     // =====================================================================================
 
-    /**
-     * Corpus sub-folders that hold test fixtures rather than magazine programs. Their files
-     * are never labelled; every other sub-folder is a category (see categoryOf).
-     */
     public static final Set<String> NON_CATEGORY_FOLDERS =
             Collections.unmodifiableSet(new TreeSet<>(Arrays.asList("Parser tests")));
 
@@ -71,10 +22,6 @@ public class CategoryProfiler
 
     static final List<AnalysisDataPoints.DataPoint> FEATURES = AnalysisDataPoints.ALL;
 
-    /**
-     * The category a corpus file belongs to: the top-level folder it sits in, or "" for
-     * files at the corpus root and in NON_CATEGORY_FOLDERS.
-     */
     static String categoryOf(Path relativePath)
     {
         if (relativePath == null || relativePath.getNameCount() < 2) return "";
@@ -82,12 +29,6 @@ public class CategoryProfiler
         return NON_CATEGORY_FOLDERS.contains(folder) ? "" : folder;
     }
 
-    /**
-     * The listing (magazine program) a file belongs to, for holding out all its parts at once:
-     * the title without a part suffix ("_2", "_data") or a " - part" subtitle, within its
-     * category. "Sound Master_3" -> Music/sound master; "Chess for the C64 - machine
-     * routines" -> Games/chess for the c64.
-     */
     static String listingOf(String category, String title)
     {
         String t = title.replaceAll("(?i)[ _](\\d+|data)$", "");
@@ -107,11 +48,6 @@ public class CategoryProfiler
           + "|RTI|RTS|SBC|SEC|SED|SEI|STA|STX|STY|TAX|TAY|TSX|TXA|TXS|TYA)(?:\\s+[#$(<>\"\\w]|\\s*;|\\s*$)"
           + "|;|\\*\\s*=|\\.opt\\b|[a-z_]\\w*\\s*=\\s*\\$)");
 
-    /**
-     * Why a listing is not BASIC, or null when it is. Half or more hex-dump lines make a
-     * hex dump; 30% or more assembler statements make assembler source. Such files are
-     * scored but never labelled: the analyzer's data points say nothing about them.
-     */
     static String nonBasicReason(String sourceText)
     {
         int lines = 0, hex = 0, asm = 0;
@@ -259,11 +195,6 @@ public class CategoryProfiler
         }
     }
 
-    /**
-     * Analyzes every regular file under the corpus directory. Files in a category folder are
-     * labelled with it, except listings that are not BASIC (nonBasicReason) and byte-identical
-     * copies of an earlier file, which stay unlabelled like the top-level and test files.
-     */
     static List<Program> loadCorpus(Path corpusDirectory) throws IOException
     {
         List<Program> programs = new ArrayList<>();
@@ -339,11 +270,6 @@ public class CategoryProfiler
 
         public String getCategory() { return category; }
 
-        /**
-         * Full feature vector for a program. For a program the profile was built from
-         * (trainingMember), its own share map is left out of its group's centroid, so the
-         * distribution features are never measured against a centroid that contains them.
-         */
         double[] vector(Program p, boolean trainingMember)
         {
             double[] v = new double[FEATURES.size()];
@@ -620,11 +546,6 @@ public class CategoryProfiler
     private static List<Program> cachedCorpus;
     private static ProfileSet cachedSet;
 
-    /**
-     * Every program under a corpus directory, analyzed with all AnalysisConfig groups on and
-     * labelled by category folder. Cached until the corpus changes; shared by the category
-     * profiles, the Game profile and the radar charts.
-     */
     static List<Program> corpusFor(Path corpusDirectory) throws IOException
     {
         String key = corpusSignature(corpusDirectory);
@@ -704,10 +625,6 @@ public class CategoryProfiler
         }
     }
 
-    /**
-     * For every labelled program: its score and fit for each of the given categories, from
-     * profiles calibrated without the program's whole listing.
-     */
     static Map<Program, HeldOut> leaveOneListingOut(List<Program> corpus, List<String> categories)
     {
         Map<String, List<Program>> byListing = new LinkedHashMap<>();
@@ -878,13 +795,6 @@ public class CategoryProfiler
         return new CategoryClassificationResult(true, ranking, ev, set.labelledCount());
     }
 
-    /**
-     * A program's fit to every profiled category, best first: its predicted type is the
-     * first entry. With heldOutListing (the listing key of a corpus program), every profile
-     * is calibrated again without that listing's files, as in the leave-one-listing-out
-     * evaluation, so a corpus program is never scored by a profile built from itself; a
-     * category left with too few listings gets fit NaN.
-     */
     static List<CategoryScore> rankCategories(Program target, ProfileSet set, String heldOutListing)
     {
         List<Program> training = null;

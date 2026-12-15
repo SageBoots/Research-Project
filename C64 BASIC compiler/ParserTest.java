@@ -1,12 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Checks the Parser's four structural metrics (loop body length, nesting depth, branching
- * width, jump distance) on small programs with hand-computed expected values, including
- * the C64 constructs real listings use: IF...GOTO without THEN, lines ending in RUN,
- * RESTORE or a comma, early conditional NEXTs, and FOR re-using an open loop variable.
- */
 public class ParserTest
 {
     private static int passed = 0, failed = 0;

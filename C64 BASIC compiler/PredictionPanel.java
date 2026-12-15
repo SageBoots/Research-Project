@@ -5,48 +5,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.*;
 
-/**
- * PredictionPanel
- * ---------------
- * Plays a CategoryPredictor result back in real time, in the radar chart's place.
- *
- *  1. Analysis. The program's chart is analysed spoke by spoke (all 60 data points). Its
- *     points grow and shrink while they wait to be analysed; as the analysis reaches a
- *     point it swells, springs out and settles at the program's real value. Each analysed
- *     spoke adds its standardised squared difference to every category's distance -- the
- *     running sum of the discriminant score delta_k -- and the categories that currently
- *     fit best show through behind the program, more strongly the more likely they are.
- *     The live standings beside the chart give those running probabilities.
- *  2. Verdict. Once every spoke has been analysed, the predicted category's centroid takes
- *     over the background, the other candidates fade, and the verdict is shown.
- *  3. Next best fits. Smaller charts under the verdict show the program against the 2nd,
- *     3rd and 4th best fitting categories; the probability of every category runs along the
- *     bottom.
- *  4. Switching. Clicking one of the smaller charts swaps it with the big chart: its category
- *     morphs onto the big chart and the one shown there drops into the clicked card (the
- *     predicted category then sits among the small charts, marked 1st). Keys 1-4 show that
- *     best fit. The verdict card always shows the prediction.
- *
- * A click, Space or Enter skips to the verdict; R analyses again; Esc or "Back to chart"
- * calls the back action; "How it works" calls the explain action (algorithm and references).
- *
- * Corpus loop (setLoop): MainGUI plays one labelled corpus program after another, without
- * end. Each verdict is marked right or wrong against the program's own category folder, the
- * header keeps the round's running score, and HOLD_MS after the next best fits appear the
- * next program starts (the countdown runs along the foot of the verdict card). Space, Enter,
- * the right arrow or N go to the next program at once; L or the "Stop the loop" button stop.
- *
- * Normalised view (setNormalised): every chart on the screen is drawn standardised by the
- * prediction's own model (RadarChart.Normalisation.of): the dashed ring is the training
- * programs' mean, each ring one spread s_j + s_0, so the gap between the program and a
- * centroid on a spoke, counted in rings, is exactly the term the predictor squares and adds.
- */
 public class PredictionPanel extends JComponent implements Scrollable
 {
-    /**
-     * Below this size the screen would overlap itself, so it stops shrinking and the scroll
-     * pane around it (MainGUI) scrolls instead; above it, it fills the view.
-     */
     static final Dimension SMALLEST = new Dimension(700, 360);
 
     // chart chrome, as RadarChartPanel
@@ -330,11 +290,6 @@ public class PredictionPanel extends JComponent implements Scrollable
 
     public boolean isNormalised() { return normalised; }
 
-    /**
-     * Where a spoke position (0 .. 1, NaN = n/a) is drawn on spoke j, 0 (centre) .. 1 (rim):
-     * the position itself, or in the normalised view its standardised position. n/a stays at
-     * the centre.
-     */
     private double radial(int j, double v)
     {
         if (Double.isNaN(v)) return 0;
@@ -380,10 +335,6 @@ public class PredictionPanel extends JComponent implements Scrollable
     /** Which best fit is on the big chart: 0 is the prediction, 1 the 2nd best fit, and so on. */
     public int getShownRank() { return shownRank; }
 
-    /**
-     * Swaps the small chart in the given card with the big chart: its category moves onto the
-     * big chart and the one shown there takes the card's place.
-     */
     public void swapWithBigChart(int slot)
     {
         if (result == null || slot < 0 || slot >= slots.length) return;
@@ -461,11 +412,6 @@ public class PredictionPanel extends JComponent implements Scrollable
         return ANALYSE_MS * (j + 0.5) / result.dataPoints.length;
     }
 
-    /**
-     * Running probabilities after `progress` spokes: every category's partial distance (the
-     * spoke being analysed counts in proportion), then p_k = exp(-delta_k/2) / sum. With
-     * equal priors the prior term cancels.
-     */
     private double[] runningProbabilities(double progress)
     {
         int K = result.categories.size(), n = result.dataPoints.length;
@@ -480,11 +426,6 @@ public class PredictionPanel extends JComponent implements Scrollable
         return CategoryPredictor.probabilities(partial);
     }
 
-    /**
-     * Where spoke j's point is drawn at time t (0 centre .. 1 rim). Before it is analysed it
-     * grows and shrinks around a fraction of its value; when analysed it springs out past
-     * its value and settles there; after that it stays put.
-     */
     private double pointPosition(int j, long t)
     {
         double v = result.position[j];
@@ -1003,10 +944,6 @@ public class PredictionPanel extends JComponent implements Scrollable
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) (255 * Math.max(0, Math.min(1, a))));
     }
 
-    /**
-     * The probability of every category as bars, down then across in the given number of columns.
-     * The category on the big chart (`shownK`, -1 for none) gets a tinted row.
-     */
     private void standings(Graphics2D g2, Rectangle box, double[] p, boolean decided, int spokes, Font small, int cols,
                            int shownK)
     {
@@ -1052,11 +989,6 @@ public class PredictionPanel extends JComponent implements Scrollable
 
     // ---- the next best fits -------------------------------------------------------------
 
-    /**
-     * The smaller charts: the program against the best fits not on the big chart (at first the
-     * 2nd, 3rd and 4th). Once shown, a card can be clicked to swap it with the big chart; the
-     * card that just received the big chart's category grows into place over `sw`.
-     */
     private void runnersUp(Graphics2D g2, Rectangle box, long t, Font small, double sw)
     {
         int count = slots.length;

@@ -12,14 +12,6 @@ public class Lexer
     private final TokenClassArray arrayRecognizer = new TokenClassArray();
     private final TokenClassVariable variableRecognizer = new TokenClassVariable();
 
-    /**
-     * Keywords the C64 BASIC V2 ROM tokenises ("crunches") wherever they appear outside
-     * strings, REM and DATA -- including in the middle of what looks like a longer name. So
-     * "fori=0to511" is FOR I = 0 TO 511, "pokepl%+i" is POKE PL% + I and "peek(197)" is the
-     * PEEK function, not an array called PEEK. Reserved variables (ST, TI, TI$) and words the
-     * keyword DFA knows that are not V2 tokens (TIME, STATUS, LEFT, MID, RIGHT, CHR, STR) are
-     * deliberately absent, so names such as FIRST are left whole.
-     */
     private static final Set<String> CRUNCHED_KEYWORDS = new HashSet<>(Arrays.asList(
         "end", "for", "next", "data", "input#", "input", "dim", "read", "let", "goto", "run",
         "if", "restore", "gosub", "return", "rem", "stop", "on", "wait", "load", "save",

@@ -1,10 +1,5 @@
 import java.util.List;
 
-/**
- * Checks the Lexer's context rules on whole lines: C64 keyword crunching (keywords win over
- * variable/array names, except inside DATA), line numbers only in line-number positions,
- * whole numbers up to 65535 as integers, and unary vs binary + / -.
- */
 public class LexerContextTest
 {
     public static void main(String[] args)

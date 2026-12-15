@@ -2,18 +2,10 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
-/**
- * Populates the Tokens JTable in the GUI from the results of the last
- * lexical analysis run.
- */
 public class TokenTableLoader
 {
     private static final String[] COLUMN_NAMES = { "ID", "Class", "Word" };
 
-    /**
-     * Loads the token table with the tokens produced by the most recent
-     * call to AnalyzerRunner.runLexer().
-     */
     public static void load(JTable table)
     {
         load(table, AnalyzerRunner.getTokens());

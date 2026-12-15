@@ -6,44 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Parser
- * ------
- * A recursive-descent parser over the flat Token stream produced by Lexer, built in the
- * same style as the reference Parser (SyntaxNode/SyntaxTree parse tree, match()-style
- * helpers, checked SyntaxError) but for C64 BASIC V2's actual structure rather than a
- * block-structured toy language.
- *
- * BASIC's line-numbered, GOTO-driven control flow isn't a clean context-free grammar the
- * way begin/end blocks are, so this parser doesn't attempt a full expression grammar --
- * expressions are consumed generically as token runs. What it *does* parse structurally
- * are exactly the constructs the four requested metrics need: FOR/NEXT pairing (with
- * nesting), IF...THEN IF...THEN chains, and GOTO/GOSUB/THEN/ON..GOTO jump targets. Those
- * metrics are computed as a side effect of a single linear pass, using a small stack for
- * open loops and recursion depth for IF chains -- the standard way compilers handle paired
- * constructs, and a natural fit here since BASIC's FOR/NEXT isn't guaranteed to be
- * perfectly block-nested at the token level the way it would be in an ALGOL-like grammar.
- *
- * Grammar (informal):
- *   PROGRAM    -> LINE*
- *   LINE       -> LINENUM STATEMENT (":" STATEMENT)*
- *   STATEMENT  -> FOR_STMT | NEXT_STMT | IF_STMT | GOTO_STMT | GOSUB_STMT | ON_STMT | OTHER
- *   FOR_STMT   -> "FOR" VAR "=" EXPR "TO" EXPR ("STEP" EXPR)?
- *   NEXT_STMT  -> "NEXT" (VAR ("," VAR)*)?
- *
- * Line starts come from the physical source line recorded on each token (the Lexer writes
- * it to the token XML), so a line ending in RUN, RESTORE or a comma is not confused with a
- * jump target. Token streams without line information fall back to guessing from the
- * previous token.
- *   IF_STMT    -> "IF" EXPR ("THEN" (LINENUM | STATEMENT) | "GOTO" LINENUM) (":" STATEMENT)*
- *                 (everything after THEN/GOTO up to the end of the line is the IF's branch,
- *                  so an IF later in that branch is nested inside it)
- *   GOTO_STMT  -> "GOTO" LINENUM
- *   GOSUB_STMT -> "GOSUB" LINENUM
- *   ON_STMT    -> "ON" EXPR ("GOTO"|"GOSUB") LINENUM ("," LINENUM)*
- *   OTHER      -> <token run up to ':' / next line / EOF>
- *   EXPR       -> <token run, consumed generically -- no expression grammar>
- */
 public class Parser
 {
     private final List<Token> tokens;

@@ -4,50 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/**
- * RadarChart
- * ----------
- * The data behind a radar chart: one spoke per scalar analyzer data point (the same data
- * points BasicAnalyzer reports and CategoryProfiler profiles, see AnalysisDataPoints) and one
- * series per program or category of programs.
- *
- * Series: the program in the editor (the "current program"), any number of program files
- * (corpus files or listings anywhere on disk), any corpus categories (Games, Floppy, ...),
- * any authors (the corpus programs AuthorDetector credits to them), one hand-picked folder,
- * and the whole corpus. Single programs carry their detected author, shown in the legend
- * and the panel titles.
- *
- * Predicted type: every single program (the current program and each program file) is
- * scored against the corpus category profiles (CategoryProfiler.rankCategories); its
- * prediction is the best-fitting category, with the runners-up. A program from the corpus
- * is scored by profiles built without its own listing. With showPredicted, the predicted
- * category's average shape is charted too (PREDICTED series, its own panel side by side).
- *
- * Layout: OVERLAY draws every series on one chart (up to OVERLAY_LIMIT, each in its own
- * validated colour, dash pattern and marker) for direct comparison. SIDE_BY_SIDE gives every
- * series its own panel ("facets") on the same spokes and scales, and each panel shows only
- * that one graph: the current program, each program file, category, author or folder, and
- * the whole corpus are all panels of their own, so any number can be compared at once.
- *
- * Which spokes are shown follows the AnalysisConfig: a data point appears only while its
- * AnalysisConfig flag is ticked. Every data point is computed with all groups on, so ticking
- * or unticking a group only changes the view, and per-line/per-token rates stay correct.
- *
- * Scale: each spoke runs from the 5th percentile (centre) to the 95th percentile (rim) of
- * that data point across the reference corpus (the whole BASIC Programs corpus), so charts
- * made at different times share one scale. A program series plots its own value; a category
- * series plots the average position of its programs on each spoke, like a profile.
- *
- * Normalised view (Normalisation): the same positions standardised spoke by spoke the way
- * CategoryPredictor measures distance, so a gap on the chart is a gap the predictor penalises.
- */
 public class RadarChart
 {
-    /**
-     * PROGRAM = the program in the editor; FILE = a program file added for comparison;
-     * AUTHOR = the average of the corpus programs credited to one author; PREDICTED = the
-     * average of the category a single program is predicted to be.
-     */
     public enum Kind { PROGRAM, FILE, WHOLE_CORPUS, FOLDER, CATEGORY, AUTHOR, PREDICTED }
 
     /** What a single program is predicted to be: its fit to every category profile, best first. */
@@ -73,17 +31,6 @@ public class RadarChart
 
     public enum Marker { CIRCLE, SQUARE, TRIANGLE, DIAMOND, CROSS }
 
-    /**
-     * How a series is drawn. Six hues from the categorical palette that pass the all-pairs
-     * CVD and normal-vision checks for overlapping shapes (validate_palette.js --pairs all:
-     * blue, aqua, violet, green, yellow, magenta; orange and red are left out, orange because
-     * it fails beside yellow and green, red because it marks shared-value spokes). Each hue
-     * comes twice -- first with its own dash pattern and marker, then again with a different
-     * dash pattern AND marker -- so even twelve overlaid shapes differ by more than colour.
-     * The order is the order an overlay hands styles out in: the six hues first, so charts
-     * of up to six shapes never repeat a hue. Low-contrast hues are always backed by the
-     * legend, the value table and the tooltips.
-     */
     public enum Style
     {
         BLUE(0x2a78d6, null, Marker.CIRCLE),
@@ -115,12 +62,6 @@ public class RadarChart
     /** Overlay draws at most one series per style: all nine corpus categories fit with the program and the corpus. */
     public static final int OVERLAY_LIMIT = Style.values().length;
 
-    /**
-     * Each corpus category always has the same look in an overlay, whatever else is charted
-     * (colour follows the category, not its position in the list). The program in the
-     * editor keeps blue, the whole corpus green, program files prefer violet and authors
-     * aqua, so the categories take the other eight styles and, last, aqua.
-     */
     private static final Map<String, Style> CATEGORY_STYLES = new HashMap<>();
     static
     {
@@ -160,21 +101,6 @@ public class RadarChart
         }
     }
 
-    /**
-     * The normalised view of the spokes. A single program's position on a spoke is often at the
-     * very centre or the rim (about half of them are: the value is winsorised at the 5th/95th
-     * percentiles, and many data points are zero for most programs), while a category average
-     * sits in between, and every spoke gets the same length whatever its spread. The predictor
-     * does not see the chart like that: it measures each gap in units of that spoke's pooled
-     * within-category spread. This view draws exactly that,
-     *
-     *     z_j = (x_j - x_j(corpus mean)) / (s_j + s_0)        (CategoryPredictor, steps 2 and 5)
-     *
-     * with the corpus mean on the dashed ring, one ring step per spread, the centre at
-     * Z_CENTRE and the rim at Z_RIM. On a spoke, the gap between a program and a category
-     * average, counted in rings, is the standardised distance whose square the predictor adds
-     * up; the same gap anywhere on the chart now costs the same.
-     */
     public static final class Normalisation
     {
         public static final double Z_CENTRE = -2.0, Z_RIM = 3.0;
@@ -211,11 +137,6 @@ public class RadarChart
             return fromModel(r.dataPoints, r.overall, r.scale, r.trainingPrograms);
         }
 
-        /**
-         * The view for a chart: the means and spreads of the predictor trained on every labelled
-         * corpus program (the same positions, s_j and s_0 as CategoryPredictor). Null when the
-         * corpus has fewer than two labelled categories.
-         */
         static Normalisation forCorpus(List<CategoryProfiler.Program> corpus, Axis[] scales)
         {
             int[] dataPoints = CategoryPredictor.scalarDataPoints();
@@ -390,10 +311,6 @@ public class RadarChart
     /** The normalised view of this chart's spokes, or null when the corpus cannot provide one. */
     public Normalisation getNormalisation() { return normalisation; }
 
-    /**
-     * Where a series sits on a data point's spoke, 0 (centre) .. 1 (rim): its scaled position,
-     * or in the normalised view its standardised position (Normalisation). NaN = n/a.
-     */
     public double radius(Series se, int dataPoint, boolean normalised)
     {
         double v = se.scaled[dataPoint];
@@ -402,10 +319,6 @@ public class RadarChart
     }
     public Layout getLayout() { return layout; }
 
-    /**
-     * The same chart in another layout (no re-analysis). Throws IllegalStateException when
-     * an overlay would need more than OVERLAY_LIMIT series.
-     */
     public RadarChart withLayout(Layout newLayout)
     {
         if (newLayout == layout) return this;
@@ -424,20 +337,11 @@ public class RadarChart
         return out;
     }
 
-    /**
-     * The graphs a viewer can pick to see on their own, in the order they are shown: side by
-     * side, one per panel; otherwise every series drawn on the single chart.
-     */
     public List<Series> graphs()
     {
         return isSmallMultiples() ? facets() : overlaySeries();
     }
 
-    /**
-     * A chart of one of this chart's series by itself: the same spokes and scales (so the shape
-     * is unchanged), no reference series, and the colour it had on this chart. A single
-     * program keeps its predicted type.
-     */
     public RadarChart only(Series s)
     {
         Series copy = new Series(s);
@@ -451,10 +355,6 @@ public class RadarChart
     public boolean wasSwitchedToSideBySide() { return switchedToSideBySide; }
     private boolean switchedToSideBySide;
 
-    /**
-     * The program the chart is about, shown as its heading: the current program, or the only
-     * program file when there is no current program; null otherwise.
-     */
     public Series mainProgram()
     {
         Series only = null;
@@ -467,13 +367,6 @@ public class RadarChart
         return singles == 1 ? only : null;
     }
 
-    /**
-     * Styles follow the kind of series where they can: the current program is always blue
-     * and the whole corpus always green. Side by side, where every panel holds one graph,
-     * program-file panels are violet, author panels aqua and category or folder panels yellow
-     * (the panel title names each one). In an overlay every series needs its own style: files
-     * prefer violet, authors aqua and categories yellow, then take the next free style.
-     */
     private void assignStyles()
     {
         // a predicted category that is already on the chart is not drawn twice and shares its twin's style
@@ -538,10 +431,6 @@ public class RadarChart
         return null;
     }
 
-    /**
-     * The style of the shape charted for a single program's predicted type (its PREDICTED
-     * series, or the requested category it was predicted to be), or null when not charted.
-     */
     public Style predictedStyle(Series single)
     {
         for (Series s : series)
@@ -581,10 +470,6 @@ public class RadarChart
         }
     }
 
-    /**
-     * The panels when side by side, in chart order: every series, each in a panel of its own
-     * and drawn alone in it (a predicted category that is already charted is not repeated).
-     */
     public List<Series> facets()
     {
         return overlaySeries();
@@ -694,12 +579,6 @@ public class RadarChart
         }
     }
 
-    /**
-     * Analyzes the requested programs and categories, predicts every single program's type
-     * from the corpus category profiles, and scales everything against the corpus. An overlay
-     * that would need more than OVERLAY_LIMIT series is built side by side instead
-     * (wasSwitchedToSideBySide).
-     */
     public static RadarChart build(Request request, Path corpusDirectory) throws Exception
     {
         List<CategoryProfiler.Program> corpus = CategoryProfiler.corpusFor(corpusDirectory);
@@ -840,10 +719,6 @@ public class RadarChart
         return chart;
     }
 
-    /**
-     * A single program's predicted type. A program from the corpus (twin: its corpus entry)
-     * is scored by profiles built without its listing; any other program by the full profiles.
-     */
     private static Prediction predict(CategoryProfiler.ProfileSet profiles, CategoryProfiler.Program target,
                                       CategoryProfiler.Program twin)
     {
@@ -859,10 +734,6 @@ public class RadarChart
         return n + " program" + (n == 1 ? "" : "s");
     }
 
-    /**
-     * One FILE series per program file. Corpus files reuse the corpus analysis; other files
-     * are analyzed here. Files with the same name are told apart by their folder.
-     */
     private static void addFiles(List<Path> files, Path root, Map<Path, CategoryProfiler.Program> byPath,
                                  CategoryProfiler.ProfileSet profiles, List<Spec> specs)
     {
@@ -926,12 +797,6 @@ public class RadarChart
     private static String cachedAuthorKey;
     private static Map<String, List<String>> cachedAuthors;
 
-    /**
-     * Every author credited in the corpus's BASIC programs, in name order, with the corpus
-     * paths (relative, as CategoryProfiler.Program.path) of their programs. Reads the files
-     * only (no analysis); hex dumps, assembler and byte-identical copies are skipped like
-     * in the profiles. Cached until the corpus changes.
-     */
     public static Map<String, List<String>> corpusAuthors(Path corpusDirectory) throws IOException
     {
         String key = CategoryProfiler.corpusSignature(corpusDirectory);
@@ -998,12 +863,6 @@ public class RadarChart
     }
 
     /** Linear-interpolated percentile of sorted values (0 when empty). */
-    /**
-     * One spoke scale per scalar data point (null for distributions): centre at the 5th and
-     * rim at the 95th percentile of the reference programs, i.e. the value is winsorised at
-     * those percentiles and rescaled to 0..1. Shared with CategoryPredictor, so the
-     * prediction works on exactly the positions the chart draws.
-     */
     static Axis[] scalesFor(List<CategoryProfiler.Program> reference)
     {
         int n = AnalysisDataPoints.ALL.size();
@@ -1041,10 +900,6 @@ public class RadarChart
         return toCsv(config, false);
     }
 
-    /**
-     * As toCsv(config); with normalised (and a normalised view available) every series also gets
-     * its standardised position, in spreads from the corpus mean (Normalisation.z).
-     */
     public String toCsv(AnalysisConfig config, boolean normalised)
     {
         boolean z = normalised && normalisation != null;

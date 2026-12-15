@@ -5,87 +5,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * CategoryPredictor
- * -----------------
- * Predicts which corpus category (Games, Utility, ...) a BASIC program fits, with the
- * nearest shrunken centroid classifier of Tibshirani, Hastie, Narasimhan and Chu [1][2]
- * (also Hastie, Tibshirani and Friedman [3], ch. 18), applied to the 60 scalar data points
- * the radar chart draws.
- *
- * Classifying programs from features extracted from their code follows the software-
- * categorisation literature: Ugurel et al. [8] classify source-code archives into
- * application topics, Kawaguchi et al. [9] categorise open-source repositories, and
- * Linares-Vasquez et al. [10] classify applications into domain categories from the APIs
- * they use. Here the features are the analyzer's data points instead of words or APIs.
- *
- * The algorithm, step by step (notation of [1]):
- *
- *  1. Features. Every program becomes 60 numbers x_j: its position on each radar spoke,
- *     i.e. the raw data point winsorised at the corpus's 5th and 95th percentiles [7] and
- *     rescaled to 0 (centre) .. 1 (rim) -- exactly what the chart draws (RadarChart.scalesFor).
- *     A data point that is n/a for a program is left out of its sums (marginalised).
- *
- *  2. Centroids. For each category k and data point j: the category mean x_kj, the overall
- *     mean x_j, and the pooled within-category standard deviation s_j. s_0 is the median of
- *     the s_j; adding it to every s_j stops near-constant data points from dominating.
- *
- *  3. Shrinkage. d_kj = (x_kj - x_j) / (m_k (s_j + s_0)) with m_k = sqrt(1/n_k - 1/n) is a
- *     t-statistic for "category k differs from the rest on data point j". Each d_kj is
- *     soft-thresholded towards zero by Delta, d'_kj = sign(d_kj)(|d_kj| - Delta)+, and the
- *     shrunken centroid is x'_kj = x_j + m_k (s_j + s_0) d'_kj. A data point whose d'_kj is
- *     zero for every category no longer tells categories apart and drops out.
- *
- *  4. Delta is chosen by cross-validation [5][6]: every value on a grid is tried with
- *     leave-one-listing-out (all files of a magazine listing held out together) and the one
- *     with the most correct predictions wins (ties go to the larger Delta, the simpler model).
- *
- *  5. Score. For a program x*, delta_k(x*) = sum_j ((x*_j - x'_kj) / (s_j + s_0))^2 - 2 log pi_k:
- *     a standardised squared distance from the program to each category's shrunken centroid,
- *     summed spoke by spoke. The priors pi_k are equal (1/K), so a large category such as
- *     Utility is not favoured just for being large (class-proportion priors scored lower in
- *     cross-validation).
- *
- *  6. Probabilities. p_k(x*) = exp(-delta_k/2) / sum_l exp(-delta_l/2); the predicted category
- *     is the one with the smallest delta_k, i.e. the highest probability.
- *
- * A program from the corpus is predicted by a model trained without its own listing, so it
- * is never judged by itself. As a baseline, the k-nearest-neighbour rule [4] on the same
- * standardised positions is evaluated by main().
- *
- * References
- *  [1] Tibshirani, R., Hastie, T., Narasimhan, B. and Chu, G. (2002). Diagnosis of multiple
- *      cancer types by shrunken centroids of gene expression. Proceedings of the National
- *      Academy of Sciences 99(10), 6567-6572. doi:10.1073/pnas.082099299
- *  [2] Tibshirani, R., Hastie, T., Narasimhan, B. and Chu, G. (2003). Class prediction by
- *      nearest shrunken centroids, with applications to DNA microarrays. Statistical Science
- *      18(1), 104-117. doi:10.1214/ss/1056397488
- *  [3] Hastie, T., Tibshirani, R. and Friedman, J. (2009). The Elements of Statistical
- *      Learning: Data Mining, Inference, and Prediction (2nd ed.). Springer, New York.
- *      doi:10.1007/978-0-387-84858-7
- *  [4] Cover, T. M. and Hart, P. E. (1967). Nearest neighbor pattern classification. IEEE
- *      Transactions on Information Theory 13(1), 21-27. doi:10.1109/TIT.1967.1053964
- *  [5] Lachenbruch, P. A. and Mickey, M. R. (1968). Estimation of error rates in discriminant
- *      analysis. Technometrics 10(1), 1-11. doi:10.1080/00401706.1968.10490530
- *  [6] Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation
- *      and model selection. In Proceedings of the 14th International Joint Conference on
- *      Artificial Intelligence (IJCAI-95), 1137-1145.
- *  [7] Dixon, W. J. (1960). Simplified estimation from censored normal samples. The Annals of
- *      Mathematical Statistics 31(2), 385-391. doi:10.1214/aoms/1177705900
- *  [8] Ugurel, S., Krovetz, R., Giles, C. L., Pennock, D. M., Glover, E. J. and Zha, H.
- *      (2002). What's the code? Automatic classification of source code archives. In
- *      Proceedings of the 8th ACM SIGKDD International Conference on Knowledge Discovery and
- *      Data Mining (KDD '02), 632-638. doi:10.1145/775047.775141
- *  [9] Kawaguchi, S., Garg, P. K., Matsushita, M. and Inoue, K. (2006). MUDABlue: An
- *      automatic categorization system for open source repositories. Journal of Systems and
- *      Software 79(7), 939-953. doi:10.1016/j.jss.2005.06.044
- * [10] Linares-Vasquez, M., McMillan, C., Poshyvanyk, D. and Grechanik, M. (2014). On using
- *      machine learning to automatically classify software applications into domain
- *      categories. Empirical Software Engineering 19(3), 582-618. doi:10.1007/s10664-012-9230-z
- *
- * Run `java CategoryPredictor [corpus] [test folder ...]` for the cross-validation table,
- * the chosen Delta and the accuracy on test folders laid out like the corpus.
- */
 public final class CategoryPredictor
 {
     /** Shrinkage values tried by cross-validation. */
@@ -486,11 +405,6 @@ public final class CategoryPredictor
         public double probabilityOf(int rankIndex) { return probability[ranking[rankIndex]]; }
     }
 
-    /**
-     * Predicts the category of a program given its raw data point values (indexed like
-     * AnalysisDataPoints.ALL, as RadarChart.Series.rawValue gives them). When source is a
-     * labelled file of the corpus, the model is trained without that file's listing.
-     */
     public static Result predict(double[] raw, Path source, Path corpusDirectory) throws IOException
     {
         Corpus c = corpus(corpusDirectory);

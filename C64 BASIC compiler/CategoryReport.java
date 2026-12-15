@@ -4,18 +4,6 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.stream.*;
 
-/**
- * CategoryReport
- * --------------
- * Evaluates the category profiles of a corpus and writes category_profiles.md and
- * category_classification.csv (CategoryProfiler batch mode).
- *
- * Two evaluations, both leaving out one whole listing at a time:
- *  - per category (one-vs-rest): how many of the category's programs reach a fit of 0.5
- *    against it, and how many programs of the other categories stay below 0.5;
- *  - best category: for how many labelled programs the best-fitting category is the
- *    folder they are in (with a confusion matrix).
- */
 class CategoryReport
 {
     private final CategoryProfiler.ProfileSet set;

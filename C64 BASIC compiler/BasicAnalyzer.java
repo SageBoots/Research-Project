@@ -51,11 +51,6 @@ public class BasicAnalyzer
         return analyze(xmlFile, DEFAULT_SOURCE_FILE, config);
     }
 
-    /**
-     * Extracts every data point enabled in config from the token-stream XML. The
-     * layout/spacing checks work on raw source text rather than tokens, so they read
-     * sourceFile instead.
-     */
     public static AnalysisMetrics analyze(String xmlFile, String sourceFile, AnalysisConfig config) throws Exception
     {
         AnalysisMetrics m = new AnalysisMetrics();
@@ -672,13 +667,6 @@ public class BasicAnalyzer
         return report.toString();
     }
 
-    /**
-     * Runs the Parser over the same token-stream XML to compute the four structural
-     * metrics that need actual parsing rather than a flat token-frequency count: Loop
-     * Body Length, Nesting Depth, Branching Width, and Jump Distance. This re-reads the
-     * XML independently of the main token loop (a second, self-contained DOM parse)
-     * rather than threading Token objects through that loop.
-     */
     private static void analyzeControlFlow(String xmlFile, AnalysisMetrics m)
     {
         try

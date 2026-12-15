@@ -16,23 +16,6 @@ import java.util.*;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * ProgramPicker
- * -------------
- * The file selector for BASIC programs. Instead of a file browser full of folders and
- * non-program files, it lists every BASIC program under the project folder in one table,
- * with the folder it is in next to it ("BASIC Programs › Games"). Typing filters the list
- * by program or folder name.
- *
- * What counts as a program: a file whose first lines are numbered BASIC lines ("10 PRINT")
- * or a machine-code listing ("C000: 20 FD AE ..."), whatever its extension. Hidden files and folders, the analyzer's own folder and
- * "Claude outputs" are skipped. "Browse other files…" falls back to an ordinary file chooser
- * for programs kept anywhere else.
- *
- * Keys: type to filter · ↑ ↓ choose · Enter opens · Esc cancels · Cmd/Ctrl+B browses ·
- * Cmd/Ctrl+F returns to the filter. With multiple selection, Shift+↑↓ extends the selection
- * and Cmd/Ctrl+A selects every program shown.
- */
 public final class ProgramPicker extends JDialog
 {
     /** Folders never searched: the analyzer itself and generated output. */
@@ -65,13 +48,6 @@ public final class ProgramPicker extends JDialog
     private final JLabel count = new JLabel();
     private final boolean multiple;
 
-    /**
-     * Shows the selector and returns the chosen programs (none when cancelled).
-     *
-     * @param base     the project folder to list programs under
-     * @param multiple whether several programs can be chosen at once
-     * @param current  a program to select at the start (may be null)
-     */
     public static List<Path> choose(Window owner, String title, Path base, boolean multiple, Path current)
     {
         ProgramPicker p = new ProgramPicker(owner, title, base, multiple, current);
@@ -257,10 +233,6 @@ public final class ProgramPicker extends JDialog
         return out;
     }
 
-    /**
-     * The folder a program is in, as the selector shows it: relative to the project folder
-     * ("BASIC Programs › Games"), or the full folder path for a file outside it.
-     */
     public static String folderOf(Path file, Path base)
     {
         Path f = file.toAbsolutePath().normalize();
@@ -292,10 +264,6 @@ public final class ProgramPicker extends JDialog
         return fileName;
     }
 
-    /**
-     * A program listing: text whose first non-blank lines are mostly numbered BASIC lines or
-     * machine-code lines. Only the start of the file is read.
-     */
     static boolean looksLikeProgram(Path file)
     {
         byte[] head = new byte[4096];

@@ -61,12 +61,6 @@ public class TokenClassLineNum implements TokenRecognizer
         currentState = State.START;
     }
 
-    /**
-     * Lets the Lexer say whether the next token sits in a line-number position (line start,
-     * after GOTO/GOSUB/THEN/RUN/LIST/RESTORE, or inside an ON..GOTO/GOSUB or LIST target
-     * list). The Lexer decides from the tokens it has already emitted, which also works for
-     * crunched code such as "ifx=1then100". Pass null to fall back to the raw-text check.
-     */
     public void setLineNumberContext(Boolean isLineNumberContext)
     {
         this.contextOverride = isLineNumberContext;

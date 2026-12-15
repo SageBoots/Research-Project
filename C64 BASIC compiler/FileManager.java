@@ -4,10 +4,6 @@ import java.io.*;
 
 public class FileManager {
 
-    /**
-     * Helper method to determine the parent folder of the working directory.
-     * Falls back to the current working directory if no parent exists (e.g., system root).
-     */
     private static File getParentDirectory() {
         File currentDir = new File(System.getProperty("user.dir"));
         File parentDir = currentDir.getParentFile();

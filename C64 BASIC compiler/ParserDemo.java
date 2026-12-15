@@ -1,14 +1,5 @@
 import java.util.List;
 
-/**
- * Runs the full pipeline (Lexer -> token XML -> Parser -> parse tree + metrics) on a
- * single BASIC source file, the same role the reference ParserTest.java plays for the
- * toy-language parser, but self-contained (it runs the Lexer itself rather than assuming
- * output.xml already exists).
- *
- * Usage: java ParserDemo <source-file> [--tree]
- *   --tree   also print the full parse tree (verbose; omitted by default)
- */
 public class ParserDemo
 {
     public static void main(String[] args) throws Exception

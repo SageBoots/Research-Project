@@ -1,17 +1,5 @@
 import java.util.*;
 
-/**
- * AnalysisMetrics
- * ---------------
- * Every data point BasicAnalyzer extracts from a token stream, as plain values rather
- * than formatted report text. Fields are grouped by the AnalysisConfig flag that
- * enables them; a field whose flag was off when the metrics were computed keeps its
- * default (zero / empty) value.
- *
- * BasicAnalyzer.generateReport() formats these values into the text report, and
- * GameProfiler builds its category profiles from exactly the same values, so the
- * profiler can only ever use data points the analyzer actually searches for.
- */
 public class AnalysisMetrics
 {
     /** Every TOK element in the stream (always counted, regardless of config). */

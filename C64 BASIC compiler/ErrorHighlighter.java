@@ -10,11 +10,6 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.util.List;
 
-/**
- * Marks lexical errors directly in the source editor with a red squiggly
- * underline (spell-checker style), driven by the line/column information
- * captured in each LexicalError.
- */
 public class ErrorHighlighter
 {
     private final JTextPane editor;

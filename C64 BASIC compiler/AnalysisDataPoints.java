@@ -3,18 +3,6 @@ import java.lang.reflect.Modifier;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * AnalysisDataPoints
- * ------------------
- * The analyzer data points shared by GameProfiler (category profiles) and RadarChart (the
- * spokes of a radar chart). Every entry is a value BasicAnalyzer extracts into
- * AnalysisMetrics, tagged with the AnalysisConfig flag that enables it. Counts are divided
- * by the analyzer's own token total or line count so long and short listings compare.
- *
- * Most entries are scalars. The four frequency maps (command frequencies, comment and
- * string word dictionaries, variable letter preference) are distributions: GameProfiler
- * compares them as a whole against a category, and they have no single value to plot.
- */
 public class AnalysisDataPoints
 {
     public interface Metric { double of(AnalysisMetrics m); }

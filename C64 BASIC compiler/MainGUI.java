@@ -333,12 +333,6 @@ public class MainGUI extends JFrame
         SwingUtilities.invokeLater(() -> splitPane.setDividerLocation(0.68));
     }
 
-    /**
-     * Renders the style-analysis report in the Analysis tab, with a bold, coloured
-     * "AUTHOR" banner prepended when an explicit credit was found in the program source --
-     * that single fact is more consequential than any individual metric below it, so it
-     * gets a visually distinct treatment rather than blending into the monospaced report.
-     */
     private void setAnalysisReport(String reportText, List<String> authors) {
         lastReportText = reportText;
         lastAuthors = authors;
@@ -395,11 +389,6 @@ public class MainGUI extends JFrame
         }
     }
 
-    /**
-     * Scores the analyzed program against every category profile in the background and adds
-     * the ranking to the top of the Analysis tab when it is ready (the first run also
-     * analyzes the corpus, later runs reuse it).
-     */
     private void scoreCategoriesForAnalysis(String fileName, String sourceText) {
         final int generation = ++analysisGeneration;
         if (!Features.PROFILER) return;   // the profiler is parked for now (Features)
@@ -641,11 +630,6 @@ public class MainGUI extends JFrame
         return south;
     }
 
-    /**
-     * Keys for a dialog with a list of tick boxes: Enter = OK, Esc = Cancel, the arrow keys
-     * go through the list, Cmd/Ctrl+Shift+A ticks all, Cmd/Ctrl+Shift+L clears, Cmd/Ctrl+B
-     * adds, Cmd/Ctrl+F returns to the filter (and Down leaves the filter for the list).
-     */
     private static void listDialogKeys(JDialog d, JButton ok, JButton cancel, JButton all, JButton none, JButton add,
                                        JTextField filter, List<? extends JComponent> items) {
         JRootPane root = d.getRootPane();
@@ -705,11 +689,6 @@ public class MainGUI extends JFrame
         return item;
     }
 
-    /**
-     * The menu bar: every button of the window is in a menu with its shortcut, so the whole
-     * program can be worked from the keyboard (and the menus show the keys). Cmd on a Mac,
-     * Ctrl elsewhere.
-     */
     private void installMenusAndKeys() {
         final int m = Shortcuts.MENU, ms = Shortcuts.MENU | Shortcuts.SHIFT;
         JMenuBar bar = new JMenuBar();
@@ -890,11 +869,6 @@ public class MainGUI extends JFrame
     // Radar chart
     //----------------------------------
 
-    /**
-     * The Radar Chart tab: pick the series (the program in the editor and/or categories of
-     * programs), generate, and save the chart as PNG + CSV. The spokes are the analysis data
-     * points whose groups are ticked in Analysis Settings ("Data points...").
-     */
     private JPanel buildRadarTab() {
         JPanel tab = new JPanel(new BorderLayout());
 
@@ -1190,11 +1164,6 @@ public class MainGUI extends JFrame
         radarCategoriesLabel.setToolTipText(radarCategories.isEmpty() ? null : String.join(", ", radarCategories));
     }
 
-    /**
-     * Lets the user tick authors to chart. The list comes from the credits AuthorDetector finds
-     * in the corpus programs; each ticked author becomes one series (one panel side by side)
-     * averaging the programs credited to them.
-     */
     private void chooseRadarAuthors() {
         final Path corpus = CategoryProfiler.defaultCorpusDirectory();
         statusLabel.setText("Reading the author credits in the corpus...");
@@ -1346,10 +1315,6 @@ public class MainGUI extends JFrame
         }
     }
 
-    /**
-     * Lets the user tick program files to compare: every corpus file, grouped by folder and
-     * filterable by name, plus any other files added from disk.
-     */
     private void chooseRadarPrograms() {
         Path corpus = CategoryProfiler.defaultCorpusDirectory().toAbsolutePath().normalize();
         java.util.Map<String, List<Path>> groups = new java.util.TreeMap<>((a, b) ->
@@ -1528,10 +1493,6 @@ public class MainGUI extends JFrame
     // Predict category
     // =====================================================================================
 
-    /**
-     * Predicts the category of the program the radar chart shows -- the graph viewed on its
-     * own, or the chart's program -- and plays the prediction in the chart's place.
-     */
     private void predictCategory() {
         stopLoop();
         RadarChart chart = radarPanel.getChart();
@@ -1639,12 +1600,6 @@ public class MainGUI extends JFrame
         if (looping) stopLoop(); else startLoop();
     }
 
-    /**
-     * Plays the prediction of every labelled corpus program, one after the other, in a new
-     * shuffled order each round, until stopped. Each program is judged without its own
-     * listing (as in the cross-validation), so a whole round scores the same as the
-     * leave-one-listing-out evaluation.
-     */
     private void startLoop() {
         if (looping) return;
         looping = true;
@@ -1903,10 +1858,6 @@ public class MainGUI extends JFrame
         }
     }
 
-    /**
-     * Saves the chart as a PNG and its values as a CSV with the same name (radar_charts/ by
-     * default). While one graph is shown on its own, that graph is what is saved.
-     */
     private void saveRadarChart() {
         RadarChart chart = radarPanel.getShownChart();
         if (chart == null) {

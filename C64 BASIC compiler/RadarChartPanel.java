@@ -11,58 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * RadarChartPanel
- * ---------------
- * Draws a RadarChart with Java2D: one spoke per visible data point (spoke 1 at the top,
- * clockwise), rings at a quarter, half, three quarters and the rim, and one outlined shape
- * per series with a light fill so overlaps stay readable. Series identity is never colour
- * alone: each series also has its own dash pattern and marker shape, the legend always
- * names them, and a hover tooltip lists every series' raw and scaled value on a spoke.
- *
- * The same drawing code renders the on-screen panel and the PNG export; the export adds a
- * numbered key when the spokes are too many to label by name.
- *
- * Small multiples: a side-by-side chart with two or more graphs (RadarChart.isSmallMultiples)
- * is drawn as a grid of panels, one per graph, each titled with what it shows and holding
- * only that one graph -- the current program, a program file, a category, an author, a
- * folder or the whole corpus. Every panel uses the same spokes and scales, so shapes
- * compare directly.
- *
- * Heading and predicted type: a chart about one program (the current program, or a single
- * program file) is headed with that program's name. Every single program's predicted type
- * (its best-fitting corpus category and the runners-up, as fit bars with the 0.5 match
- * mark) is shown in a card at the top right; side by side, each program's prediction sits
- * at the foot of its own panel instead.
- *
- * Zoom: the mouse wheel zooms the plot about the pointer, dragging pans it, and a
- * double-click fits it again (zoomIn/zoomOut/resetView do the same for buttons). In small
- * multiples every panel zooms and pans together. Only the plot is zoomed -- the title and
- * legend stay put, and text and line widths keep their size so a zoomed-in centre stays
- * crisp. Exports always show the whole, un-zoomed chart.
- *
- * One graph on its own: clicking a side-by-side panel, or a legend entry that names one
- * shape, shows that shape by itself at full size (RadarChart.only: same spokes and scales,
- * no reference shapes; a single program keeps its prediction card). "Back to all graphs"
- * at the top, or Esc, returns to the whole chart with its zoom and scroll position; the
- * Left and Right arrow keys step through the other graphs. While a graph is shown on its
- * own, getShownChart() and the PNG export are that graph; getChart() is still the whole
- * chart. Listeners get a "focusedSeries" property change when the shown graph changes.
- *
- * Busy overlays: pointing at a legend row brings that shape forward -- drawn last, thicker
- * and filled -- and fades the other shapes, so one of up to twelve overlaid shapes can be
- * followed round the chart. Exports are never faded.
- *
- * Shared values: with setHighlightShared(true), every spoke on which all the single programs
- * on the chart (SHARED_MIN_PROGRAMS or more) have exactly the same value is highlighted -- a
- * red band along the spoke, its label in red, a ring where a shared non-zero value sits, a
- * legend row, and in exports the value next to the spoke in the key. Such a data point does
- * not tell those programs apart.
- *
- * Normalised view: with setNormalised(true), every spoke is standardised the way the
- * predictor measures distance (RadarChart.Normalisation): the dashed ring is the corpus mean,
- * each ring one within-category spread, so equal gaps on the chart cost the predictor the same.
- */
 public class RadarChartPanel extends JComponent implements Scrollable
 {
     // Chart chrome (light surface) -- text never uses series colours.
@@ -395,11 +343,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         repaint();
     }
 
-    /**
-     * The visible data points on which all the single programs of the whole chart (at least
-     * SHARED_MIN_PROGRAMS of them) have the same, defined value, with that value; empty while
-     * highlighting is off. A graph shown on its own keeps the whole chart's highlights.
-     */
     public Map<Integer, Double> sharedValues()
     {
         Map<Integer, Double> out = new LinkedHashMap<>();
@@ -504,10 +447,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         focusOn(graphs.get(Math.floorMod(i + direction, graphs.size())));
     }
 
-    /**
-     * Shows a chart. A new chart starts fitted, with all its graphs; the same chart again (a
-     * change of data points) keeps the view, including a graph shown on its own.
-     */
     public void setChart(RadarChart chart, AnalysisConfig config)
     {
         RadarChart.Series old = focused;
@@ -607,10 +546,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         repaint();
     }
 
-    /**
-     * Zooms so that the plot point under (px, py) stays under it; every panel of small
-     * multiples follows. Without a point inside a plot, zooms about each plot's centre.
-     */
     private void zoomAt(double px, double py, double newZoom)
     {
         newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
@@ -907,12 +842,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         if (withKey) drawKey(g2, axes, width - keyWidth - margin + 30, top, keyWidth - 30, smallFont);
     }
 
-    /**
-     * Legend rows as {style, text, series}: every series in an overlay; side by side, one row
-     * per kind of panel (the program in the editor, program files, authors, categories, the
-     * whole corpus).
-     * series is the one shape a row names (clicking it shows that shape on its own), or null.
-     */
     private List<Object[]> legendEntries()
     {
         List<Object[]> out = new ArrayList<>();
@@ -988,11 +917,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         final List<RadarChart.Series> cardSeries = new ArrayList<>();
     }
 
-    /**
-     * Lays out the heading for a chart of the given width. The prediction cards (one per
-     * single program; none side by side, where each program's prediction sits in its own
-     * panel) stack at the top right, or below the legend when the chart is narrow.
-     */
     private Header layoutHeader(int width, boolean screen)
     {
         Header h = new Header();
@@ -1041,10 +965,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         return h;
     }
 
-    /**
-     * The bar above one graph shown on its own: a "Back to all graphs" button (also Esc) and
-     * which graph of how many this is, with the keys that step through the others.
-     */
     private void drawFocusBar(Graphics2D g2, int width, Font smallFont)
     {
         int margin = 20;
@@ -1078,10 +998,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         g2.drawLine(margin, FOCUS_BAR_H + 8, width - margin, FOCUS_BAR_H + 8);
     }
 
-    /**
-     * The program whose name heads the chart: the one the chart is about. Side by side every
-     * panel is titled with its own program, so the chart keeps its general title.
-     */
     private RadarChart.Series headingProgram()
     {
         return chart == null || chart.isSmallMultiples() ? null : chart.mainProgram();
@@ -1092,11 +1008,6 @@ public class RadarChartPanel extends JComponent implements Scrollable
         return chart != null && chart.facets().stream().anyMatch(se -> se.getPrediction() != null);
     }
 
-    /**
-     * A program's predicted type: the best-fitting category and the runners-up as fit bars
-     * (the predicted one in the predicted shape's colour), with a tick at the 0.5 match mark.
-     * compact = the strip at the foot of a program file's panel; otherwise a card.
-     */
     private void drawPrediction(Graphics2D g2, RadarChart.Series se, Rectangle r, boolean compact, boolean named)
     {
         RadarChart.Prediction pr = se.getPrediction();

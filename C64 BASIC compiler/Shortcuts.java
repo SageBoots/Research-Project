@@ -6,13 +6,6 @@ import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
 import java.util.List;
 
-/**
- * Shortcuts
- * ---------
- * Keyboard helpers shared by the windows and dialogs, so the program can be used without a
- * mouse. Shortcuts use the platform's menu key: Cmd on a Mac, Ctrl on Windows and Linux
- * (MENU below), so the same letters work everywhere and match the menus that show them.
- */
 public final class Shortcuts
 {
     private Shortcuts() {}
@@ -145,10 +138,6 @@ public final class Shortcuts
         show(b, ks);
     }
 
-    /**
-     * Keyboard for a dialog: Enter presses the OK button, Esc the Cancel button (or closes the
-     * dialog), and the extra buttons get their own shortcuts.
-     */
     public static void dialog(JDialog d, JButton ok, JButton cancel)
     {
         if (ok != null) d.getRootPane().setDefaultButton(ok);
@@ -158,11 +147,6 @@ public final class Shortcuts
         if (cancel != null) { tip(cancel, key(KeyEvent.VK_ESCAPE, 0)); show(cancel, key(KeyEvent.VK_ESCAPE, 0)); }
     }
 
-    /**
-     * Up and Down move between the controls of a list (skipping hidden ones), and a control
-     * that gets the focus scrolls into view, so a long list of tick boxes can be worked with
-     * the arrow keys and Space.
-     */
     public static void arrowList(List<? extends JComponent> items)
     {
         for (int i = 0; i < items.size(); i++)

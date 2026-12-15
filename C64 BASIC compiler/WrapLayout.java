@@ -2,19 +2,6 @@ import java.awt.*;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
-/**
- * WrapLayout
- * ----------
- * A FlowLayout that also reports the height its wrapped lines need. A plain FlowLayout wraps
- * components onto a new line when a row is too narrow, but still asks for the height of a
- * single line, so the wrapped components end up outside the panel and cannot be seen or
- * clicked. With WrapLayout the panel grows a line taller instead, so every control stays
- * on screen however narrow the window is.
- *
- * The width it wraps at is the panel's own width once it has been laid out (or its nearest
- * sized ancestor before that). After the window is resized, revalidate the panel so the
- * height is worked out again for the new width (MainGUI does this from a resize listener).
- */
 public class WrapLayout extends FlowLayout
 {
     public WrapLayout(int align, int hgap, int vgap)

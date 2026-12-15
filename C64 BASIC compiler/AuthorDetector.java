@@ -1,17 +1,6 @@
 import java.util.*;
 import java.util.regex.*;
 
-/**
- * AuthorDetector
- * --------------
- * Finds author names that a program explicitly credits in its own source -- REM
- * header/footer credit blocks, PRINTed title-screen credits, and stray
- * "(c) ... by NAME" trailers -- so the Analysis tab can show an AUTHOR banner.
- *
- * This only reports credits that are literally present in the listing. It does not
- * guess an author from coding style: the stylometric author profiler that used to live
- * alongside this logic (CorpusProfiler) has been removed.
- */
 public class AuthorDetector
 {
     // ---- credit-line patterns ---------------------------------------------------------
@@ -81,11 +70,6 @@ public class AuthorDetector
     // =====================================================================================
     private static class ZoneLine { int idx; String text; boolean isRem; ZoneLine(int i,String t,boolean r){idx=i;text=t;isRem=r;} }
 
-    /**
-     * Returns the author name(s) explicitly credited in sourceText, or an empty list when
-     * the listing carries no recognisable credit. fileName is only used to skip synthetic
-     * test fixtures (files named test_*).
-     */
     public static List<String> identifyAuthors(String fileName, String sourceText)
     {
         if (sourceText == null || sourceText.trim().isEmpty())
