@@ -1,0 +1,56 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Epistemological stance}
+This research takes a positivist stance. We assume that a program has properties that can be observed and measured in the same way by anyone who applies the same procedure, and that claims about these properties should be tested against data rather than argued from opinion \cite{09OLI00}. Counting how many tokens of a listing are \lstinline[language=C64BASIC]|DATA| values, or how often a program writes to the sound chip, is objective in this sense: two people running the same lexer over the same listing get the same numbers. The interpretation of the numbers is where judgment enters, and for that reason we state our hypotheses before reporting results, report the cases where they fail, and compare every result with a baseline.
+
+The categories are the one part of the data that is not objective. They are the sections of the \emph{64'er} archive, chosen by editors in the 1980s and by the archive's maintainers since. We treat them as the ground truth because no better one exists, and we discuss in Section~\ref{sec:threats} what this means for the results.
+
+\subsection{Research method}
+The research combined two methods. The first is the design and creation of an artifact: the analyzer itself, which is the instrument that produces the measurements. The second is a quantitative experiment that uses this instrument to test the hypotheses of Section~\ref{sec:problem}.
+
+The artifact was built iteratively, following the plan in the research proposal. We first built the lexer and processed its tokens; then built the parser to resolve what the lexer cannot, such as which \lstinline[language=C64BASIC]|NEXT| closes which \lstinline[language=C64BASIC]|FOR|; and then processed the data again. Every stage was checked against hand-made test programs and against the corpus, and each round of checking found faults that changed the measurements, sometimes by a large amount (Section~\ref{sec:frontend}). The experiment was only run once the front end had stopped changing in ways that affected the results.
+
+\subsection{Tools and code}
+The analyzer is our own code, written in Java with the Swing user interface library and no libraries beyond the Java standard library. It consists of 56 source files: the token-class automata and the lexer, the parser, the analyzer and its measurements, the radar charts, the classifier, the user interface, and the test programs for each of them. The classifier and the statistics were implemented in the analyzer itself rather than taken from a statistics package, so that the user interface can show every step of a prediction with the same numbers that the evaluation uses. Three outside tools played a supporting part. The \emph{petcat} and \emph{c1541} tools of the VICE emulator \cite{vice} turned listings into C64 program files and disk images, which served as an independent check that the repaired listings are valid BASIC V2 (Section~\ref{sec:repairs}). Python with the matplotlib library drew three of the charts in this report from the analyzer's output. A set of small Java programs that run against the analyzer's classes computed the statistics that the analyzer does not report itself (Appendix~\ref{app:reproduce}).
+
+\subsection{Methods per objective}
+Table~\ref{tab:objmethods} ties each objective of Section~\ref{sec:objectives} to the method used to address it and to the evidence by which it is judged.
+
+\begin{table}[!htb]
+\centering
+\caption{The methods and the evidence for each objective.}
+\label{tab:objmethods}
+\small
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Objective & Method & Evidence \\
+\midrule
+O1 front end & lexer and parser that follow the C64 ROM; hand-made test programs; checks against the corpus and against petcat & test cases passed; lexical and syntax errors in the corpus; effect of each correction (Section~\ref{sec:frontend}) \\
+O2 measurements & 32 analysis groups computed from the token stream and the parser's results, divided by program length & 60 measurements and 4 distributions per program (Appendix~\ref{app:measurements}) \\
+O3 prediction & nearest shrunken centroids; leave one listing out; two unseen test sets & accuracy with 95\% intervals; binomial and McNemar tests against baselines (H1, H3) \\
+O4 relevance & effect size $\eta^2$ per measurement and per family & $\eta^2$ against the chance level of 0.06 (H2) \\
+O5 authorship & credits detected in the listings; count of authors with several listings & whether a test of attribution is possible (Section~\ref{sec:authorship}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Evaluation design}
+\label{sec:evaldesign}
+The experiment measured how often the classifier predicts a program's category correctly. Four decisions shaped how this was done.
+
+\paragraph{Leave one listing out.} A classifier must not be tested on the programs it was trained on, so each program was predicted by a model trained on all the other programs \cite{lachenbruch1968, kohavi1995}. Many \emph{64'er} articles printed a program in several parts, such as a loader and a main program, and these parts share code and style. Leaving out one file while training on its sibling would flatter the classifier, so we left out the whole \emph{listing}: all files of one article in one category were held out together. The 134 labeled programs form 109 such listings.
+
+\paragraph{Baselines.} A result is only meaningful next to the result of a simple alternative \cite{cover1967}. We compared the classifier with three: guessing a category at random (one in nine, 11\%), always answering the largest category (Utility, 26 of 134 programs, 19\%), and a $k$-nearest-neighbor classifier on the same measurements, the obvious method that a reasonable person might try first.
+
+\paragraph{Uncertainty.} With 134 programs, a single accuracy figure is uncertain by several percentage points. We computed 95\% Wilson score intervals for every accuracy \cite{wilson1927} and a one-sided binomial test against the strongest trivial baseline. Two classifiers judged on the same programs were compared with McNemar's exact test \cite{mcnemar1947}, which looks only at the programs on which they disagree. We also computed balanced accuracy, the mean of the per-category recalls, because the categories differ in size from 6 to 26 programs.
+
+\paragraph{Unseen data.} The corpus was used to develop the system, so we also tested on programs that played no part in its development: 23 further \emph{64'er} programs and 38 programs from other magazines and books (Section~\ref{sec:testsets}). These were predicted by the model trained on the whole corpus, with no tuning.
+
+The classifier has one parameter, a shrinkage threshold $\Delta$, which was chosen by the same cross-validation that is used to report its accuracy. Choosing a parameter on the evaluation data makes the reported accuracy slightly optimistic. The effect is small here, because the best and fourth-best settings of $\Delta$ differ by only four programs (Section~\ref{sec:prediction}), and the test sets are free of it.
+
+\subsection{Relevance of the measurements}
+To answer RQ5 and test H2 we needed to know how strongly each measurement separates the categories, independently of the classifier. For this we used the effect size $\eta^2$, the share of a measurement's variation across programs that is explained by the programs' categories \cite{richardson2011}. A value of 0 means that every category has the same average; a value of 1 means that programs within a category do not differ at all. Because nine category averages never coincide exactly by chance, a measurement of pure noise still scores about $(K-1)/(N-1) = 8/133 \approx 6\%$, and we used this as the reference level. Ranking measurements by their relevance to the class in this way is a simple form of the max-relevance criterion of feature selection \cite{peng2005}.
+
+\subsection{Reproducibility}
+All results in this report were produced by programs that are part of the analyzer or that run against its classes, from the corpus as it stands after the repairs described in Section~\ref{sec:repairs}. Appendix~\ref{app:reproduce} lists the commands. The classifier is deterministic, so running them again gives the same numbers.

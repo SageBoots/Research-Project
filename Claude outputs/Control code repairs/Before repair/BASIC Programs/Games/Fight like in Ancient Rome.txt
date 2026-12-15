@@ -1,0 +1,444 @@
+100 dimf(19,12):dimd(2):t1=1229
+120 print"{clr}"
+140 sd=1
+160 si=54272:fl=si:fh=si+1:tl=si+2:th=si+3
+180 w9=si+4:a=si+5:h=si+6:l=si+24
+200 f(3,3)=5:f(4,3)=5:t2=1231
+220 f(15,9)=6:f(16,9)=6:t3=56005
+240 d(1)=25:d(2)=25:t4=56007
+420 poke53280,0:poke53281,0
+440 print"{down}{down}{down}{down}{down}{down}{down}{blk}"
+460 print" {rvon}{SHIFT-POUND} {CBM-*}{rvof} {rvon}{SHIFT-POUND} {CBM-*}{rvof} {rvon}{SHIFT-POUND} {CBM-*}{rvof} {rvon}{SHIFT-POUND} {CBM-*}{rvof} {rvon}{SHIFT-POUND} {CBM-*}{rvof} {rvon}{SHIFT-POUND} {CBM-*}{rvof}"
+480 print" {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof}"
+500 print" {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof}"
+520 print" {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {rvon} {rvof} {CBM-*}"
+540 print" {CBM-*}{rvon} {rvof}{SHIFT-POUND} {rvon} {rvof} {rvon} {rvof} {CBM-*}{rvon} {rvof}{SHIFT-POUND} {CBM-*}{rvon} {rvof}{SHIFT-POUND} {rvon} {rvof} {rvon} {rvof} {CBM-*} {CBM-*}"
+580 poke53281,1:fort=1to1500:nextt
+600 data10,89,200,16,109,200,27,160,200
+620 data34,207,200,-1,-1,0
+640 data15,129,70,15,129,70,13,10,70
+660 data29,69,100,-1,-1,0
+680 data5,123,200,17,103,200,14,162,200
+700 data87,182,270,-1,-1,0
+720 data16,109,130,16,109,130
+740 data16,109,150,3,116,270,-1,-1,0
+760 data17,103,200,21,237,200,26,20
+780 data330,21,237,80,26,20,200,29
+800 data69,200,26,20,200,0,0,200,21
+820 data237,200,26,20,200,29,69,600
+840 data26,20,200,0,0,200
+860 data-1,-1,0
+880 gosub51000
+900 print"{clr}"
+1000 gosub40000
+1100 fori=1to2:gosub10000:gosub15000:nexti:poke53280,14:poke53281,8
+1200 print"{clr}{down}{down}{down}{down}{down}{down}{down}{down}{down} ok. the legionnaires are posted."
+1300 print"{down}{down} I'll uncover it."
+1400 gosub54000:fort=1to1000:nextt
+1500 print"{clr}";
+1600 gosub10000
+1700 gosub7000
+1800 gosub50000
+1900 ti$="000000"
+2000 fori=1to2:rr=0
+2005 ifi=1thenprint"{lblu}";
+2010 ifi=2thenprint"{lred}";
+2020 gosub9000:print" "sn$(i)" position ziehender legionaer{home}":gosub50000
+2040 gosub12000:gosub9000
+2060 iff(x,y)<>ithengosub9000:print"false input";:gosub9700:goto2040
+2100 forp=0to9
+2120 poke1863+(x*2)-((11-y)*80),224
+2140 poke56135+(x*2)-((11-y)*80),9
+2160 gosub56000
+2180 poke56135+(x*2)-((11-y)*80),1
+2190 poke1863+(x*2)-((11-y)*80),86
+2195 nextp
+2200 gosub9000
+2240 print" "sn$(i)" which direction?{home}"
+2280 getr$:ifr$=""then2280
+2300 ifr$=chr$(81)thenzx=-1:zy=-1:goto2450
+2310 ifr$=chr$(83)then25000
+2320 ifr$=chr$(87)thenzx=0:zy=-1:goto2450
+2330 ifr$=chr$(77)then34000
+2340 ifr$=chr$(69)thenzx=1:zy=-1:goto2450
+2360 ifr$=chr$(65)thenzx=-1:zy=0:goto2450
+2380 ifr$=chr$(68)thenzx=1:zy=0:goto2450
+2400 ifr$=chr$(90)thenzx=-1:zy=1:goto2450
+2420 ifr$=chr$(88)thenzx=0:zy=1:goto2450
+2440 ifr$=chr$(67)thenzx=1:zy=1:goto2450
+2445 goto2280
+2450 ifx+(zx)<1orx+(zx)>18ory+(zy)<1ory+(zy)>11then22000
+2500w=f(x+(zx),y+(zy)):gosub55000
+2520 w2=f(x+(zx*2),y+(zy*2))
+2530 ifrr=1then2570
+2540 ifw=i+4then22000
+2560 ifw=0thenf(x,y)=0:gosub20000:f(x+(zx),y+(zy))=i:bx=x+zx:by=y+zy
+2565 ifw=0thenf(x,y)=0:gosub21000:goto6800
+2566 ifw>4thengosub20000:bx=x+zx:by=y+zy:goto6800
+2570 ifw2=i+4orw=i+4then22000
+2575 ifx+(zx*2)<1orx+(zx*2)>18ory+(zy*2)<1ory+(zy*2)>11then22000
+2580 ifw=iandw2=0orw=iandw2>3thenf(x,y)=0:gosub20000
+2600 ifw=iandw2=0orw=iandw2>3thenf(x+(zx*2),y+(zy*2))=i
+2620 ifw=iandw2=0orw=iandw2>3thenbx=x+(zx*2):by=y+(zy*2):gosub21000:goto6000
+2640 rem
+2660 ifw=0andw2=0then22000
+2680 ifw<3andw2=0orw<3andw2>3thenf(x,y)=0:gosub20000:f(x+(zx),y+(zy))=0
+2700 ifw<3andw2=0orw<3andw2>3thenbx=x+zx:by=y+zy:gosub23000
+2720 ifw<3andw2=0orw<3andw2>3thenf(x+(zx*2),y+(zy*2))=i:bx=x+(zx*2):by=y+(zy*2)
+2740 ifw<3andw2=0orw<3andw2>3thengosub21000:gosub53000:goto6000
+2760 ifw>2goto6800
+2800 goto24000
+6000 iff(bx,by)>2then6800
+6200 gosub9000:print" skip to the next page? yes=f1 no=f7";
+6500 getss$:ifss$=""then6500
+6520 ifss$=chr$(133)thenx=x+(zx*2):y=y+(zy*2):zx=0:zy=0:rr=1:goto2100
+6540 ifss$=chr$(134)then6800
+6560 ifss$=chr$(135)then6800
+6580 ifss$=chr$(136)then6800
+6600 goto6500
+6800 ifbx=3andby=3andi=2thenpoke55501,14:poket1,88:f(3,3)=3:l2=l2+1:d(2)=d(2)-1
+6820 ifbx=4andby=3andi=2thenpoke55503,14:poket2,88:f(4,3)=3:l2=l2+1:d(2)=d(2)-1
+6840 ifbx=15andby=9andi=1thenpoket3,10:poke1733,88:f(15,9)=3:l1=l1+1:d(1)=d(1)-1
+6860 ifbx=16andby=9andi=1thenpoket4,10:poke1735,88:f(16,9)=3:l1=l1+1:d(1)=d(1)-1
+6880 ifl1=2orl2=2then35000
+6900 ifd(1)=0ord(2)=0then38000
+6920 gosub9000:nexti
+6940 rz=rz+1:i=0:goto2000
+7000 forxx=1to18
+7200 foryy=1to11
+7300 iff(xx,yy)=1thengosub7600
+7400 iff(xx,yy)=2thengosub7700
+7450 iff(xx,yy)=3thengosub7800
+7500 nextyy,xx:xx=0:yy=0:return
+7600 poke1863+(xx*2)-((11-yy)*80),224:poke56135+(xx*2)-((11-yy)*80),14:return
+7700 poke1863+(xx*2)-((11-yy)*80),224:poke56135+(xx*2)-((11-yy)*80),10:return
+7800 poke1863+(xx*2)-((11-yy)*80),224:poke56135+(xx*2)-((11-yy)*80),9:return
+8000 ifi=2then8200
+8100 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),14:return
+8200 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),10:return
+9000 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down} ";
+9100 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}";
+9200 return
+9500 gosub9000
+9520 print"{yel} not possible move{wht}";
+9540 gosub9700:gosub9000:goto2120
+9600 gosub9000
+9620 print"{yel} impossible {wht}";
+9640 gosub9700:gosub9000:goto2120
+9700 forhr=1to1500:nexthr
+9800 return
+10000 poke53281,9:poke53280,0
+10100 print"{home}{blk}{CBM-A}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CB M-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-R}C{CBM-S}"
+10200 b1$="{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{p HIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}{$a0}{SHIFT--}"
+10300 b2$="{CBM-Q}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{p HIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{SHIFT-+}C{CBM-W}"
+10400 forb=1to10:printb1$:printb2$:nextb
+10500 printb1$:print"{CBM-Z}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM -E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-E}C{CBM-X}"
+10600 print"{home}":forb=1to11:printtab(37)b;:print:nextb
+10700 poke55501,14:poke55503,14:poke1229,86:poke1231,86
+10800 poke56005,10:poke56007,10:poke1733,86:poke1735,86
+10900 print" 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8":gosub11000
+11000 forb=56216to56255:pokeb,13:nextb
+11100 forb=55334to56294step40:pokeb,13:pokeb+1,13:nextb
+11200 return
+12000 getx$:ifx$>chr$(47)andx$<chr$(58)then12200
+12100 goto12000
+12200 x=val(x$):poke56215+(x*2),0
+12300 gosub9000:ifx>1then13000
+12400 getx$:ifx$>chr$(47)andx$<chr$(57)then12600
+12450 ifx$=chr$(13)then13000
+12500 goto12400
+12600 x=val(x$):x=x+10:poke56215+(x*2),0
+12700 rem
+13000 gety$:ify$>chr$(47)andy$<chr$(58)then13200
+13100 goto13000
+13200 y=val(y$):poke55294+(y*80),0:poke55295+(y*80),0
+13300 ify>1then13900
+13400 gety$:ify$>chr$(47)andy$<chr$(50)then13600
+13450 ify$=chr$(13)then13900
+13500 goto13400
+13600 poke55375,0:y=val(y$):y=y+10:poke55294+(y*80),0:poke55295+(y*80),0
+13900 fort=1to500:nextt:gosub11000
+14000 return
+15000 gosub9000
+15100 print" "sn$(i)" enter your figures now";:gosub9700
+15300 fors=1to25:gosub9000:print"{wht} "s". figure";
+15400 gosub12000:gosub9000
+15600 iff(x,y)>0thengosub9000:print"{yel} impossible";:goto15400
+15700 ifi=1andy>5thengosub9000:print"{yel} impossible";:goto15400
+15800 ifi=2andy<7thengosub9000:print"{yel} impossible";:goto15400
+15900 ifx=15andy=9thengosub9000:print"{wht} this is the target field";:goto15400
+16000 ifx=3andy=3thengosub9000:print"{wht} this is the target field";:goto15400
+16100 ifx=16andy=9thengosub9000:print"{wht}{rght}this is the target field";:goto15400
+16200 ifx=4andy=3thengosub9000:print"{wht} this is the target field";:goto15400
+16300 gosub9000
+16400 f(x,y)=i
+16500 gosub8000
+16600 nexts:ifi=2then17300
+16700 fort=1to800:next
+16800 gosub50000
+16900 print"{clr}{down}{down}{down}{down}{down}{down}{down}{down}{down}caesar now wishes the army position{down}"
+17000 printtab(11)"von heeresfuehrer{down}{down}"
+17050 printtab(14)sn$(2)
+17100 fort=1to3500:next
+17300 fort=1to750:next
+17400 print"{clr}";:return
+20000 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),9:return
+21000 ifi=1then21300
+21100 ifi=2then21500
+21300 poke1863+(bx*2)-((11-by)*80),224:poke56135+(bx*2)-((11-by)*80),14:return
+21400 return
+21500 poke1863+(bx*2)-((11-by)*80),224:poke56135+(bx*2)-((11-by)*80),10:return
+21600 return
+22000 gosub9000
+22100 print" Caesar does not allow this.";
+22200 gosub9700
+22300 gosub9000
+22320 ifi=1then22400
+22340 ifi=2then22600
+22400 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),14:goto6800
+22600 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),10:goto6800
+23000 poke1863+(bx*2)-((11-by)*80),224:poke56135+(bx*2)-((11-by)*80),9:return
+24000 gosub9000
+24100 print" Caesar tolerates no assassins.";:goto22200
+25000 gosub9700
+25100 gosub9000
+25200 ifi=1then25400
+25300 ifi=2then25500
+25400 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),14:goto6800
+25500 poke1863+(x*2)-((11-y)*80),224:poke56135+(x*2)-((11-y)*80),10:goto6800
+30000 print"{clr}{down}{down}{down}{down}{down}{down}"spc(8)"should I control the control-"
+30100 printtab(10)"functions explained in more detail-"
+30200 printtab(15)"lautern?"
+30400 gety3$:ify3$=""then30400
+30500 ify3$="j"then30700
+30600 return
+30700 print"{clr}{yel}{down}{down}":poke53281,2:poke53280,0
+30800 print"the control of each individual soldier";
+30900 print" is done by entering the individual"
+31000 print"coordinates of the same. If they e.g. the"
+31100 print" soldiers with the coordinate 4 / 6 on-"
+To control the "31200 print" function, press 4; then 6.
+31300 print"with a soldier with the coordinates"
+31400 print"1 / 11 the matter looks somewhat different;";
+31500 print"Enter here: 1 - return - 1 - 1."
+31600 print" after entering the position"
+31700 print" you still need the direction of travel"
+Enter "31800 print". This is done as follows: {blk}{down}"
+31900 print" top left right"
+32000 print" M {SHIFT--} N "
+32100 print" {wht}q{blk} {wht}w{blk} {wht}e{blk} "
+32200 print" M{SHIFT--}N "
+32300 print" left C{wht}a{blk}CQC{wht}d{blk}C right"
+32400 print" N{SHIFT--}M "
+32500 print" {wht}z{blk} {wht}x{blk} {wht}c{blk} "
+32600 print" N {SHIFT--}{$a0} M "
+32700 print" bottom left right"
+32750 getpq$:ifpq$=""then32750
+32800 print"{lgrn}{down}{down}{down}{down}{down}if they want to stop in the meantime";
+32900 print"press 'm' when you want a train that";
+33000 print"already entered with coordinates";
+33100 print"If you don't want to do it, press 's'."
+33200 print"Note: they are not allowed to use their own property.";
+33300 print"enen legionaeren ins eigene Lager. sie"
+33400 print"should not attempt to escape from the slaughter-";
+33500 print" field to pull out and still not"
+33600 print"jump on soldiers - all this be-"
+33700 print"punishes Caesar by making the next one";
+33800 print"The next turn for the army commander."
+33900 print"{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{blk}v{yel}i{blk}e{yel}l {blk}s {yel}p {blk}a {yel}s {blk}s {down}{down}{down}{down}{down}":goto30400
+34000 gosub52000:gosub52000
+34050 print"{clr}{down}{down}{down}{down}{down}{down}{yel}":poke53281,0:poke53280,2
+34100 print" Caesar admires this strategic"
+34150 print" performance not particularly good. already after"
+34200 print" "rz" to stop is not"
+34300 print" appropriate for Caesar's military leader."
+34350 print" maybe you should print it a few times"
+34400 print" centuries later at the honorable-"
+34450 print" len kaiser wilhelm noch einmal ver-"
+Search for "34500 print"; or you could get it from me."
+"34550 print" in one of my arenas."
+34600 fort=1to4000:nextt:goto39000
+35000 fort=1to900:next
+35100 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{blk}UCCCCCCCCCCCCCCCCCCCCCCI"
+35150 print"{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{blk}{SHIFT--}the winner is decided!{SHIFT--}"
+35200 print"{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{blk}JCCCCCCCCCCCCCCCCCCCCCCK"
+35250 gosub54000
+35300 print"{clr}{yel}{down}{down}{down}":poke53280,0:poke53281,2
+35350 ifl1=2theng$=sn$(1)
+35370 ifl2=2theng$=sn$(2)
+35400 ifrz<27then38000
+35500 ifrz<65then36300
+35550 gosub52000:gosub52000
+35600 print" my congratulations "g$";"
+35650 print" your performance would have been significantly"
+35700 print" could be better, since you have "rz/2
+35750 print" shifts in your army formation"
+"35800 prints" were needed to win."
+35850 print" with a little practice you should be able to "
+35900 print" but increase your performance even further"
+35950 print" can. But at the moment I can't tell you.
+36000 print" only as a taster in my staff ge-"
+36050 print" needed; since the last one, strange-";
+36100 print" wise, after Brutus gave his gift;";
+36150 print" a Sachertorte; brought by; to"
+36200 print" stomach cramps have passed away."
+36250 fort=1to4000:nextt:goto39000
+36300 gosub54000:print" my congratulations, "g$:gosub52000
+36350 print"{down} your way of leading the army"
+"36400 print" is reminiscent of Nero's "
+36450 print" I don't really like, but I"
+"36500 print" I still congratulate you. Yours"
+36550 print" legionaries find that you"
+36600 print" a harsh, unpleasant"
+36650 print" leader you are, and, open"
+36700 print" said, 'They hate you.'"
+36750 print" although I can't tell you at the moment"
+36800 print" no post as army-"
+36850 print" leader in my legion"
+36900 print" offer, but a leib-"
+36950 print" own at Cleopatra"
+37000 print"s wouldn't be anything either."
+37050 print" to point out."
+37100 fort=1to4000:nextt:goto39000
+38000 gosub54000
+38050 poke53280,1
+38100 print"{clr}{down}{down}{down}{down}{lgrn}"
+38150 print" Caesar congratulates the winner"
+38200 print:printtab(16)g$
+38250 print:gosub54000
+38300 print" an excellent strategic"
+38350 print" performance. Jefferson, Karl der"
+38400 print" large and I together"
+38450 print"s wouldn't have made it any better."
+38500 print" can. You will be in from today onwards in"
+38550 print" my closest leadership team"
+38600 print" taken over and you get the"
+38650 print" honorable order this merk-"
+38700 print" worthy Gaul from this"
+38750 print" village to displace.":gosub54000
+38800 fort=1to4000:nextt:goto39000
+39000 print"{down}{down}{wht} once again?"
+39100 getne$:ifne$=""then39100
+39200 ifne$="j"thenclr:goto100
+39300 print"{clr}{red}":poke53280,1:poke53281,1
+39400 print"{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}bis"
+39500 print"{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}soon"
+39600 print"{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}at"
+39700 print"{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}caesa r"
+39800 print"{down}{down}{down}{down}{down}{down}":end
+40000 print"{clr}{orng}"
+40100 poke53280,11:poke53281,11
+40200 print"Hello, this is Caesar. I heard that..."
+40300 print"you've got some strategic talent - oh really -"
+40400 print"Well, we'll see about that in a moment. I"
+40450 print"I've got a little game for you";
+40500 print"-drop. my imagined battle-";
+40600 print"field has a size of eighteen times"
+40700 print"eleven fields and every army leader has"
+40800 print"twenty-five legionnaires.each army-";
+40900 print"leader presents his own formation"
+41000 print" on. Therefore, the opponent should be aware of the risk at each-";
+41100 print"will not display the input on the screen"
+41200 print"look. your legionnaires jump or"
+41300 print"draw straight or diagonally in all"
+41400 print"directions. With a legionary, that's how it can be done."
+41500 print" will be jumped as far as the ever-"
+41600 print"Variable position allowed. When jumping"
+41700 print"own legionaries remain standing, against-"
+41800 print"neric people are being killed. The goal is"
+41900 print"the opponent's two Lagerfeld (VV)"
+42000 print" to be filled with our own legionnaires."
+42060 print"{down}{down} please press a key."
+42100 getb$:ifb$="then42100
+42150 gosub30000
+42200 print"{clr}{down}{down}{down}{down}{down}{wht}caesar wishes the names of the two"
+42300 print"to get to know the army commander."
+42400 print"{down}{down}"
+42500 input"1. heeresfuehrer";s1$
+42600 iflen(s1$)>9thenprint"{down}by Zeus, that's too long{down}":goto42500
+42700 print:input"2. heeresfuehrer";s2$
+42800 iflen(s2$)>9thenprint"{down}by Zeus, that's too long{down}":goto42700
+42900 w=int(rnd(1)*2)+1
+43000 ifw=1thensn$(1)=s1$:sn$(2)=s2$
+43100 ifw=2thensn$(1)=s2$:sn$(2)=s1$
+43150 print"{down} ton?"
+43170 getsd$:ifsd$=""then43170
+43190 ifsd$<>"j"thensd=0
+43200 fort=1to200:next
+43300 print"{down}{down}"sn$(1)" begins."
+43400 print"{down}{down}{lblu}may the gods stand by you."
+43500 gosub9700
+43600 print"{clr}"
+43700 return
+50000 ifsd=0thenreturn
+50050 fort=1to5:readmx:readmy:readmd:nextt
+50100 pokel,15:poketh,13:poketl,15
+50200 pokea,3*16+15:pokeh,9
+50300 readmx:readmy:readmd
+50400 ifmx=-1thenrestore:return
+50500 pokefh,mx:pokefl,my:pokew9,65
+50600 fort=1tomd:nextt
+50700 pokew9,0:goto50300
+51000 pokel,15:poketh,13:poketl,15
+51100 pokea,3*16+15:pokeh,9
+51200 readmx:readmy:readmd
+51300 ifmx=-1thenrestore:return
+51400 pokefh,mx:pokefl,my:pokew9,65
+51500 fort=1tomd:nextt
+51600 pokew9,0:goto51200
+52000 ifsd=0thenreturn
+52050 fort=1to10:readmx:readmy:readmd:nextt
+52100 pokel,15:poketh,13:poketl,15
+52200 pokea,3*16+15:pokeh,9
+52300 readmx:readmy:readmd
+52400 ifmx=-1thenrestore:return
+52500 pokefh,mx:pokefl,my:pokew9,65
+52600 fort=1tomd:nextt
+52700 pokew9,0:goto52300
+53000 ifsd=0then53700
+53050 fort=1to15:readmx:readmy:readmd:nextt
+53100 pokea,3*16+15:pokeh,9
+53200 readmx:readmy:readmd
+53300 ifmx=-1thenrestore:goto53700
+53400 pokefh,mx:pokefl,my:pokew9,33
+53500 fort=1tomd:nextt
+53600 pokew9,0:goto53200
+53700 ifi=1thend(2)=d(2)-1:return
+53800 ifi=2thend(1)=d(1)-1:return
+54000 ifsd=0thenreturn
+54050 fort=1to20:readmx:readmy:readmd:nextt:pokel,10
+54100 pokea,3*16+15:pokeh,9
+54200 readmx:readmy:readmd
+54300 ifmx=-1thenrestore:return
+54400 pokefh,mx:pokefl,my:pokew9,33
+54500 fort=1tomd:nextt
+54600 pokew9,0:goto54200
+55000 ifsd=0thenreturn
+55100 pokel,15:pokea,16+9:pokeh,64
+55200 pokefh,29:pokefl,69
+55300 pokew9,129
+55400 fort=1to200:next
+55600 pokew9,0:pokea,0:pokeh,0
+55700 return
+56000 ifsd=0thenfort=1to60:nextt:return
+56100 ifkj=0thenkj=1:goto56300
+56200 ifkj=1thenkj=0:goto56600
+56300 pokefh,20:pokefl,178:pokew9,17
+56400 fort=1to25:next
+56500 pokew9,0:return
+56600 pokefh,12:pokefl,78:pokew9,17
+56700 fort=1to25:next
+56800 pokew9,0:return
+61000 rem
+62000 rems *****************************
+62100 rem * *
+62200 rem * written by *
+62300 rem * *
+62400 rem * andreas groebe *
+62500 rem * *
+62600 rem * *
+62700 rem * *
+62800 rem * *
+62900 rem * for vc-64 5/1983 *
+63000 rem * *
+63200 rem *****************************

@@ -36,7 +36,7 @@ public class AuthorDetector
     // Programmen") -- only trusted on REM lines, or lines that also mention copyright/(c)
     private static final Pattern ANCHOR_BARE = Pattern.compile("(?i)(?:\\bvon\\b|\\bby\\b)\\s+(.*)$");
     // Weak fallback: bare "(c)"/"copyright" with *no* "by" at all, e.g. "(c) Herbert Kunz"
-    private static final Pattern ANCHOR_WEAK = Pattern.compile("(?i)(?:\\(c\\)(?:\\s+\\d{4})?|copyright(?:\\s+\\d{4})?)\\s+(.*)$");
+    private static final Pattern ANCHOR_WEAK = Pattern.compile("(?i)(?:(?<![A-Za-z0-9$%)])\\(c\\)(?:\\s+\\d{4})?|copyright(?:\\s+\\d{4})?)\\s+(.*)$");
     private static final Pattern NAME_TOKEN =
         Pattern.compile("^\\s*([a-zA-Z][a-zA-Z.\\-]*(?:\\s+[a-zA-Z][a-zA-Z.\\-]*){0,4})");
     private static final Pattern CONNECTOR_SPLIT =
@@ -44,13 +44,15 @@ public class AuthorDetector
     // requires a postcode-like digit run to be *followed by a word* (a city name) so it
     // doesn't fire on ordinary 4-5 digit memory addresses/constants inside BASIC code
     private static final Pattern ADDRESS_HINT =
-        Pattern.compile("(?i)(str\\.|strasse|stra\\u00dfe|weg\\b|platz\\b|ring\\b|allee|gasse|\\btel\\b|\\b\\d{4,5}\\s+[a-zA-Z])");
+        Pattern.compile("(?i)(str\\.|strasse|stra\\u00dfe|weg\\b|platz\\b|ring\\b|allee|gasse|\\btel\\b|\\b\\d{4,5}\\s+[a-zA-Z]"
+            // a German street given as preposition + name + house number ("am waldschwimmbad 2")
+            + "|^(?:am|an\\s+der|an\\s+den|im|in\\s+der|auf\\s+der|auf\\s+dem|zum|zur)\\s+\\S.*\\s\\d{1,4}[a-z]?$)");
     private static final Pattern TRAILING_PUNCT = Pattern.compile("[:;,.]+$");
     private static final Pattern LEADING_CREDIT_PREFIX = Pattern.compile("(?i)^(?:(?:\\(c\\)|copyright)\\s*)?(?:\\d{4}\\s+)?");
     // a raw (non-REM, non-PRINT) source line is only worth considering for author
     // extraction if it visibly carries a credit marker itself (catches the rare stray
     // "RUN (c) ... by NAME" style trailer); otherwise ordinary code must never leak in
-    private static final Pattern RAW_CREDIT_HINT = Pattern.compile("(?i)\\bby\\b|\\bvon\\b|\\(c\\)|copyright");
+    private static final Pattern RAW_CREDIT_HINT = Pattern.compile("(?i)\\bby\\b|\\bvon\\b|(?<![A-Za-z0-9$%)])\\(c\\)|copyright");
     private static final Set<String> STOPWORDS = new HashSet<>(Arrays.asList(
         "basic","program","game","editor","version","loader","compiler","copyright","description",
         "instructions","for","the","and","a","this","note","notes","info","information","demo",
@@ -66,7 +68,12 @@ public class AuthorDetector
         "ist","sind","war","wird","wurde","mit","auf","fuer","ein","eine","einen","kein",
         "nach","vor","zum","zur","auch","noch","nur","schon","sehr","alle","alles","diese",
         "dieser","dieses","warten","eingabe","augenblick","spiel","taste","tasten","geben",
-        "startkapital","hier","datas","ab"
+        "startkapital","hier","datas","ab","demonstration",
+        // BASIC keywords: code such as "IF B(C) THEN220" is never a credit
+        "then","goto","gosub","print","poke","peek","return","rem","sys","restore","chr","verify",
+        // month names (a date next to a credit is not a name)
+        "januar","februar","maerz","marz","juni","juli","september",
+        "oktober","november","dezember","january","february","march","june","july","october","december"
     ));
 
     private AuthorDetector() {}
@@ -198,8 +205,11 @@ public class AuthorDetector
     {
         if (zl.isRem) return true;
         String t = zl.text.toLowerCase(Locale.ROOT);
-        return t.contains("copyright") || t.contains("(c)");
+        return t.contains("copyright") || COPYRIGHT_SIGN.matcher(t).find();
     }
+
+    /** "(c)" as a copyright sign -- not an array index or function argument such as B(C) or S$(C). */
+    private static final Pattern COPYRIGHT_SIGN = Pattern.compile("(?i)(?<![A-Za-z0-9$%)])\\(c\\)");
 
     private static boolean isCreditOnlyLine(String s)
     {
@@ -256,7 +266,13 @@ public class AuthorDetector
         String[] words = s.toLowerCase(Locale.ROOT).split("\\s+");
         if (words.length == 0) return true;
         int stop = 0;
-        for (String w : words) if (STOPWORDS.contains(w.replaceAll("[^a-z]", ""))) stop++;
+        for (String w : words)
+        {
+            boolean isStop = STOPWORDS.contains(w.replaceAll("[^a-z]", ""));
+            // a hyphenated word is a stopword when one of its parts is ("disk-master")
+            for (String part : w.split("-")) isStop |= w.contains("-") && STOPWORDS.contains(part.replaceAll("[^a-z]", ""));
+            if (isStop) stop++;
+        }
         if (words.length <= 2) return stop > 0;
         return stop > words.length / 2;
     }
@@ -287,7 +303,8 @@ public class AuthorDetector
         Set<String> seen = new HashSet<>();
         for (String n : names)
         {
-            String cleaned = n.replaceAll("\\s+", " ").trim();
+            // "D.weineck" / "H.h.hagedorn" -> "D. weineck" / "H. h. hagedorn": an initial gets a space
+            String cleaned = n.replaceAll("\\b([A-Za-z])\\.(?=[A-Za-z])", "$1. ").replaceAll("\\s+", " ").trim();
             if (cleaned.length() < 2) continue;
             String titled = titleCase(cleaned);
             if (seen.add(titled.toLowerCase(Locale.ROOT))) out.add(titled);

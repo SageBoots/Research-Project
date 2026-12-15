@@ -1,0 +1,117 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{lmodern}
+\usepackage{mdframed}
+\usepackage{url}
+% added for this report: tables, diagrams and figure placement
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.5}
+
+\newcommand{\BlackBox}{\rule{1.5ex}{1.5ex}}
+
+\definecolor{blue}{rgb}{0,0,0.8}
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset
+{
+   basicstyle=\ttfamily\footnotesize,
+   language=C++,
+   numbers=right,
+   numberstyle=\color{gray},
+   showtabs=true,
+   breaklines=true,
+   breakatwhitespace=true,
+   captionpos=b,
+   keywordstyle=\color{blue},
+   commentstyle=\color{dkgreen},
+   stringstyle=\color{mauve},
+   frame=single
+}
+
+% C64 BASIC V2 listings in the petcat text notation used by the corpus
+\lstdefinelanguage{C64BASIC}{
+   sensitive=false,
+   morekeywords={rem,gosub,goto,poke,peek,sys,if,then,print,for,to,next,data,read,return,on,step,dim,input,get,open,close,load,save,run,end},
+   morestring=[b]",
+   morecomment=[l]{rem}
+}
+
+\mdfsetup
+{
+   skipabove=\topskip,
+   skipbelow=\topskip,
+   leftmargin=2em,
+   rightmargin=2em
+}
+
+% short forms used throughout
+\newcommand{\etasq}{\ensuremath{\eta^2}}
+
+\title
+{
+   \includegraphics[width=12cm]{up-logo.jpg} \\
+   \vspace{2cm}
+   \textbf{COS700 Research Report} \\ \vspace{0.5cm}
+   \textbf{Stylistic Feature Analysis of Commodore 64 BASIC} \\ \vspace{0.5cm}
+   \textbf{Student number:} u20456213 \\ \vspace{0.5cm}
+   \textbf{Supervisor(s)}: \\ Stefan Gruner \\ Seani Rananga
+}
+
+\author{Boloka Kgopodithate}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\newpage
+\linespread{1.241}\selectfont
+
+\input{sections/00_abstract}
+
+\newpage
+{\linespread{1}\selectfont\tableofcontents}
+
+\newpage
+\input{sections/01_introduction}
+\input{sections/02_problem}
+\input{sections/03_methodology}
+\input{sections/04_background}
+\input{sections/05_related}
+\input{sections/06_corpus}
+\input{sections/07_system}
+\input{sections/08_results}
+\input{sections/09_discussion}
+\input{sections/10_conclusions}
+
+\bibliographystyle{ieeetr}
+\bibliography{myBibFile}
+
+\appendix
+\input{sections/11_appendix}
+
+\end{document}

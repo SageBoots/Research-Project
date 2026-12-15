@@ -1,0 +1,39 @@
+file,category,predicted,probability,true_rank
+"Application/Lotto 6 aus 42.txt",Application,Music,0.4292,8
+"Application/Zinsrechner.txt",Application,Music,0.8238,8
+"Floppy/Advanced Disk Logging On The 64.txt",Floppy,Floppy,0.4583,1
+"Floppy/Commodore Filetracker.txt",Floppy,Floppy,0.4457,1
+"Floppy/Invisible Disk Directory For VIC And 64.txt",Floppy,Utility,0.6569,3
+"Floppy/Relative Files for VIC-20 and Commodore 64 Part I.txt",Floppy,Floppy,0.4177,1
+"Games/Acrobat.txt",Games,Games,0.6898,1
+"Games/Lost Dutchman's Mine.txt",Games,Application,0.6668,5
+"Games/Space Caverns.txt",Games,Games,0.9832,1
+"Games/The Witching Hour.txt",Games,Games,0.7817,1
+"Graphic/64 Explorer.txt",Graphic,Graphic,0.2808,1
+"Graphic/Housepainter Inverted Video On The Commodore 64.txt",Graphic,Games,0.4261,7
+"Graphic/PRG Bit mapped graphics example.txt",Graphic,Graphic,0.2642,1
+"Graphic/PRG Programmable characters example.txt",Graphic,Utility,0.2586,2
+"Graphic/PRG Smooth scrolling example.txt",Graphic,Utility,0.2345,4
+"Graphic/PRG Sprites example.txt",Graphic,Graphic,0.4726,1
+"Hardware/Joysticks for the Commodore 64.txt",Hardware,Programming,0.2240,6
+"Music/64 Sound Tester.txt",Music,Application,0.3285,7
+"Music/PRG Filtering example.txt",Music,Games,0.4330,6
+"Music/PRG Multiple voices example.txt",Music,Games,0.5564,2
+"Music/PRG Vibrato example.txt",Music,Games,0.3574,6
+"Music/PRG Waveforms example.txt",Music,Games,0.3253,5
+"Music/Working With SID.txt",Music,Games,0.4698,6
+"Printer/Commodore to ASCII for Printers.txt",Printer,Utility,0.5725,7
+"Printer/Hardcopy Sprites For Commodore 64.txt",Printer,Application,0.7038,2
+"Printer/Jacket Lister.txt",Printer,Application,0.8278,3
+"Printer/VIC 64 Screenprint.txt",Printer,Application,0.6560,2
+"Programming/64 Error Suppression.txt",Programming,Utility,0.2360,3
+"Programming/Commodore EXEC.txt",Programming,Floppy,0.4336,4
+"Programming/Computed GOTOs And GOSUBs For Commodore 64.txt",Programming,Utility,0.7368,2
+"Programming/Fast Data For 64.txt",Programming,Utility,0.5365,7
+"Programming/Jump Search.txt",Programming,Music,0.8404,2
+"Programming/Machine Language Saver.txt",Programming,Hardware,0.3753,7
+"Programming/Variable Lister.txt",Programming,Utility,0.6761,3
+"Utility/Commodore 64 Memory Manager.txt",Utility,Utility,0.3859,1
+"Utility/Commodore Autoboot.txt",Utility,Floppy,0.5434,6
+"Utility/Qwikload Save For VIC And 64.txt",Utility,Application,0.5631,8
+"Utility/UnNEW for the VIC and 64.txt",Utility,Utility,0.4622,1

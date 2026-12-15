@@ -22,37 +22,40 @@ public class FileManager {
         int option = chooser.showOpenDialog(parent);
 
         if (option == JFileChooser.APPROVE_OPTION) {
-
             File file = chooser.getSelectedFile();
-
-            try (BufferedReader reader =
-                    new BufferedReader(new FileReader(file))) {
-
-                StringBuilder text = new StringBuilder();
-                String line;
-
-                while ((line = reader.readLine()) != null) {
-                    text.append(line).append("\n");
-                }
-
-                editor.setText(text.toString());
-
-            }
-            catch (IOException e) {
-
-                JOptionPane.showMessageDialog(
-                        parent,
-                        "Unable to open file.",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE);
-
-                return null;
-            }
-
-            return file;
+            return openPath(parent, editor, file) ? file : null;
         }
 
         return null;
+    }
+
+    /** Reads a program file into the editor; false (after telling the user) when it cannot be read. */
+    public static boolean openPath(JFrame parent, JTextComponent editor, File file) {
+
+        try (BufferedReader reader =
+                new BufferedReader(new FileReader(file))) {
+
+            StringBuilder text = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                text.append(line).append("\n");
+            }
+
+            editor.setText(text.toString());
+            editor.setCaretPosition(0);
+            return true;
+        }
+        catch (IOException e) {
+
+            JOptionPane.showMessageDialog(
+                    parent,
+                    "Unable to open file.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+
+            return false;
+        }
     }
 
     public static void saveFile(JFrame parent,

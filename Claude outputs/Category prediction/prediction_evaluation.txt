@@ -1,0 +1,28 @@
+Corpus as of 22 Oct 2026: 134 labelled programs. 46 translated files had translation damage repaired
+(decimal commas turned into points, translated variable names, broken quotes, invisible characters);
+see Claude outputs/Translation repairs/translation_repairs.csv.
+
+Nearest shrunken centroids on 60 spoke positions, 134 labelled programs, 9 categories
+Leave-one-listing-out cross-validation over Delta:
+  Delta 0.00   58/134 correct (43%)  56 data points active
+  Delta 0.25   55/134 correct (41%)  54 data points active
+  Delta 0.50   54/134 correct (40%)  54 data points active
+  Delta 0.75   56/134 correct (42%)  49 data points active
+  Delta 1.00   52/134 correct (39%)  44 data points active
+  Delta 1.25   51/134 correct (38%)  41 data points active
+  Delta 1.50   47/134 correct (35%)  36 data points active
+  Delta 1.75   38/134 correct (28%)  21 data points active
+  Delta 2.00   34/134 correct (25%)  14 data points active
+  Delta 2.50   20/134 correct (15%)  4 data points active
+  Delta 3.00   23/134 correct (17%)  2 data points active
+Chosen Delta 0.00: 58/134 (43%) correct, true category in the top three for 84 (63%)
+  per category: Application 14/18  Floppy 2/18  Games 15/23  Graphic 3/14  Hardware 0/6  Music 1/9  Printer 0/7  Programming 6/13  Utility 17/26  
+  balanced accuracy 33%; baselines: largest category 19%, chance 11%
+  baseline 1-nearest neighbour: 39/134 (29%)
+  baseline 5-nearest neighbour: 46/134 (34%)
+Test folder: 64'er test set (New BASIC Programs, 23 files): 3/23 (13%) correct, top three 10 (43%)
+Test folder: other-source test set (New BASIC Programs (other sources)): 11/38 (29%) correct, top three 21 (55%)
+
+Before the repair (8 Oct 2026 corpus):
+  cross-validated 58/134 (43%), top three 84 (63%); per category Games 14/23, Graphic 4/14 (others unchanged)
+  baseline 1-nearest neighbour 37/134; 64'er test set 3/23, top three 13; other-source test set 11/38, top three 20

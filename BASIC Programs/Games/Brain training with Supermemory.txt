@@ -1,9 +1,9 @@
 0 goto 9
 1 ***********************
 2 * super memory *
-3 * by Bernd Arnold *
-4 * Schulenburg Str. 6 *
-5 * 8500 Nuremberg 50 *
+3 * by bernd arnold *
+4 * schulenburg str. 6 *
+5 * 8500 nuremberg 50 *
 6 * tel 804567 *
 7 ***********************
 9 clr:rem delete all variables
@@ -31,7 +31,7 @@
 200 print"{blu}{rght}{rght}{down}{down}{down}{down}f={up}{rvon} {down}{left} {down}{left} {up} {rvof}{rght}{rght}{rght}h={rvon} {up} {down}{left} {down}{left} {rvof}{rght}{rght}{rght}{up}g={rvon} {up}{left}{left} {down}{down}{left} {rvof}{up}{rght}{rght}{rght}";
 205 print"t={up}{rvon} {down}{left}{left} {down}{left} {rvof}{up}{rght}{rght}{rght}";
 210 print"v={down}{rvon} {up}{left}{left} {up}{left} ":print"{up}{up}{up}{up}{up}{up}{up}{up}{up}{up}{rght}{rght}r={up}{rvon} {down}{left}{left}{left} {down}{left} {rvof}{down}{down}"
-220 print"{rght}{rght}c={down}{rvon} {left}{left}{left}{up} {up}{left} {rvof}{up}{up}{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght} {rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}y={up}{rvon} {down}{left} {down}{left} {rvof}{down}{down}{down}{left}{left}";
+220 print"{rght}{rght}c={down}{rvon}   {left}{left}{left}{up} {up}{left} {rvof}{up}{up}{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}y={up}{rvon}   {down}{left} {down}{left} {rvof}{down}{down}{down}{left}{left}";
 230 print"{left}{left}{left}b={up}{rght}{rght}{rvon} {down}{left} {down}{left}{left}{left} "
 240 return
 250 rems ********************************
@@ -92,7 +92,7 @@
 1213 rem b-numbers increase by 1
 1220 a(3)=a(3)+1:a(6)=a(6)+1:a(7)=a(7)+1:a(8)=a(8)+1:a(9)=a(9)+1
 1221 fort=1to9:ifa(t)=58thena(t)=48
-1222 nextt:gosub 100:goto 1000:rem Renew numbers in graphic
+1222 nextt:gosub 100:goto 1000:rem renew numbers in graphic
 1223 rem *****************************
 1224 rem generate random numbers
 2000 print"{clr}{home}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}one moment please!"
@@ -162,19 +162,19 @@
 4600 print"{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}64'er 64'er"
 4610 fort=0to2400:next
 4620 print"{clr}"
-4630 print"This is a brain teaser for all ages."
-4640 print"{down} The purpose of the game is to put numbers into a 3*3 box ";
+4630 print"this is a brain teaser for all ages."
+4640 print"{down} the purpose of the game is to put numbers into a 3*3 box ";
 4650 print"manipulate large field so that in the end all";
 4660 print" have the same value {down}.{down}"
 4670 print" by pressing special keys that will be displayed {down} later,";
 4680 print" certain numbers can be increased by one.
-4690 print" You can recognize which numbers these are by the patterns {down}."
+4690 print" you can recognize which numbers these are by the patterns {down}."
 4700 print"{down}{down}{rght}{rght}{rght}{rght}continue with return"
 4710 geta$:ifa$<>chr$(13)then4710
 4720 print"{clr}{down}"
 4730 print" you can choose which number to {down} at the end once in the ";
 4740 print"box stand{down} should.{down}"
-4750 print" Furthermore, you can choose how many {down} steps you want to take at least ";
+4750 print" furthermore, you can choose how many {down} steps you want to take at least ";
 4760 print"benoeti-{down} gen."
 4770 print"{down}{down}{down} ps: if the game should seem difficult to you, ";
 4780 print" doesn't matter, nobody's a master!

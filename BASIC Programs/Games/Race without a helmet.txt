@@ -56,7 +56,7 @@
 550 print" {SHIFT--} i {SHIFT--}";
 560 print" {SHIFT--} i {SHIFT--}";
 570 print" J{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}K";
-580 poke7856+7.5:poke7856+9.5:poke7856+11.5
+580 poke7856+7,5:poke7856+9,5:poke7856+11,5
 590 e=1
 600 s=8112
 610 rem

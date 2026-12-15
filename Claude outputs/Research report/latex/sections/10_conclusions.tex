@@ -1,0 +1,25 @@
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+
+The goal of this research was to find out how much a Commodore 64 BASIC program reveals through its code alone. We built an analyzer that reads type-in listings the way the C64 does, measures 60 properties of each program, draws them as radar charts and predicts the kind of program from them with a nearest shrunken centroid classifier. On 134 programs from \emph{64'er} magazine, each judged with its own listing held out, the classifier named the right one of nine categories for 43\% of the programs, more than twice the 19\% of always answering the largest category, and placed the right category among its top three for 63\%. What a program does with the machine's hardware, its input/output commands and its use of the video, sound and timer chips, distinguishes the categories most strongly; how its code is laid out hardly distinguishes them at all. On programs from other sources, and on further programs from the same magazine, the accuracy fell to 29\% and 13\%, so the classifier describes its corpus better than C64 programs in general. Authorship could not be tested, because too few authors are credited with more than one listing.
+
+A second result concerns the data rather than the classifier. Following the C64's own tokenization rules was not a detail: before the lexer did so, the analyzer found no hardware addresses in any program, and the measurements that turned out to matter most did not exist. The same rules exposed damage that machine translation had done to the corpus, which we repaired and validated against the programs' own checksums. For old software, a faithful front end is a precondition for every later analysis, and the effort it takes is part of the research, not a preliminary to it.
+
+\subsection{Contributions}
+\begin{itemize}
+   \item A lexer and parser for C64 BASIC V2 type-in listings that follow the ROM's keyword crunching, its context-dependent line numbers and its loop semantics, with 60 measurements of structure, vocabulary, layout and hardware use.
+   \item A repaired and documented corpus of 134 labeled \emph{64'er} programs in nine categories, with a log of every repair and two independent test sets of 23 and 38 programs.
+   \item An evaluation of category prediction with baselines, confidence intervals and significance tests, and an analysis of which measurements matter and why.
+   \item A desktop tool that shows programs and categories as radar charts, in the percentile scale or in the classifier's own units, explains each prediction step by step, can replay the whole evaluation as a loop, and can be operated entirely from the keyboard.
+\end{itemize}
+
+\subsection{Future work}
+The results suggest several improvements, in order of the effort they need.
+\begin{itemize}
+   \item \emph{Correct the detectors.} The checksum detector never fires, the jump distance should be unsigned, the VIC-II range should end where the SID begins, and the technique detectors should be renamed for what they detect. These are small changes, but they must be followed by a new evaluation.
+   \item \emph{Record the device.} Input/output commands are the strongest measurement, yet the analyzer does not record whether a program addresses the disk drive, the printer or the screen. Counting the device numbers of \lstinline[language=C64BASIC]|OPEN| statements would separate Floppy from Printer and both from Utility.
+   \item \emph{Follow addresses through variables.} Many programs store a chip's base address in a variable, as in \lstinline[language=C64BASIC]|V=53248:POKE V+21,1|. A simple constant propagation over the parser's output would let the hardware detectors see these accesses and tell which register is written.
+   \item \emph{Use the distributions.} The four frequency distributions, of commands, of comment and string words and of variable letters, are computed but not used. They could enter the classifier through a similarity measure, or through character $n$-grams in the manner of SCAP \cite{frantzeskou2007}.
+   \item \emph{Look inside the machine code.} Many programs, games and music above all, keep their real work in machine code in \lstinline[language=C64BASIC]|DATA| lines. Disassembling it would reveal the hardware accesses that BASIC never shows, such as the sound chip writes of the Music programs.
+   \item \emph{Enlarge and clean the corpus.} The archive's original German listings would remove the effects of translation, and the many listings of the archive that are not yet in the corpus would give the small categories more members and could provide the several listings per author that a test of authorship needs.
+\end{itemize}

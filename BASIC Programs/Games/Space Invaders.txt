@@ -1,19 +1,19 @@
 10 rem *** space invader ***
 11 rem *** author: gunther knoepfle ***
 12 gosub58
-13 reloads = 10
+13 nachladen=10
 14 invaderspeed=4
-15 defense strength=0
+15 abwehrstaerke=0
 16 firespeed=4
 17 delay=0
-18 delay=0
+18 verzoeg=0
 19 movebrk=1:etfire=1
 20 ba=20182:pokeba,na:pokeba+1,mo:pokeba+2,ab:pokeba+3,fi:pokeba+4,in
 21 gosub55:poke52802,1:poke52804,1:poke52806,0
 22 pokeba+5,et:pokeba+6,de:pokeba+7,ve
 23 zr=0:zh=0:poke52800,0:gosub40
 24 poke53281,14:sys30000:poke54276,0:ifpeek(53241)goto47
-25 e.g.=(peek(53190)-48)*10^4+(peek(53191)-48)*10^3+(peek(53192)-48)*10^2
+25 zb=(peek(53190)-48)*10^4+(peek(53191)-48)*10^3+(peek(53192)-48)*10^2
 26 zb=zb+(peek(53193)-48)*10:poke53281,0:print"{clr}":sys31000:sys33131
 27 poke53281,14
 28 print"{clr}{down}{down}{rght}{rght}{rght}{rght}{blu}{CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@} {CBM-@}"
@@ -21,7 +21,7 @@
 30 print"{rght}{rght}{rght}{rght}{blu}!{CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND} {CBM-POUND}!"
 31 print"{down}{down}{rght}{rght}{rght}{rght}you destroyed"zh"sectors of alien"
 32 print"{rght}{rght}{rght}{rght}{down}you also saved with your skill"
-33 print"{rght}{rght}{rght}{down}"e.g. "peoples lives"
+33 print"{rght}{rght}{rght}{down}"zb "peoples lives"
 34 print"{rght}{rght}{rght}{rght}{down}if you don't mind another"
 35 print"{rght}{rght}{rght}{rght}{down}soldier will change you out"
 36 print"{rght}{rght}{rght}{rght}{down}if not so please press 'y'"
@@ -38,7 +38,7 @@
 47 zr=zr+1:poke52802,0:ifzr<2then52
 48 zr=0:poke20186,peek(20186)/2:poke20185,peek(20185)/2
 49 ifpeek(20186)<1thenpoke20187,peek(20187)/2
-50 ifpeek(20186)<4thenpoke52804.0
+50 ifpeek(20186)<4thenpoke52804,0
 51 ifpeek(20186)<2thenpoke52806,1
 52 poke53241,0:gosub40:zh=zh+1
 53 poke1984+peek(29999),102:sys29995:poke54276,0:ifpeek(53241)then47
@@ -257,7 +257,7 @@
 266 data 18, 121, 169, 102, 153
 267 data 192, 7, 140, 47, 117
 268 data 173, 1, 220, 41, 8
-269 ​​data 208, 46, 172, 47, 117
+269 data 208, 46, 172, 47, 117
 270 data 169, 32, 153, 192, 7
 271 data 192, 39, 208, 10, 173
 272 data 233, 207, 208, 21, 160
@@ -705,7 +705,7 @@
 714 data 2,124,102,102,124,102,118,124,0,3,60,102,96,96,112,118,60,0
 715 data 4,120,108,102,102,118,124,120,0,42,195,102,60,231,60,102,195,0
 716 data 43,0,219,24,102,24,219,0,0,13,99,119,127,107,99,115,115,0,14
-717 data 102,118,126,126,110,118,118,0.32,0,0,0,0,0,0,0,0,160,255,255,255,255
+717 data 102,118,126,126,110,118,118,0,32,0,0,0,0,0,0,0,0,160,255,255,255,255
 718 data255,255,255,255,223,128,192,224,240,248,252,254,255,233,1,3,7,15,31,63
 719 data127,255,44,129,66,0,0,0,0,66,129
 720 data 103,24,126,219,189,153,153,129,66,104,102,129,153,255,90,60,24,24

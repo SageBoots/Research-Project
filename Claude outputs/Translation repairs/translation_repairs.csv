@@ -1,0 +1,500 @@
+file,line,what was wrong,before,after,how it was checked
+Application/No Organization No Goal.txt,,invisible characters (zero-width spaces),2 removed,,-
+Floppy/Hypra-Load times four_1.txt,,invisible characters (zero-width spaces),2 removed,,-
+Application/Family Planning for VC20.txt,100,invisible characters (zero-width spaces),2 removed,,-
+Application/Family Planning for VC20.txt,610,invisible characters (zero-width spaces),2 removed,,-
+Application/Family Planning for VC20.txt,670,invisible characters (zero-width spaces),2 removed,,-
+Application/Family Planning for VC20.txt,960,invisible characters (zero-width spaces),2 removed,,-
+Application/The C64 as a handball coach.txt,20,decimal comma became a point in an array subscript,"dimzesp%(1.7),ds%(10","dimzesp%(1,7),ds%(10",C64 grammar: a comma is required here
+Application/The C64 as a handball coach.txt,20,decimal comma became a point in an array subscript,"s%(1010),po%(5.9)","s%(1010),po%(5,9)",C64 grammar: a comma is required here
+Application/The C64 as a handball coach.txt,20030,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20030,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20030,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20034,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20034,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20034,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20034,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20034,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20040,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20040,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20040,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20044,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20044,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20044,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20044,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20044,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20050,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20050,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20050,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20054,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20054,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20054,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20054,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20054,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20060,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20060,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20060,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20064,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20064,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20064,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20064,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20064,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20070,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20070,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20070,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20074,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20074,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20074,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20074,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20074,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20080,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20080,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20080,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20084,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20084,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20084,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20084,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20084,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20090,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20090,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20090,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20094,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20094,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20094,decimal comma became a point in DATA,0.30,"0,30","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20094,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20094,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20110,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20110,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20110,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20110,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20120,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20120,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20120,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20120,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20130,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20130,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20130,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20130,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20140,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20140,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20140,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20140,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20150,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20150,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20150,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20150,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20160,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20160,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20160,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20160,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20170,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20170,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20170,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Application/The C64 as a handball coach.txt,20170,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10650,"translation damage (text, names or punctuation); repaired","10650 dataaerger,14,25,0,poor,2,22,0","10650 dataaerger,14,25,0,arm,2,22,0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10752,"translation damage (text, names or punctuation); repaired","10752 datacom,-33.0,sick,22.0,sorrow,25.0","10752 datakomme,-33.0,sick,22.0,sorrow,25.0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10752,"translation damage (text, names or punctuation); repaired","10752 datacom,-33.0,sick,22.0,sorrow,25.0","10752 datakomme,-33.0,krank,22.0,sorrow,25.0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10752,"translation damage (text, names or punctuation); repaired","10752 datacom,-33.0,sick,22.0,sorrow,25.0","10752 datakomme,-33.0,krank,22.0,kummer,25.0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10752,decimal comma became a point in DATA,-33.0,"-33,0","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10752,decimal comma became a point in DATA,22.0,"22,0","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10752,decimal comma became a point in DATA,25.0,"25,0","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10770,"translation damage (text, names or punctuation); repaired","10770 datamache,-11,-21,-27,-28,0,men,5.0,man,5.0","10770 datamache,-11,-21,-27,-28,0,maenner,5.0,man,5.0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10770,"translation damage (text, names or punctuation); repaired","10770 datamache,-11,-21,-27,-28,0,men,5.0,man,5.0","10770 datamache,-11,-21,-27,-28,0,maenner,5.0,mann,5.0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10770,decimal comma became a point in DATA,5.0,"5,0","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10770,decimal comma became a point in DATA,5.0,"5,0","byte DATA: both halves are bytes, no real decimals on the line"
+Application/VIC - The intelligent program.txt,10772,"translation damage (text, names or punctuation); repaired","10772 data would like,-16,-31,0,possible,13,0,must,-20,-26,0,mother,7,","10772 datamoechte,-16,-31,0,moeglich,13,0,muss,-20,-26,0,mutter,7,0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10830,"translation damage (text, names or punctuation); repaired","10830 datasag,12,29,0,sister-in-law,10,0,brother-in-law,10,0","10830 datasag,12,29,0,schwaegerin,10,0,brother-in-law,10,0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10830,"translation damage (text, names or punctuation); repaired","10830 datasag,12,29,0,sister-in-law,10,0,brother-in-law,10,0","10830 datasag,12,29,0,schwaegerin,10,0,schwager,10,0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,10832,"translation damage (text, names or punctuation); repaired","10832 data sister, 9, 0, sex, 26, 0, sons, 1, 0, worries, 25, 0, game,","10832 dataschwester,9,0,sex,26,0,soehne,1,0,sorgen,25,0,spiel,16,0",line checked against the 64'er article
+Application/VIC - The intelligent program.txt,40008,invisible characters (zero-width spaces),2 removed,,-
+Application/VIC - The intelligent program.txt,41002,"translation damage (text, names or punctuation); repaired",41002 dumb question! Everyone knows that!,41002 data dumb question! Everyone knows that!,line checked against the 64'er article
+Floppy/Copy with ease- Super Copy.txt,1800,decimal comma became a point in DATA,0.36,"0,36","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Copy with ease- Super Copy.txt,1800,decimal comma became a point in DATA,0.73,"0,73","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Floppy Disk Master.txt,150,decimal comma became a point in WAIT,wait 198.1,"wait 198,1",C64 grammar: a comma is required here
+Floppy/Floppy Disk Master.txt,1010,decimal comma became a point in DATA,0.32,"0,32","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9210,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9210,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9210,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9280,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9280,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9590,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9590,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Hypra-Load times four_3.txt,9590,decimal comma became a point in DATA,0.6,"0,6","byte DATA: both halves are bytes, no real decimals on the line"
+Floppy/Read Error - Theory and Practice.txt,60,decimal comma became a point in POKE,poke 198.0:wait 19,"poke 198,0:wait 19",C64 grammar: a comma is required here
+Floppy/Read Error - Theory and Practice.txt,60,decimal comma became a point in WAIT,198.0:wait 198.1:get t$,"198.0:wait 198,1:get t$",C64 grammar: a comma is required here
+Floppy/The perfect disk sorter.txt,12400,decimal comma became a point in OPEN,open 4.4,"open 4,4",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,520,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Apocalypse Now.txt,540,decimal comma became a point in DATA,0.40,"0,40","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Apocalypse Now.txt,540,decimal comma became a point in DATA,0.16,"0,16","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Apocalypse Now.txt,998,decimal comma became a point in POKE,53248:pokev+21.1:pokev+4,"53248:pokev+21,1:pokev+4",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,998,decimal comma became a point in POKE,+21.1:pokev+42.14,"+21.1:pokev+42,14",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,1005,decimal comma became a point in POKE,pokev+28.12:pokev+,"pokev+28,12:pokev+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,1005,decimal comma became a point in POKE,28.12:pokev+37.2:pokev+3,"28.12:pokev+37,2:pokev+3",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,1005,decimal comma became a point in POKE,+37.2:pokev+38.5,"+37.2:pokev+38,5",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,1009,decimal comma became a point in POKE,pokesi+11.65:js=pee,"pokesi+11,65:js=pee",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,3150,decimal comma became a point in POKE,9152+e+s+40*y1.38,"9152+e+s+40*y1,38",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,3170,decimal comma became a point in POKE,152+x1+40*e+40.38,"152+x1+40*e+40,38",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,3200,decimal comma became a point in POKE,0200:pokesi+18.0:pokev+2,"0200:pokesi+18,0:pokev+2",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,3200,decimal comma became a point in POKE,i+18.0:pokev+2.0:x2=0:y2,"i+18.0:pokev+2,0:x2=0:y2",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,4508,decimal comma became a point in POKE,h=32:pokesi+18.0,"h=32:pokesi+18,0",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,4509,decimal comma became a point in POKE,1thenpokesi+18.0,"1thenpokesi+18,0",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6020,decimal comma became a point in POKE,3248:poke50172.25:pokev+,"3248:poke50172,25:pokev+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6020,decimal comma became a point in POKE,172.25:pokev+8.50:pokev+,"172.25:pokev+8,50:pokev+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6020,decimal comma became a point in POKE,v+8.50:pokev+9.157,"v+8.50:pokev+9,157",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6030,decimal comma became a point in POKE,:bi=1:pokev+23.16:pokev+,":bi=1:pokev+23,16:pokev+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6030,decimal comma became a point in POKE,23.16:pokev+29.19:pokev+,"23.16:pokev+29,19:pokev+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,6030,decimal comma became a point in POKE,29.19:pokev+21.17,"29.19:pokev+21,17",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,9010,decimal comma became a point in POKE,:ac=0:pokev+23.0:pokev+2,":ac=0:pokev+23,0:pokev+2",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,9010,decimal comma became a point in POKE,+23.0:pokev+29.0:goto998,"+23.0:pokev+29,0:goto998",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,50030,decimal comma became a point in POKE,e49152+e+40*y1.66:poke49,"e49152+e+40*y1,66:poke49",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,50030,decimal comma became a point in POKE,e49152+e+40*y1.32,"e49152+e+40*y1,32",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60100,decimal comma became a point in POKE,"7,200:pokesi+8.0:pokesi+","7,200:pokesi+8,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60100,decimal comma became a point in POKE,i+8.0:pokesi+9.0:pokesi+,"i+8.0:pokesi+9,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60100,decimal comma became a point in POKE,+9.0:pokesi+10.3:pokesi+,"+9.0:pokesi+10,3:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60100,decimal comma became a point in POKE,10.3:pokesi+11.0,"10.3:pokesi+11,0",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60110,decimal comma became a point in POKE,pokesi+12.0:pokesi+,"pokesi+12,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60110,decimal comma became a point in POKE,12.0:pokesi+13.15*16+15:,"12.0:pokesi+13,15*16+15:",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60110,decimal comma became a point in POKE,6+15:pokesi+21.0:pokesi+,"6+15:pokesi+21,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60120,decimal comma became a point in POKE,pokesi+24.31:pokesi,"pokesi+24,31:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60120,decimal comma became a point in POKE,4.31:pokesi+11.65,"4.31:pokesi+11,65",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60201,decimal comma became a point in POKE,pokesi+1.5:pokesi+,"pokesi+1,5:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60201,decimal comma became a point in POKE,i+1.5:pokesi+4.0:pokesi+,"i+1.5:pokesi+4,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60201,decimal comma became a point in POKE,i+4.0:pokesi+5.11:pokesi,"i+4.0:pokesi+5,11:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60201,decimal comma became a point in POKE,+5.11:pokesi+6.0,"+5.11:pokesi+6,0",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60700,decimal comma became a point in POKE,54272:pokesi+4.0:pokesi+,"54272:pokesi+4,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60700,decimal comma became a point in POKE,i+4.0:pokesi+1.10:pokesi,"i+4.0:pokesi+1,10:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60700,decimal comma became a point in POKE,+1.10:pokesi+5.12:pokesi,"+1.10:pokesi+5,12:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60700,decimal comma became a point in POKE,+5.12:pokesi+6.0:pokesi+,"+5.12:pokesi+6,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60700,decimal comma became a point in POKE,i+6.0:pokesi+4.131,"i+6.0:pokesi+4,131",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60720,decimal comma became a point in POKE,54272:pokesi+4.0:pokesi+,"54272:pokesi+4,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60720,decimal comma became a point in POKE,i+4.0:pokesi+1.20:pokesi,"i+4.0:pokesi+1,20:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60720,decimal comma became a point in POKE,+1.20:pokesi+5.12:pokesi,"+1.20:pokesi+5,12:pokesi",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60720,decimal comma became a point in POKE,+5.12:pokesi+6.0:pokesi+,"+5.12:pokesi+6,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60720,decimal comma became a point in POKE,i+6.0:pokesi+4.131,"i+6.0:pokesi+4,131",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60800,decimal comma became a point in POKE,4272:pokesi+18.0:pokesi+,"4272:pokesi+18,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60800,decimal comma became a point in POKE,18.0:pokesi+19.0:pokesi+,"18.0:pokesi+19,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60800,decimal comma became a point in POKE,19.0:pokesi+20.15*16,"19.0:pokesi+20,15*16",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60900,decimal comma became a point in POKE,4272:pokesi+18.0:pokesi+,"4272:pokesi+18,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60900,decimal comma became a point in POKE,18.0:pokesi+19.0:pokesi+,"18.0:pokesi+19,0:pokesi+",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,60900,decimal comma became a point in POKE,19.0:pokesi+20.15*16+2,"19.0:pokesi+20,15*16+2",C64 grammar: a comma is required here
+Games/Apocalypse Now.txt,63000,decimal comma became a point in POKE,(142):pokev+21.0,"(142):pokev+21,0",C64 grammar: a comma is required here
+Games/Chess for the C64 - machine routines.txt,129,decimal comma became a point in DATA,0.240,"0,240","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Chess for the C64 - machine routines.txt,129,decimal comma became a point in DATA,0.32,"0,32","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Chess for the C64 - machine routines.txt,129,decimal comma became a point in DATA,179.96,"179,96","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Competition Screen page Top programs on one screen - Blockbusters.txt,6,decimal comma became a point in POKE,kex+v+(y+w)*40.87:pokex+,"kex+v+(y+w)*40,87:pokex+",C64 grammar: a comma is required here
+Games/Competition Screen page Top programs on one screen - Blockbusters.txt,6,decimal comma became a point in POKE,"2,1:pokex+y*40.32","2,1:pokex+y*40,32",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,260,decimal comma became a point in POKE,pokev+46.8 :rem co,"pokev+46,8 :rem co",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,370,decimal comma became a point in POKE,pokev+29.1:rem in ,"pokev+29,1:rem in ",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,380,decimal comma became a point in POKE,pokev+39.8:rem spr,"pokev+39,8:rem spr",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,390,decimal comma became a point in POKE,pokev+28.1:rem set,"pokev+28,1:rem set",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,400,decimal comma became a point in POKE,pokev+37.1:rem 1.c,"pokev+37,1:rem 1.c",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,410,decimal comma became a point in POKE,pokev+38.3:rem 2nd,"pokev+38,3:rem 2nd",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,450,decimal comma became a point in POKE,pokes+11.65:pokes+,"pokes+11,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,450,decimal comma became a point in POKE,11.65:pokes+18.65,"11.65:pokes+18,65",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,460,decimal comma became a point in POKE,pokes+5.9:pokes+6,"pokes+5,9:pokes+6",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,460,decimal comma became a point in POKE,es+5.9:pokes+6.2,"es+5.9:pokes+6,2",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,480,decimal comma became a point in POKE,pokes +5.0,"pokes +5,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,510,decimal comma became a point in POKE,pokes + 4.65 :rem r,"pokes + 4,65 :rem r",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,520,decimal comma became a point in POKE,pokes + 4.32 :rem r,"pokes + 4,32 :rem r",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,600,"translation damage (text, names or punctuation); repaired","600 pokes + 1.4 pokes, 177","600 pokes + 1,4:pokes, 177",line checked against the 64'er article
+Games/Emergency Landing.txt,620,decimal comma became a point in POKE,pokes+5.0:pokes+4,"pokes+5,0:pokes+4",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,620,decimal comma became a point in POKE,es+5.0:pokes+4.65:pokes+,"es+5.0:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,620,decimal comma became a point in POKE,s+4.65:pokes+4.32,"s+4.65:pokes+4,32",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,630,decimal comma became a point in POKE,poke12294.5:poke122,"poke12294,5:poke122",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,630,decimal comma became a point in POKE,94.5:poke12295.81:poke12,"94.5:poke12295,81:poke12",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,630,decimal comma became a point in POKE,5.81:poke12296.84,"5.81:poke12296,84",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,670,decimal comma became a point in POKE,pokes + 24.22,"pokes + 24,22",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,680,decimal comma became a point in POKE,"es,220:pokes+5.0 :pokes+","es,220:pokes+5,0 :pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,720,decimal comma became a point in POKE,pokev+40.0,"pokev+40,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,770,decimal comma became a point in POKE,"es+1,r:pokes+4.65:pokes+","es+1,r:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,770,decimal comma became a point in POKE,s+4.65:pokes+4.64,"s+4.65:pokes+4,64",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,850,decimal comma became a point in POKE,pokev+40.0,"pokev+40,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,920,decimal comma became a point in POKE,pokev+42.7,"pokev+42,7",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,970,decimal comma became a point in POKE,pokev+44.7,"pokev+44,7",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1150,decimal comma became a point in POKE,pokev+40.0,"pokev+40,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1200,decimal comma became a point in POKE,"es+1,r:pokes+4.65:pokes+","es+1,r:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1200,decimal comma became a point in POKE,s+4.65:pokes+4.64,"s+4.65:pokes+4,64",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1310,decimal comma became a point in POKE,pokes+5.0:pokes+4,"pokes+5,0:pokes+4",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1310,decimal comma became a point in POKE,es+5.0:pokes+4.65:pokes+,"es+5.0:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1310,decimal comma became a point in POKE,s+4.65:pokes+4.32,"s+4.65:pokes+4,32",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1320,decimal comma became a point in POKE,poke 12294.5:poke122,"poke 12294,5:poke122",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1320,decimal comma became a point in POKE,94.5:poke12295.81:poke12,"94.5:poke12295,81:poke12",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1320,decimal comma became a point in POKE,5.81:poke12296.84,"5.81:poke12296,84",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1370,"translation damage (text, names or punctuation); repaired","1370 pokes + 1.6 pokes, 177","1370 pokes + 1,6:pokes, 177",line checked against the 64'er article
+Games/Emergency Landing.txt,1390,decimal comma became a point in POKE,pokes+5.0:pokes+4,"pokes+5,0:pokes+4",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1390,decimal comma became a point in POKE,es+5.0:pokes+4.65:pokes+,"es+5.0:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1390,decimal comma became a point in POKE,s+4.65:pokes+4.32,"s+4.65:pokes+4,32",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1460,"translation damage (text, names or punctuation); repaired","1460 pokes + 1.6 pokes, 177","1460 pokes + 1,6:pokes, 177",line checked against the 64'er article
+Games/Emergency Landing.txt,1500,decimal comma became a point in POKE,pokes+5.0:pokes+4,"pokes+5,0:pokes+4",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1500,decimal comma became a point in POKE,es+5.0:pokes+4.65:pokes+,"es+5.0:pokes+4,65:pokes+",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1500,decimal comma became a point in POKE,s+4.65:pokes+4.32,"s+4.65:pokes+4,32",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1510,decimal comma became a point in POKE,pokev+16.1,"pokev+16,1",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1680,decimal comma became a point in POKE,pokes +4.65,"pokes +4,65",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1710,decimal comma became a point in POKE,pokes +4.33,"pokes +4,33",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1840,decimal comma became a point in POKE,pokev+39.1,"pokev+39,1",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1850,decimal comma became a point in POKE,pokev+0.150,"pokev+0,150",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1870,decimal comma became a point in POKE,pokev+29.1,"pokev+29,1",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1890,decimal comma became a point in POKE,pokev+21.1,"pokev+21,1",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,1980,decimal comma became a point in POKE,pokev+21.0,"pokev+21,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,2140,decimal comma became a point in POKE,pokes+1.65-i:poke,"pokes+1,65-i:poke",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,2190,decimal comma became a point in POKE,pokes +4.0,"pokes +4,0",C64 grammar: a comma is required here
+Games/Emergency Landing.txt,2470,decimal comma became a point in DATA,0.62,"0,62","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2470,decimal comma became a point in DATA,0.255,"0,255","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2620,decimal comma became a point in DATA,0.4,"0,4","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2620,decimal comma became a point in DATA,0.6,"0,6","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2620,decimal comma became a point in DATA,0.64,"0,64","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2620,decimal comma became a point in DATA,0.5,"0,5","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.14,"0,14","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.31,"0,31","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.40,"0,40","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2640,decimal comma became a point in DATA,0.72,"0,72","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2650,decimal comma became a point in DATA,0.136,"0,136","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2650,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2650,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2650,decimal comma became a point in DATA,0.36,"0,36","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2660,decimal comma became a point in DATA,0.66,"0,66","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2660,decimal comma became a point in DATA,0.33,"0,33","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2690,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2690,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2690,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2690,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2710,decimal comma became a point in DATA,0.12,"0,12","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2710,decimal comma became a point in DATA,0.14,"0,14","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2710,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2710,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2710,decimal comma became a point in DATA,0.44,"0,44","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2720,invisible characters (zero-width spaces),2 removed,,-
+Games/Emergency Landing.txt,2720,decimal comma became a point in DATA,0.78,"0,78","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2720,decimal comma became a point in DATA,0.4,"0,4","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2720,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2720,decimal comma became a point in DATA,0.8,"0,8","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2740,decimal comma became a point in DATA,0.32,"0,32","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2740,decimal comma became a point in DATA,0.4,"0,4","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2740,decimal comma became a point in DATA,0.64,"0,64","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2770,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2770,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2780,decimal comma became a point in DATA,0.28,"0,28","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2780,decimal comma became a point in DATA,0.26,"0,26","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2780,decimal comma became a point in DATA,0.25,"0,25","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2780,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2800,decimal comma became a point in DATA,0.24,"0,24","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Emergency Landing.txt,2800,decimal comma became a point in DATA,0.56,"0,56","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Fight like in Ancient Rome.txt,220,decimal comma became a point in an array subscript,f(15.9)=6:f(16,"f(15,9)=6:f(16",C64 grammar: a comma is required here
+Games/Fight like in Ancient Rome.txt,220,decimal comma became a point in an array subscript,f(15.9)=6:f(16.9)=6:t3=5,"f(15.9)=6:f(16,9)=6:t3=5",C64 grammar: a comma is required here
+Games/Fight like in Ancient Rome.txt,2720,invisible characters (zero-width spaces),2 removed,,-
+Games/Fight like in Ancient Rome.txt,15300,"translation damage (text, names or punctuation); repaired","15300 fors=1to25:gosub9000:print""{wht} ""s."" figure"";","15300 fors=1to25:gosub9000:print""{wht} ""s"". figure"";",line checked against the 64'er article
+Games/Fight like in Ancient Rome.txt,36700,"translation damage (text, names or punctuation); repaired","36700 print"" said, ""They hate you.""","36700 print"" said, 'They hate you.'""",line checked against the 64'er article
+Games/Fight like in Ancient Rome.txt,37000,"translation damage (text, names or punctuation); repaired",37000 prints wouldn't be anything either.,"37000 print""s wouldn't be anything either.""",line checked against the 64'er article
+Games/Fight like in Ancient Rome.txt,38450,"translation damage (text, names or punctuation); repaired",38450 prints wouldn't have made it any better.,"38450 print""s wouldn't have made it any better.""",line checked against the 64'er article
+Games/Fight like in Ancient Rome.txt,41400,"translation damage (text, names or punctuation); repaired","41400 print directions. With a legionary, that's how it can be done.","41400 print""directions. With a legionary, that's how it can be done.""",line checked against the 64'er article
+Games/Hot Wheels.txt,1010,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1010,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1010,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1020,decimal comma became a point in DATA,0.252,"0,252","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1020,decimal comma became a point in DATA,0.252,"0,252","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1020,decimal comma became a point in DATA,0.252,"0,252","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1020,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1020,decimal comma became a point in DATA,0.48,"0,48","byte DATA: both halves are bytes, no real decimals on the line"
+Games/Hot Wheels.txt,1620,decimal comma became a point in POKE,pokev+23.1:pokev+2,"pokev+23,1:pokev+2",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1620,decimal comma became a point in POKE,+23.1:pokev+29.1,"+23.1:pokev+29,1",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1630,decimal comma became a point in POKE,pokev+28.1:pokev+3,"pokev+28,1:pokev+3",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1630,decimal comma became a point in POKE,+28.1:pokev+37.12:pokev+,"+28.1:pokev+37,12:pokev+",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1630,decimal comma became a point in POKE,37.12:pokev+38.0:pokev+3,"37.12:pokev+38,0:pokev+3",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1630,decimal comma became a point in POKE,+38.0:pokev+39.7,"+38.0:pokev+39,7",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,1880,decimal comma became a point in POKE,e)+12:pokev+21.0,"e)+12:pokev+21,0",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2080,decimal comma became a point in POKE,pokev+21.1,"pokev+21,1",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2160,decimal comma became a point in POKE,pokesi+7.80:poke85,"pokesi+7,80:poke85",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2160,decimal comma became a point in POKE,i+7.80:poke851.80:pokesi,"i+7.80:poke851,80:pokesi",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2160,decimal comma became a point in POKE,51.80:pokesi+8.0:poke852,"51.80:pokesi+8,0:poke852",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2160,decimal comma became a point in POKE,si+8.0:poke852.0:pokesi+,"si+8.0:poke852,0:pokesi+",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2160,decimal comma became a point in POKE,52.0:pokesi+11.0,"52.0:pokesi+11,0",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2180,decimal comma became a point in POKE,pokesi+4.33:pokesi,"pokesi+4,33:pokesi",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2200,decimal comma became a point in POKE,pokesi+4.0:pokesi+,"pokesi+4,0:pokesi+",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2200,decimal comma became a point in POKE,+4.0:pokesi+11.0:pokev+2,"+4.0:pokesi+11,0:pokev+2",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2200,decimal comma became a point in POKE,+11.0:pokev+21.0:pokesi+,"+11.0:pokev+21,0:pokesi+",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2200,decimal comma became a point in POKE,+21.0:pokesi+1.50:pokesi,"+21.0:pokesi+1,50:pokesi",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2200,decimal comma became a point in POKE,+1.50:pokesi+5.0,"+1.50:pokesi+5,0",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2220,decimal comma became a point in POKE,to200:pokev+21.0:pokev+2,"to200:pokev+21,0:pokev+2",C64 grammar: a comma is required here
+Games/Hot Wheels.txt,2220,decimal comma became a point in POKE,+21.0:pokev+21.1:nexti:r,"+21.0:pokev+21,1:nexti:r",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,470,decimal comma became a point in POKE,=34thenpoke212.0,"=34thenpoke212,0",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,2720,invisible characters (zero-width spaces),2 removed,,-
+Games/Naval warfare by telephone.txt,2800,decimal comma became a point in POKE,poke56096+13.8,"poke56096+13,8",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,2870,decimal comma became a point in POKE,poke56096+15.8,"poke56096+15,8",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,3200,decimal comma became a point in POKE,poke56096+13.8,"poke56096+13,8",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,3270,decimal comma became a point in POKE,poke56096+15.8,"poke56096+15,8",C64 grammar: a comma is required here
+Games/Naval warfare by telephone.txt,4570,decimal comma became a point in POKE,=34thenpoke212.0,"=34thenpoke212,0",C64 grammar: a comma is required here
+Games/PAC-BOY.txt,42,decimal comma became a point in POKE,8:poke53248+21.0:restore,"8:poke53248+21,0:restore",C64 grammar: a comma is required here
+Games/PAC-BOY.txt,120,decimal comma became a point in POKE,t:poke53248+21.0,"t:poke53248+21,0",C64 grammar: a comma is required here
+Games/PAC-BOY_data.txt,1,decimal comma became a point in DATA,0.62,"0,62",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,1,decimal comma became a point in DATA,0.124,"0,124",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,1,decimal comma became a point in DATA,0.126,"0,126",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,12,decimal comma became a point in DATA,0.56,"0,56",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,12,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,12,decimal comma became a point in DATA,0.36,"0,36",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,13,decimal comma became a point in DATA,0.60,"0,60",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,20,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,20,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,20,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,20,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,22,decimal comma became a point in DATA,0.24,"0,24",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,29,decimal comma became a point in DATA,0.54,"0,54",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,29,decimal comma became a point in DATA,0.96,"0,96",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,90,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,170,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,170,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,170,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,170,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,170,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,173,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,173,decimal comma became a point in DATA,0.63,"0,63",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,187,decimal comma became a point in DATA,0.255,"0,255",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,191,decimal comma became a point in DATA,0.32,"0,32",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,193,decimal comma became a point in DATA,0.80,"0,80",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,196,decimal comma became a point in DATA,0.235,"0,235",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,196,decimal comma became a point in DATA,0.40,"0,40",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,196,decimal comma became a point in DATA,0.16,"0,16",loader checksum 676734 now matches
+Games/PAC-BOY_data.txt,201,decimal comma became a point in DATA,0.42,"0,42",loader checksum 676734 now matches
+Games/Playing in the third dimension.txt,1630,decimal comma became a point in POKE,pokes+2.0:pokes+3,"pokes+2,0:pokes+3",C64 grammar: a comma is required here
+Games/Playing in the third dimension.txt,1630,decimal comma became a point in POKE,es+2.0:pokes+3.8:pokes+4,"es+2.0:pokes+3,8:pokes+4",C64 grammar: a comma is required here
+Games/Playing in the third dimension.txt,1630,decimal comma became a point in POKE,es+3.8:pokes+4.0,"es+3.8:pokes+4,0",C64 grammar: a comma is required here
+Games/Race without a helmet.txt,580,decimal comma became a point in POKE,poke7856+7.5:poke785,"poke7856+7,5:poke785",C64 grammar: a comma is required here
+Games/Race without a helmet.txt,580,decimal comma became a point in POKE,7.5:poke7856+9.5:poke785,"7.5:poke7856+9,5:poke785",C64 grammar: a comma is required here
+Games/Race without a helmet.txt,580,decimal comma became a point in POKE,.5:poke7856+11.5,".5:poke7856+11,5",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,261,decimal comma became a point in POKE,pokev+5.61,"pokev+5,61",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,269,invisible characters (zero-width spaces),2 removed,,-
+Games/Samurai Strategy game.txt,2205,decimal comma became a point in POKE,pokev+21.60,"pokev+21,60",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,9101,decimal comma became a point in POKE,pokev+21.0,"pokev+21,0",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22005,decimal comma became a point in POKE,pokev+21.60,"pokev+21,60",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22020,decimal comma became a point in POKE,pokev+39+5.7,"pokev+39+5,7",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22058,decimal comma became a point in POKE,pokev+4.32:pokev+,"pokev+4,32:pokev+",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22058,decimal comma became a point in POKE,v+4.32:pokev+5.61,"v+4.32:pokev+5,61",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22060,decimal comma became a point in POKE,pokev+41.2:pokev+4,"pokev+41,2:pokev+4",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22060,decimal comma became a point in POKE,+41.2:pokev+42.2:pokev+4,"+41.2:pokev+42,2:pokev+4",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22060,decimal comma became a point in POKE,+42.2:pokev+43.1:pokev+4,"+42.2:pokev+43,1:pokev+4",C64 grammar: a comma is required here
+Games/Samurai Strategy game.txt,22060,decimal comma became a point in POKE,+43.1:pokev+44.1,"+43.1:pokev+44,1",C64 grammar: a comma is required here
+Games/Space Invaders.txt,13,"translation damage (text, names or punctuation); repaired",13 reloads = 10,13 nachladen=10,line checked against the 64'er article
+Games/Space Invaders.txt,15,"translation damage (text, names or punctuation); repaired",15 defense strength=0,15 abwehrstaerke=0,line checked against the 64'er article
+Games/Space Invaders.txt,18,"translation damage (text, names or punctuation); repaired",18 delay=0,18 verzoeg=0,line checked against the 64'er article
+Games/Space Invaders.txt,25,"translation damage (text, names or punctuation); repaired",25 e.g.=(peek(53190)-48)*10^4+(peek(53191)-48)*10^3+(peek(53192)-48)*1,25 zb=(peek(53190)-48)*10^4+(peek(53191)-48)*10^3+(peek(53192)-48)*10^,line checked against the 64'er article
+Games/Space Invaders.txt,33,"translation damage (text, names or punctuation); repaired","33 print""{rght}{rght}{rght}{down}""e.g. ""peoples lives""","33 print""{rght}{rght}{rght}{down}""zb ""peoples lives""",line checked against the 64'er article
+Games/Space Invaders.txt,50,decimal comma became a point in POKE,4thenpoke52804.0,"4thenpoke52804,0",C64 grammar: a comma is required here
+Games/Space Invaders.txt,269,invisible characters (zero-width spaces),2 removed,,-
+Games/Space Invaders.txt,717,decimal comma became a point in DATA,0.32,"0,32",all DATA now loads with nothing left over
+Graphic/Electrical engineering drawing with the VC20,50,decimal comma became a point in POKE,"lr}"":poke36879.29:printc","lr}"":poke36879,29:printc",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,130,decimal comma became a point in POKE,pokep2+17.59:pokep2,"pokep2+17,59:pokep2",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,130,decimal comma became a point in POKE,7.59:pokep2+24.24:pokep2,"7.59:pokep2+24,24:pokep2",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,130,decimal comma became a point in POKE,4.24:pokep2+32.7:pokep2+,"4.24:pokep2+32,7:pokep2+",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,130,decimal comma became a point in POKE,32.7:pokep2+47.1:pokep2+,"32.7:pokep2+47,1:pokep2+",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,130,decimal comma became a point in POKE,47.1:pokep2+27.255,"47.1:pokep2+27,255",C64 grammar: a comma is required here
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,1006,decimal comma became a point in DATA,0.63,"0,63","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,1006,decimal comma became a point in DATA,0.63,"0,63","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/Four pseudo-VICs with 32 sprites_2.txt,1006,decimal comma became a point in DATA,0.63,"0,63","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2130,decimal comma became a point in DATA,1.162,"1,162","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2130,decimal comma became a point in DATA,0.160,"0,160","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2140,decimal comma became a point in DATA,0.160,"0,160","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2180,decimal comma became a point in DATA,0.160,"0,160","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2190,decimal comma became a point in DATA,0.160,"0,160","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2200,decimal comma became a point in DATA,0.142,"0,142","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2290,decimal comma became a point in DATA,3.160,"3,160","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2290,decimal comma became a point in DATA,0.145,"0,145","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2290,decimal comma became a point in DATA,7.185,"7,185","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2290,decimal comma became a point in DATA,0.145,"0,145","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_1.txt,2360,decimal comma became a point in DATA,0.173,"0,173","byte DATA: both halves are bytes, no real decimals on the line"
+Graphic/HiRes under control_2.txt,180,decimal comma became a point in POKE,poke 198.3:poke 63,"poke 198,3:poke 63",C64 grammar: a comma is required here
+Graphic/HiRes under control_2.txt,180,decimal comma became a point in POKE,198.3:poke 631.13:poke 6,"198.3:poke 631,13:poke 6",C64 grammar: a comma is required here
+Graphic/HiRes under control_2.txt,180,decimal comma became a point in POKE,31.13:poke 632.13:poke 6,"31.13:poke 632,13:poke 6",C64 grammar: a comma is required here
+Graphic/HiRes under control_2.txt,180,decimal comma became a point in POKE,32.13:poke 633.13,"32.13:poke 633,13",C64 grammar: a comma is required here
+Graphic/HiRes under control_2.txt,1000,decimal comma became a point in DATA,1.169,"1,169",loader checksum 9604 now matches
+Graphic/HiRes under control_2.txt,1000,decimal comma became a point in DATA,0.133,"0,133",loader checksum 9604 now matches
+Graphic/HiRes under control_2.txt,1010,decimal comma became a point in DATA,0.133,"0,133",loader checksum 9604 now matches
+Graphic/HiRes under control_2.txt,1020,decimal comma became a point in DATA,0.177,"0,177",loader checksum 9604 now matches
+Graphic/HiRes under control_2.txt,1050,decimal comma became a point in DATA,0.133,"0,133",loader checksum 9604 now matches
+Graphic/HiRes under control_2.txt,1090,decimal comma became a point in DATA,0.141,"0,141",loader checksum 9604 now matches
+Graphic/Move sprites faster_1.txt,30,decimal comma became a point in POKE,poke193.77:poke19,"poke193,77:poke19",C64 grammar: a comma is required here
+Graphic/Move sprites faster_1.txt,30,decimal comma became a point in POKE,193.77:poke194.174:poke1,"193.77:poke194,174:poke1",C64 grammar: a comma is required here
+Graphic/Move sprites faster_1.txt,30,decimal comma became a point in POKE,94.174:poke174.59,"94.174:poke174,59",C64 grammar: a comma is required here
+Graphic/Move sprites faster_3.txt,130,decimal comma became a point in DATA,0.76,"0,76",loader checksum 69859 now matches
+Hardware/User port keyboard.txt,880,decimal comma became a point in DATA,0.76,"0,76",loader checksum 43253 now matches
+Hardware/User port keyboard.txt,900,decimal comma became a point in DATA,0.86,"0,86",loader checksum 43253 now matches
+Hardware/User port keyboard.txt,900,decimal comma became a point in DATA,0.83,"0,83",loader checksum 43253 now matches
+Music/Sound Master_3.txt,460,"translation damage (text, names or punctuation); repaired",460 WAVE 2.2,"460 WAVE 2,2",line checked against the 64'er article
+Printer/Hard copy in super format.txt,370,decimal comma became a point in DATA,0.133,"0,133",loader checksum 26274 now matches
+Printer/Printing like a painting.txt,145,decimal comma became a point in POKE,poke 53281.14:poke 5,"poke 53281,14:poke 5",C64 grammar: a comma is required here
+Printer/Printing like a painting.txt,145,decimal comma became a point in POKE,.14:poke 53280.14:poke 6,".14:poke 53280,14:poke 6",C64 grammar: a comma is required here
+Printer/Printing like a painting.txt,145,decimal comma became a point in POKE,80.14:poke 646.6,"80.14:poke 646,6",C64 grammar: a comma is required here
+Printer/Printing like a painting.txt,1750,decimal comma became a point in DATA,0.128,"0,128","byte DATA: both halves are bytes, no real decimals on the line"
+Programming/Checksum VC20,31,decimal comma became a point in DATA,20.5f,"20,5f",loader checksum 20612 now matches
+Programming/Checksum VC20,32,decimal comma became a point in DATA,73.00,"73,00",loader checksum 20612 now matches
+Programming/Command extension for Simon's Basic_1.txt,62,decimal comma became a point in POKE,221:poke $808c.68,"221:poke $808c,68",C64 grammar: a comma is required here
+Programming/New check number 64.txt,31,decimal comma became a point in DATA,20.5f,"20,5f",loader checksum 20612 now matches
+Programming/New check number 64.txt,32,decimal comma became a point in DATA,73.00,"73,00",loader checksum 20612 now matches
+Programming/Tiny forth compiler.txt,680,decimal comma became a point in POKE,next i:poke 2.0:poke 25,"next i:poke 2,0:poke 25",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,680,decimal comma became a point in POKE,e 2.0:poke 252.0,"e 2.0:poke 252,0",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1115,decimal comma became a point in POKE,poke voc+4.32:poke v,"poke voc+4,32:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1115,decimal comma became a point in POKE,.32:poke voc+5.42,".32:poke voc+5,42",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1185,decimal comma became a point in POKE,poke voc+4.32:poke v,"poke voc+4,32:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1185,decimal comma became a point in POKE,.32:poke voc+5.42,".32:poke voc+5,42",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1195,decimal comma became a point in POKE,poke voc+7.96,"poke voc+7,96",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1680,decimal comma became a point in POKE,poke voc+5.76,"poke voc+5,76",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1780,decimal comma became a point in POKE,poke voc+4.32:poke v,"poke voc+4,32:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1780,decimal comma became a point in POKE,.32:poke voc+5.42,".32:poke voc+5,42",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1840,decimal comma became a point in POKE,poke voc+4.3:poke vo,"poke voc+4,3:poke vo",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,1840,decimal comma became a point in POKE,4.3:poke voc+5.76,"4.3:poke voc+5,76",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2165,decimal comma became a point in POKE,poke voc+4.32:poke v,"poke voc+4,32:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2165,decimal comma became a point in POKE,.32:poke voc+5.234,".32:poke voc+5,234",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2273,decimal comma became a point in POKE,poke voc+4.32:poke v,"poke voc+4,32:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2273,decimal comma became a point in POKE,.32:poke voc+5.42:poke v,".32:poke voc+5,42:poke v",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2273,decimal comma became a point in POKE,.42:poke voc+6.192,".42:poke voc+6,192",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2275,decimal comma became a point in POKE,poke voc+7.76,"poke voc+7,76",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2460,decimal comma became a point in POKE,poke voc+5.76,"poke voc+5,76",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,2720,invisible characters (zero-width spaces),2 removed,,-
+Programming/Tiny forth compiler.txt,3650,decimal comma became a point in POKE,poke 186.8: poke 1,"poke 186,8: poke 1",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,3650,decimal comma became a point in POKE,86.8: poke 185.1,"86.8: poke 185,1",C64 grammar: a comma is required here
+Programming/Tiny forth compiler.txt,3840,decimal comma became a point in DATA,0.153,"0,153",loader checksum 3379 now matches
+Programming/Typing made safe and easy.txt,342,decimal comma became a point in POKE,poke 631.19:poke 6,"poke 631,19:poke 6",C64 grammar: a comma is required here
+Programming/Typing made safe and easy.txt,342,decimal comma became a point in POKE,31.19:poke 632.13:poke 6,"31.19:poke 632,13:poke 6",C64 grammar: a comma is required here
+Programming/Typing made safe and easy.txt,342,decimal comma became a point in POKE,32.13:poke 633.13:poke 1,"32.13:poke 633,13:poke 1",C64 grammar: a comma is required here
+Programming/Typing made safe and easy.txt,342,decimal comma became a point in POKE,33.13:poke 198.3,"33.13:poke 198,3",C64 grammar: a comma is required here
+Utility/17 Super Utilities.txt,1090,decimal comma became a point in DATA,0.169,"0,169","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,1750,decimal comma became a point in DATA,0.169,"0,169","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,1860,decimal comma became a point in DATA,0.177,"0,177","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,2000,decimal comma became a point in DATA,0.216,"0,216","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,2330,decimal comma became a point in DATA,0.216,"0,216","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,2460,decimal comma became a point in DATA,0.177,"0,177","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,2770,decimal comma became a point in DATA,0.157,"0,157","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3210,decimal comma became a point in DATA,0.201,"0,201","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3410,decimal comma became a point in DATA,0.133,"0,133","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3440,decimal comma became a point in DATA,0.165,"0,165","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3550,decimal comma became a point in DATA,0.230,"0,230","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3570,decimal comma became a point in DATA,0.185,"0,185","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3570,decimal comma became a point in DATA,1.240,"1,240","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3590,decimal comma became a point in DATA,0.201,"0,201","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3610,decimal comma became a point in DATA,0.185,"0,185","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3750,decimal comma became a point in DATA,0.133,"0,133","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,3820,decimal comma became a point in DATA,0.132,"0,132","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,4020,decimal comma became a point in DATA,0.133,"0,133","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,4180,decimal comma became a point in DATA,0.133,"0,133","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,4460,decimal comma became a point in DATA,0.173,"0,173","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,4810,decimal comma became a point in DATA,0.144,"0,144","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5000,decimal comma became a point in DATA,0.160,"0,160","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5120,decimal comma became a point in DATA,0.197,"0,197","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5120,decimal comma became a point in DATA,46.176,"46,176","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5120,decimal comma became a point in DATA,11.185,"11,185","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5120,decimal comma became a point in DATA,68.203,"68,203","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,5220,decimal comma became a point in DATA,0.221,"0,221","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/17 Super Utilities.txt,6220,decimal comma became a point in DATA,0.133,"0,133","byte DATA: both halves are bytes, no real decimals on the line"
+Utility/Hex-DATA machine.txt,30,invisible characters (zero-width spaces),2 removed,,-
+Utility/Hex-DATA machine.txt,540,decimal comma became a point in POKE,poke 2.1 : if a>,"poke 2,1 : if a>",C64 grammar: a comma is required here
+Utility/Hex-DATA machine.txt,700,decimal comma became a point in POKE,poke 631.19: poke ,"poke 631,19: poke ",C64 grammar: a comma is required here
+Utility/Hex-DATA machine.txt,700,decimal comma became a point in POKE,1.19: poke 632.13: poke ,"1.19: poke 632,13: poke ",C64 grammar: a comma is required here
+Utility/Hex-DATA machine.txt,700,decimal comma became a point in POKE,2.13: poke 633.13,"2.13: poke 633,13",C64 grammar: a comma is required here
+Utility/More about SYS.txt,3,"translation damage (text, names or punctuation); repaired",3. Set/read cursor position,3 rem set/read cursor position,line checked against the 64'er article
+Utility/RAM floppy.txt,9,decimal comma became a point in POKE,poke646.8,"poke646,8",C64 grammar: a comma is required here
+Utility/The C64 as a pet.txt,7,"translation damage (text, names or punctuation); repaired",7. Save the program before starting.,7 rem save the program before starting.,line checked against the 64'er article
+Utility/The search for synthetic.txt,70,decimal comma became a point in an array subscript,dimas (3.63),"dimas (3,63)",C64 grammar: a comma is required here
+Various tips and tricks for the C64_1.txt,25000,decimal comma became a point in POKE,poke 198.0:wait 19,"poke 198,0:wait 19",C64 grammar: a comma is required here
+Various tips and tricks for the C64_1.txt,25000,decimal comma became a point in WAIT,198.0:wait 198.1,"198.0:wait 198,1",C64 grammar: a comma is required here
+Various tips and tricks for the C64_2.txt,25000,decimal comma became a point in POKE,poke 198.0:wait 19,"poke 198,0:wait 19",C64 grammar: a comma is required here
+Various tips and tricks for the C64_2.txt,25000,decimal comma became a point in WAIT,198.0:wait 198.1,"198.0:wait 198,1",C64 grammar: a comma is required here

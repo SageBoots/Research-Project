@@ -1,0 +1,58 @@
+\section{Problem Statement}
+\label{sec:problem}
+
+Type-in listings are the largest surviving record of how home computer owners programmed in the 1980s, but they survive as text, sorted only by the editorial decisions of the magazines that printed them. Whatever else a listing could tell us, about the kind of program it is, the techniques it uses or the person who wrote it, has to be read out of the code by hand. This is slow, and it requires a reader who knows the machine. The problem that this research addresses can be put as a question: \emph{how much does the code of a Commodore 64 BASIC program reveal about the program, and which properties of the code reveal it?}
+
+The research proposal divided this problem into five research questions. They still frame this report:
+
+\begin{itemize}
+   \item[RQ1] What can still be learned from legacy software?
+   \item[RQ2] Why is what has been learned important?
+   \item[RQ3] Can authorship be determined?
+   \item[RQ4] What are the relevant criteria by which programs can be distinguished from one another?
+   \item[RQ5] Are all the criteria listed and analyzed useful?
+\end{itemize}
+
+\subsection{Objectives}
+\label{sec:objectives}
+The main objective of the research was \emph{to determine how much a C64 BASIC program's code reveals about the kind of program it is and about its author}. It was divided into five sub-objectives:
+
+\begin{enumerate}
+   \item[O1] To construct a lexer and a parser that read type-in listings the way the C64 does, so that the measurements describe the program that the machine would run (Sections~\ref{sec:lexer} and~\ref{sec:parser}).
+   \item[O2] To define and extract measurements of each program's structure, vocabulary, layout and hardware use, covering the metrics listed in the proposal (Section~\ref{sec:measurements}).
+   \item[O3] To evaluate how well these measurements predict a program's category, on the corpus and on programs that played no part in the development, against baselines and with the uncertainty of every estimate (Sections~\ref{sec:prediction} and~\ref{sec:testresults}).
+   \item[O4] To determine which measurements are relevant and which are not (Section~\ref{sec:relevance}).
+   \item[O5] To establish whether authorship can be tested with the available data, and what such a test would need (Section~\ref{sec:authorship}).
+\end{enumerate}
+
+\subsection{Hypotheses}
+RQ1 and RQ4 are broad, and a question that no result could contradict is not a useful research question. We therefore made them concrete. The ``something to be learned'' that we test is the \emph{category} of a program: the kind of program it is, as recorded by the archive of the magazine that published it. A program's category is a property that its author did not write into the code, so if it can be predicted from the code alone, the code carries information beyond its literal text. The ``criteria'' of RQ4 and RQ5 are the 60 measurements that the system extracts from each program (Section~\ref{sec:measurements}). This gives three hypotheses:
+
+\begin{itemize}
+   \item[H1] The 60 measurements predict a program's category better than guessing does. Concretely, a classifier trained on the corpus and evaluated with each program's own listing held out is right more often than the strongest trivial baseline, which always answers the largest category (19\% of the corpus). H1 is falsified if the accuracy is not above this baseline, or if the uncertainty of the estimate includes it.
+   \item[H2] Not all measurements are equally useful (RQ5). Measurements of how a program uses the C64's hardware (its video, sound and input/output chips) separate the categories more strongly than measurements of layout and spacing. H2 is falsified if the effect size of the layout measurements equals or exceeds that of the hardware measurements.
+   \item[H3] What the classifier learns from one magazine carries over to programs from other sources. H3 is falsified if the accuracy on programs from outside the corpus is not above the same baseline, or if the uncertainty of the estimate includes it.
+\end{itemize}
+
+RQ3, authorship, could not be turned into a hypothesis of the same kind. Attributing a program to an author requires several programs per author to learn from, and the corpus does not have them (Section~\ref{sec:authorship}). We report what the system can say about authors, namely who is credited in a listing, and why stylistic attribution has to wait for more data. RQ2 is discussed in Section~\ref{sec:discussion}, once the results are known.
+
+\subsection{Scope and limitations}
+The research deals with programs written in Commodore BASIC V2, the BASIC built into the C64, as printed in type-in listings, and with the nine categories of the \emph{64'er} archive. Programs written for BASIC extensions, such as Simons' Basic, are analyzed as far as BASIC V2 allows.
+
+This work does not consider:
+\begin{itemize}
+   \item the machine code that many listings contain as numbers in \lstinline[language=C64BASIC]|DATA| lines, which is counted but not disassembled;
+   \item the behavior of programs when they run: all analysis is static, from the text of the listing;
+   \item BASIC dialects of other computers, and programs distributed on disk or tape rather than printed;
+   \item whether the archive's categories are correct: the categories are taken as given, so the system can at best agree with the magazine's editors and cannot show that a category is ``wrong'';
+   \item the attribution of programs to authors by their style, for the reason given above.
+\end{itemize}
+
+\subsection{Assumptions}
+The research rests on four assumptions, each of which Section~\ref{sec:threats} returns to.
+\begin{itemize}
+   \item The categories of the \emph{64'er} archive are a meaningful description of what the programs are, even though they were chosen by editors and not defined by any property of the code.
+   \item The listings, after the repairs of Section~\ref{sec:repairs}, are the programs as the magazine printed them. Where we changed a listing, we could check the change against the original article.
+   \item The machine translation of the corpus into English changed the text of strings and comments but, apart from the damage that we repaired, not the code.
+   \item The programs of different listings are independent of each other, while the parts of one listing are not, which is why the evaluation holds out whole listings.
+\end{itemize}

@@ -4,17 +4,17 @@
 16 * *
 18 * written by: *
 20 * *
-22 * Harald Schlangmann *
+22 * harald schlangmann *
 24 * *
-26 * Moosrain 54 *
+26 * moosrain 54 *
 28 * *
-30 * 8110 Murnau *
+30 * 8110 murnau *
 32 * *
 34 ************************************
 36 :
 38 :
 40 ifsw=0thensw=1:load"ma-pac",8,1
-42 sys16708:poke53248+21.0:restore
+42 sys16708:poke53248+21,0:restore
 44 data180,131,180,155,214,155,248,155
 46 data180,179,214,179,248,179,26,179
 47 data128
@@ -44,7 +44,7 @@
 95 next=0to500:next
 100 rem ***** main routine *****
 110 sys17664
-120 fort=0to1000:next:poke53248+21.0
+120 fort=0to1000:next:poke53248+21,0
 130 gosub1100
 140 geta$:ifa$<>" "then140
 150 goto42

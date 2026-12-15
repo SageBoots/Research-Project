@@ -1,0 +1,123 @@
+category,programs,spoke,group,data_point,shared_value
+Application,14,22,"errorsAndComments","Duplicate line-number errors per line",0
+Application,14,26,"layoutAndSpacing","Tabs per line",0
+Application,14,45,"interruptHijacking","Interrupt vectors referenced",0
+Application,14,49,"bcdConversion","BCD conversion",0
+Application,14,50,"selfDestructWipe","Self-destruct memory wipe",0
+Application,14,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Application,14,58,"checksumDataLoading","Checksum DATA loading",0
+Application,14,60,"userportInterfacing","Userport access",0
+Floppy,16,17,"arithmeticOperators","Operator '^' relative frequency",0
+Floppy,16,22,"errorsAndComments","Duplicate line-number errors per line",0
+Floppy,16,26,"layoutAndSpacing","Tabs per line",0
+Floppy,16,37,"petsciiGraphics","PETSCII graphics frequency",0
+Floppy,16,45,"interruptHijacking","Interrupt vectors referenced",0
+Floppy,16,49,"bcdConversion","BCD conversion",0
+Floppy,16,50,"selfDestructWipe","Self-destruct memory wipe",0
+Floppy,16,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Floppy,16,56,"sidSynthesis","SID register access",0
+Floppy,16,57,"ciaClockSync","CIA register access",0
+Floppy,16,58,"checksumDataLoading","Checksum DATA loading",0
+Floppy,16,60,"userportInterfacing","Userport access",0
+Games,21,22,"errorsAndComments","Duplicate line-number errors per line",0
+Games,21,26,"layoutAndSpacing","Tabs per line",0
+Games,21,45,"interruptHijacking","Interrupt vectors referenced",0
+Games,21,49,"bcdConversion","BCD conversion",0
+Games,21,50,"selfDestructWipe","Self-destruct memory wipe",0
+Games,21,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Games,21,58,"checksumDataLoading","Checksum DATA loading",0
+Games,21,60,"userportInterfacing","Userport access",0
+Graphic,12,22,"errorsAndComments","Duplicate line-number errors per line",0
+Graphic,12,26,"layoutAndSpacing","Tabs per line",0
+Graphic,12,27,"layoutAndSpacing","Indented lines per line",0
+Graphic,12,48,"hexDataParsing","Hexadecimal string parsing",0
+Graphic,12,49,"bcdConversion","BCD conversion",0
+Graphic,12,50,"selfDestructWipe","Self-destruct memory wipe",0
+Graphic,12,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Graphic,12,56,"sidSynthesis","SID register access",0
+Graphic,12,58,"checksumDataLoading","Checksum DATA loading",0
+Graphic,12,60,"userportInterfacing","Userport access",0
+Hardware,3,8,"controlFlowMetrics","Branching width (avg per IF-chain)",1
+Hardware,3,15,"arithmeticOperators","Operator '-' relative frequency",0
+Hardware,3,17,"arithmeticOperators","Operator '^' relative frequency",0
+Hardware,3,21,"numericConstants","Negative share of constants",0
+Hardware,3,22,"errorsAndComments","Duplicate line-number errors per line",0
+Hardware,3,26,"layoutAndSpacing","Tabs per line",0
+Hardware,3,27,"layoutAndSpacing","Indented lines per line",0
+Hardware,3,37,"petsciiGraphics","PETSCII graphics frequency",0
+Hardware,3,45,"interruptHijacking","Interrupt vectors referenced",0
+Hardware,3,47,"vicDisplayMapping","VIC-II addresses referenced",0
+Hardware,3,48,"hexDataParsing","Hexadecimal string parsing",0
+Hardware,3,49,"bcdConversion","BCD conversion",0
+Hardware,3,50,"selfDestructWipe","Self-destruct memory wipe",0
+Hardware,3,51,"naturalLanguageInversion","Perspective inversion (I/YOU/MY/YOUR strings)",0
+Hardware,3,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Hardware,3,56,"sidSynthesis","SID register access",0
+Hardware,3,57,"ciaClockSync","CIA register access",0
+Hardware,3,58,"checksumDataLoading","Checksum DATA loading",0
+Hardware,3,60,"userportInterfacing","Userport access",0
+Music,5,22,"errorsAndComments","Duplicate line-number errors per line",0
+Music,5,25,"layoutAndSpacing","Long blank sequences per line",0
+Music,5,26,"layoutAndSpacing","Tabs per line",0
+Music,5,27,"layoutAndSpacing","Indented lines per line",0
+Music,5,28,"layoutAndSpacing","Padded share of operators",0
+Music,5,37,"petsciiGraphics","PETSCII graphics frequency",0
+Music,5,39,"ioDeviceTracking","I/O device commands per token",0
+Music,5,43,"subroutineMapping","Distinct GOSUB targets per line",0
+Music,5,45,"interruptHijacking","Interrupt vectors referenced",0
+Music,5,47,"vicDisplayMapping","VIC-II addresses referenced",0
+Music,5,48,"hexDataParsing","Hexadecimal string parsing",0
+Music,5,49,"bcdConversion","BCD conversion",0
+Music,5,50,"selfDestructWipe","Self-destruct memory wipe",0
+Music,5,52,"sentinelArrayScanning","Sentinel pre-scan before DIM",0
+Music,5,53,"soundTeletypeText","Sound-synchronised teletype",0
+Music,5,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Music,5,56,"sidSynthesis","SID register access",0
+Music,5,57,"ciaClockSync","CIA register access",0
+Music,5,58,"checksumDataLoading","Checksum DATA loading",0
+Music,5,59,"lineBreakBuffer","Line-break buffer (MID$)",0
+Music,5,60,"userportInterfacing","Userport access",0
+Printer,5,8,"controlFlowMetrics","Branching width (avg per IF-chain)",1
+Printer,5,18,"arithmeticOperators","Operator '/' relative frequency",0
+Printer,5,22,"errorsAndComments","Duplicate line-number errors per line",0
+Printer,5,25,"layoutAndSpacing","Long blank sequences per line",0
+Printer,5,26,"layoutAndSpacing","Tabs per line",0
+Printer,5,27,"layoutAndSpacing","Indented lines per line",0
+Printer,5,37,"petsciiGraphics","PETSCII graphics frequency",0
+Printer,5,45,"interruptHijacking","Interrupt vectors referenced",0
+Printer,5,48,"hexDataParsing","Hexadecimal string parsing",0
+Printer,5,49,"bcdConversion","BCD conversion",0
+Printer,5,50,"selfDestructWipe","Self-destruct memory wipe",0
+Printer,5,51,"naturalLanguageInversion","Perspective inversion (I/YOU/MY/YOUR strings)",0
+Printer,5,53,"soundTeletypeText","Sound-synchronised teletype",0
+Printer,5,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Printer,5,56,"sidSynthesis","SID register access",0
+Printer,5,57,"ciaClockSync","CIA register access",0
+Printer,5,58,"checksumDataLoading","Checksum DATA loading",0
+Printer,5,59,"lineBreakBuffer","Line-break buffer (MID$)",0
+Printer,5,60,"userportInterfacing","Userport access",0
+Programming,11,17,"arithmeticOperators","Operator '^' relative frequency",0
+Programming,11,22,"errorsAndComments","Duplicate line-number errors per line",0
+Programming,11,25,"layoutAndSpacing","Long blank sequences per line",0
+Programming,11,26,"layoutAndSpacing","Tabs per line",0
+Programming,11,27,"layoutAndSpacing","Indented lines per line",0
+Programming,11,37,"petsciiGraphics","PETSCII graphics frequency",0
+Programming,11,45,"interruptHijacking","Interrupt vectors referenced",0
+Programming,11,48,"hexDataParsing","Hexadecimal string parsing",0
+Programming,11,49,"bcdConversion","BCD conversion",0
+Programming,11,50,"selfDestructWipe","Self-destruct memory wipe",0
+Programming,11,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Programming,11,56,"sidSynthesis","SID register access",0
+Programming,11,57,"ciaClockSync","CIA register access",0
+Programming,11,58,"checksumDataLoading","Checksum DATA loading",0
+Programming,11,60,"userportInterfacing","Userport access",0
+Utility,24,22,"errorsAndComments","Duplicate line-number errors per line",0
+Utility,24,26,"layoutAndSpacing","Tabs per line",0
+Utility,24,27,"layoutAndSpacing","Indented lines per line",0
+Utility,24,39,"ioDeviceTracking","I/O device commands per token",0
+Utility,24,48,"hexDataParsing","Hexadecimal string parsing",0
+Utility,24,49,"bcdConversion","BCD conversion",0
+Utility,24,55,"restoreRunChaining","RESTORE:RUN chaining",0
+Utility,24,56,"sidSynthesis","SID register access",0
+Utility,24,58,"checksumDataLoading","Checksum DATA loading",0
+Utility,24,60,"userportInterfacing","Userport access",0

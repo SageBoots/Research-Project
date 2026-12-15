@@ -58,6 +58,43 @@ public class LexerContextTest
         // 7. REM and strings are untouched
         test("REM keeps the rest of the line", "170 xrem goto 10, 20",
              "LN:170 VAR:x remark:rem goto 10, 20");
+
+        // 8. Petcat {codes} count as one character each in a string (max 255)
+        String box = "{SHIFT-*}".repeat(38);
+        test("Long petcat string", "180 t1$=\"{CBM-A}" + box + "{CBM-S}\"",
+             "LN:180 VAR:t1$ =  string:\"{CBM-A}" + box + "{CBM-S}\"");
+
+        // 9. Unquoted DATA items with characters outside every token class stay one item
+        test("DATA note names", "190 data c0,c#0,d0",
+             "LN:190 KW:data VAR:c0 ,  string:c#0 ,  VAR:d0");
+        test("DATA lone symbols", "200 data,,#,@,;",
+             "LN:200 KW:data ,  ,  string:# ,  string:@ ,  ;");
+
+        // 10. Invisible characters left by copying from a web page are whitespace
+        test("Zero-width spaces", "269 \u200b\u200bprint#2",
+             "LN:269 KW:print# INT:2");
+
+        // 11. Pi written as ~ or {pi}
+        test("Pi as ~", "210 uu=~/180",
+             "LN:210 VAR:uu =  KW:\u03c0 /  INT:180");
+        test("Pi as {pi}", "220 a=2*{pi}",
+             "LN:220 VAR:a =  INT:2 *  KW:\u03c0");
+
+        // 12. Channel keywords written with blanks before the '#'
+        test("PRINT # with blanks", "410 PRINT # 4, \"LOG\"",
+             "LN:410 KW:PRINT# INT:4 ,  string:\"LOG\"");
+        test("GET # and INPUT #", "370 GET #1,A$:INPUT # 15, EN",
+             "LN:370 KW:GET# INT:1 ,  VAR:A$ :  KW:INPUT# INT:15 ,  VAR:EN");
+
+        // 13. A lone '.' is the number 0 (but stays text inside DATA)
+        test("Lone dot as zero", "190 forx=.to9:ifv=.then340",
+             "LN:190 KW:for VAR:x =  float:. KW:to INT:9 :  KW:if VAR:v =  float:. KW:then LN:340");
+        test("Dot in DATA text", "1950 data you drowned.,x9",
+             "LN:1950 KW:data string:you drowned. ,  VAR:x9");
+
+        // 14. COMPUTE!'s {SPACE} outside a string is a blank
+        test("{SPACE} outside a string", "180 IF H<SC THEN{SPACE}H=SC:READ{2 SPACES}B",
+             "LN:180 KW:IF VAR:H comparison_operator:< VAR:SC KW:THEN VAR:H =  VAR:SC :  KW:READ VAR:B");
     }
 
     private static void test(String name, String line, String expected)

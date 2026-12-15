@@ -102,11 +102,50 @@ public class Lexer
         while (i < line.length()) {
             char currentChar = line.charAt(i);
 
-            // Skip whitespace
-            if (Character.isWhitespace(currentChar))
+            // Skip whitespace, including the invisible characters that copying a listing from a
+            // web page leaves behind (zero-width space, byte-order mark, no-break space)
+            if (isBlank(currentChar))
             {
                 ++i;
                 continue;
+            }
+
+            // COMPUTE!-style listings write a blank outside a string as {SPACE} (or {3 SPACES})
+            // where the printed line wrapped; it is whitespace like any other.
+            int spaceCode = spaceCodeLength(line, i);
+            if (spaceCode > 0)
+            {
+                i += spaceCode;
+                continue;
+            }
+
+            // Pi: petcat writes the C64's pi character as '~' (or {pi}); it is the constant
+            // the keyword DFA calls "π".
+            int piLength = currentChar == '~' ? 1 : line.startsWith("{pi}", i) ? 4 : 0;
+            if (piLength > 0 && !inData)
+            {
+                previous = new Token(keywordRecognizer.getTokenClass(), "\u03c0", lineNumber);
+                tokens.add(previous);
+                i += piLength;
+                expectLineNumber = false;
+                listSeparator = null;
+                continue;
+            }
+
+            // An unquoted DATA item is literal text up to the next ',' or ':'. When it holds
+            // characters no token class covers (data c#0,@,#), keep the whole item as one
+            // string token -- READ A$ would read it as text -- instead of reporting errors.
+            if (inData && currentChar != '"' && isDataItemStart(previous))
+            {
+                int end = dataItemEnd(line, i);
+                if (!isFullyRecognized(line, i, end))
+                {
+                    String item = line.substring(i, end).replaceAll("\\s+$", "");
+                    previous = new Token("string", item, lineNumber);
+                    tokens.add(previous);
+                    i += item.length();
+                    continue;
+                }
             }
 
             String bestMatch = null;
@@ -175,11 +214,35 @@ public class Lexer
                 bestClass = "symbol";
             }
 
+            // A lone '.' is the C64's shorthand for 0 ("IF Q<=. THEN", "FOR X=. TO 9"). Inside
+            // DATA it stays part of the item, so the DATA rule above keeps such items as text.
+            if (bestMatch == null && currentChar == '.' && !inData)
+            {
+                bestMatch = ".";
+                bestClass = "float";
+            }
+
+            int advance = bestMatch == null ? 0 : bestMatch.length();
+
+            // PRINT #, INPUT # and GET # with blanks before the '#' are the channel forms
+            // PRINT#, INPUT# and GET# ("PRINT # 4, A$", "GET #1,A$").
+            if (bestMatch != null && !inData && bestClass.equals(keywordRecognizer.getTokenClass())
+                    && CHANNEL_KEYWORDS.contains(bestMatch.toLowerCase()))
+            {
+                int j = i + advance;
+                while (j < line.length() && isBlank(line.charAt(j))) ++j;
+                if (j > i + advance && j < line.length() && line.charAt(j) == '#')
+                {
+                    bestMatch = bestMatch + "#";
+                    advance = j + 1 - i;
+                }
+            }
+
             if (bestMatch != null)
             {
                 previous = new Token(bestClass, bestMatch, lineNumber);
                 tokens.add(previous);
-                i += bestMatch.length();
+                i += advance;
 
                 // --- update the line context from the token just emitted ---
                 String upper = bestMatch.toUpperCase();
@@ -228,6 +291,63 @@ public class Lexer
         }
 
         lineNumberRecognizer.setLineNumberContext(null);
+    }
+
+    /** Keywords that take a '#' channel: PRINT#, INPUT#, GET#. */
+    private static final Set<String> CHANNEL_KEYWORDS = new HashSet<>(Arrays.asList("print", "input", "get"));
+
+    private static final java.util.regex.Pattern SPACE_CODE =
+        java.util.regex.Pattern.compile("\\{(\\d+\\s*)?spaces?\\}", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Length of a {SPACE} / {n SPACES} code starting at start, or 0. */
+    private static int spaceCodeLength(String line, int start)
+    {
+        if (line.charAt(start) != '{') return 0;
+        java.util.regex.Matcher m = SPACE_CODE.matcher(line);
+        m.region(start, Math.min(line.length(), start + 16));
+        return m.lookingAt() ? m.end() - start : 0;
+    }
+
+    private static boolean isBlank(char c)
+    {
+        return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '\u200b' || c == '\ufeff';
+    }
+
+    /** True when the next token starts a DATA item (right after DATA or after a ','). */
+    private boolean isDataItemStart(Token previous)
+    {
+        if (previous == null) return false;
+        if (previous.getType().equals("symbol")) return previous.getValue().equals(",");
+        return previous.getType().equals(keywordRecognizer.getTokenClass())
+                && previous.getValue().equalsIgnoreCase("data");
+    }
+
+    /** End (exclusive) of the unquoted DATA item starting at start: the next ',' or ':' or end of line. */
+    private static int dataItemEnd(String line, int start)
+    {
+        int j = start;
+        while (j < line.length() && line.charAt(j) != ',' && line.charAt(j) != ':') ++j;
+        return j;
+    }
+
+    /** True when every character in line[start, end) is covered by some token recognizer. */
+    private boolean isFullyRecognized(String line, int start, int end)
+    {
+        String head = line.substring(0, end);
+        int j = start;
+        while (j < end)
+        {
+            if (isBlank(head.charAt(j))) { ++j; continue; }
+            int longest = 0;
+            for (TokenRecognizer recognizer : tokenRecognizers)
+            {
+                String recognized = recognizer.recognize(head, j);
+                if (recognized != null) longest = Math.max(longest, recognized.length());
+            }
+            if (longest == 0) return false;
+            j += longest;
+        }
+        return true;
     }
 
     private static boolean isNumberClass(String tokenClass)

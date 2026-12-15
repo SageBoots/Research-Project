@@ -1,0 +1,135 @@
+path,category,predicted,probability,true_rank,true_probability
+"Application/Address and telephone register.txt",Application,Application,0.6824,1,0.6824
+"Application/Black on white_1.txt",Application,Application,0.5750,1,0.5750
+"Application/Black on white_2.txt",Application,Application,0.4284,1,0.4284
+"Application/Competition Screen page Top programs on one screen - X Equation.txt",Application,Application,0.7300,1,0.7300
+"Application/Family Planning for VC20.txt",Application,Application,0.5655,1,0.5655
+"Application/Good aim with the C64.txt",Application,Application,0.5800,1,0.5800
+"Application/Household accounts.txt",Application,Application,0.7798,1,0.7798
+"Application/Hypra-text_1.txt",Application,Application,0.9693,1,0.9693
+"Application/Hypra-text_3.txt",Application,Printer,0.3693,9,0.0077
+"Application/Hypra-text_4.txt",Application,Utility,0.6123,9,0.0001
+"Application/No Organization No Goal.txt",Application,Application,0.7043,1,0.7043
+"Application/Poetry machine.txt",Application,Application,0.5615,1,0.5615
+"Application/Supervoc vocabulary trainer.txt",Application,Application,0.7802,1,0.7802
+"Application/The C64 as a handball coach.txt",Application,Games,0.5331,2,0.3934
+"Application/Top Class Terminal Program_1.txt",Application,Graphic,0.2469,9,0.0027
+"Application/Top Class Terminal Program_2.txt",Application,Application,0.7767,1,0.7767
+"Application/Top Class Terminal Program_3.txt",Application,Application,0.6862,1,0.6862
+"Application/VIC - The intelligent program.txt",Application,Application,0.2985,1,0.2985
+"Floppy/Copy program for relative files.txt",Floppy,Utility,0.4968,3,0.0759
+"Floppy/Copy with ease- Super Copy.txt",Floppy,Utility,0.6592,5,0.0178
+"Floppy/Disk designer.txt",Floppy,Application,0.6651,2,0.1895
+"Floppy/File protect.txt",Floppy,Application,0.7133,2,0.1148
+"Floppy/Floppy Disk Master.txt",Floppy,Utility,0.6633,4,0.0313
+"Floppy/Floppy disk magic.txt",Floppy,Floppy,0.5021,1,0.5021
+"Floppy/Hypra-Load times four_1.txt",Floppy,Utility,0.6104,6,0.0370
+"Floppy/Hypra-Load times four_2.txt",Floppy,Floppy,0.4779,1,0.4779
+"Floppy/Hypra-Load times four_3.txt",Floppy,Utility,0.6336,5,0.0338
+"Floppy/Internal floppy disk.txt",Floppy,Printer,0.4688,2,0.2604
+"Floppy/News from Hypra Load Hypra-Perfect.txt",Floppy,Utility,0.5536,5,0.0300
+"Floppy/Printer or floppy switched on.txt",Floppy,Utility,0.3307,4,0.1253
+"Floppy/Read Error - Theory and Practice.txt",Floppy,Application,0.8452,3,0.0386
+"Floppy/Save machine programs to diskette.txt",Floppy,Music,0.3287,4,0.1222
+"Floppy/Software catalogue.txt",Floppy,Application,0.9145,3,0.0222
+"Floppy/The perfect disk sorter.txt",Floppy,Application,0.9492,2,0.0294
+"Floppy/Track 18 - Organizing the chaos.txt",Floppy,Application,0.7998,2,0.0748
+"Floppy/View BAM.txt",Floppy,Utility,0.6594,6,0.0088
+"Games/Apocalypse Now.txt",Games,Games,0.9805,1,0.9805
+"Games/Brain training with Supermemory.txt",Games,Games,0.4433,1,0.4433
+"Games/Chess for the C64 - machine routines.txt",Games,Utility,0.7551,8,0.0002
+"Games/Chess for the C64 - main program.txt",Games,Application,0.6252,2,0.2914
+"Games/Chessmaster expands.txt",Games,Application,0.5008,9,0.0085
+"Games/Competition Screen page Top programs on one screen - Blockbusters.txt",Games,Games,0.9021,1,0.9021
+"Games/Crown No1.txt",Games,Games,0.7534,1,0.7534
+"Games/Driving SImulator.txt",Games,Games,0.5202,1,0.5202
+"Games/Emergency Landing.txt",Games,Games,0.7215,1,0.7215
+"Games/Fight like in Ancient Rome.txt",Games,Games,0.6480,1,0.6480
+"Games/Hot Wheels.txt",Games,Games,0.6644,1,0.6644
+"Games/Invaders.txt",Games,Utility,0.3336,8,0.0027
+"Games/Mastermind as a 4-line poem.txt",Games,Application,0.7378,4,0.0239
+"Games/Naval warfare by telephone.txt",Games,Application,0.7209,2,0.2043
+"Games/PAC-BOY.txt",Games,Hardware,0.2005,9,0.0088
+"Games/PAC-BOY_data.txt",Games,Utility,0.4830,8,0.0008
+"Games/Playing in the third dimension.txt",Games,Games,0.5559,1,0.5559
+"Games/Q-Bernd.txt",Games,Games,0.9831,1,0.9831
+"Games/Race without a helmet.txt",Games,Games,0.5735,1,0.5735
+"Games/Samurai Strategy game.txt",Games,Games,0.9151,1,0.9151
+"Games/Space Invaders.txt",Games,Games,0.7001,1,0.7001
+"Games/The Pharaoh's Tomb.txt",Games,Games,0.9596,1,0.9596
+"Games/The search for the processor.txt",Games,Games,0.9089,1,0.9089
+"Graphic/Character editor.txt",Graphic,Games,0.4050,4,0.0447
+"Graphic/Chart instead of a graveyard of numbers.txt",Graphic,Printer,0.3254,8,0.0191
+"Graphic/Electrical engineering drawing with the VC20",Graphic,Floppy,0.2606,5,0.1034
+"Graphic/Four pseudo-VICs with 32 sprites_1.txt",Graphic,Graphic,0.4357,1,0.4357
+"Graphic/Four pseudo-VICs with 32 sprites_2.txt",Graphic,Games,0.3272,2,0.2732
+"Graphic/From screen to cassette floppy disk.txt",Graphic,Graphic,0.4020,1,0.4020
+"Graphic/Graphics made easy.txt",Graphic,Utility,0.5955,2,0.1731
+"Graphic/HiRes under control_1.txt",Graphic,Utility,0.4230,2,0.1965
+"Graphic/HiRes under control_2.txt",Graphic,Utility,0.6410,2,0.1159
+"Graphic/Move sprites faster_1.txt",Graphic,Utility,0.5078,4,0.0528
+"Graphic/Move sprites faster_2.txt",Graphic,Graphic,0.2956,1,0.2956
+"Graphic/Move sprites faster_3.txt",Graphic,Utility,0.7020,2,0.1207
+"Graphic/Super Line.txt",Graphic,Utility,0.6449,2,0.1312
+"Graphic/Supersprite editor.txt",Graphic,Application,0.8785,6,0.0013
+"Hardware/Centronics printer driver.txt",Hardware,Utility,0.6461,7,0.0043
+"Hardware/Device control via user port.txt",Hardware,Application,0.6443,5,0.0215
+"Hardware/User port display.txt",Hardware,Utility,0.6255,7,0.0070
+"Hardware/User port keyboard.txt",Hardware,Graphic,0.5394,6,0.0249
+"Hardware/VC20 controls Super 8 camera.txt",Hardware,Music,0.3364,7,0.0434
+"Hardware/Watering flowers with the C64.txt",Hardware,Application,0.3123,6,0.0294
+"Music/Competition Screen page Top programs on one screen - Music Tool 1.txt",Music,Games,0.3127,8,0.0187
+"Music/Competition Screen page Top programs on one screen - Music Tool 2.txt",Music,Hardware,0.2159,3,0.1689
+"Music/Electronic organ.txt",Music,Application,0.4374,8,0.0190
+"Music/Sound Machine_1.txt",Music,Utility,0.7082,7,0.0103
+"Music/Sound Machine_2.txt",Music,Application,0.5791,8,0.0122
+"Music/Sound Master_1.txt",Music,Utility,0.2967,2,0.2900
+"Music/Sound Master_2.txt",Music,Utility,0.3566,3,0.2013
+"Music/Sound Master_3.txt",Music,Programming,0.2679,4,0.1028
+"Music/Synthesizer_1.txt",Music,Music,0.2889,1,0.2889
+"Printer/Colour hardcopy 1520 plotter.txt",Printer,Utility,0.4231,6,0.0155
+"Printer/Hard copy in super format.txt",Printer,Utility,0.5501,7,0.0023
+"Printer/Newsroom prints in German_1.txt",Printer,Application,0.5786,7,0.0110
+"Printer/Newsroom prints in German_2.txt",Printer,Application,0.5964,7,0.0127
+"Printer/Print list.txt",Printer,Programming,0.4593,8,0.0275
+"Printer/Printing like a painting.txt",Printer,Floppy,0.3814,4,0.0908
+"Printer/Professional disk labels.txt",Printer,Application,0.7349,5,0.0039
+"Programming/Checksum C64",Programming,Programming,0.5735,1,0.5735
+"Programming/Checksum VC20",Programming,Programming,0.4257,1,0.4257
+"Programming/Command extension for Simon's Basic_1.txt",Programming,Utility,0.5991,3,0.1072
+"Programming/Command extension for Simon's Basic_2.txt",Programming,Utility,0.6325,2,0.0914
+"Programming/Command extension for Simon's Basic_3.txt",Programming,Programming,0.3085,1,0.3085
+"Programming/Command extension for Simon's Basic_4.txt",Programming,Utility,0.7953,2,0.0554
+"Programming/Command extension for Simon's Basic_5.txt",Programming,Utility,0.6334,3,0.0745
+"Programming/Decimal disassembler.txt",Programming,Utility,0.2585,6,0.1198
+"Programming/MSE - Typing made safe and easy.txt",Programming,Programming,0.3977,1,0.3977
+"Programming/Quick garbage collection.txt",Programming,Application,0.2524,8,0.0389
+"Programming/SMON Part 3.txt",Programming,Programming,0.6294,1,0.6294
+"Programming/Tiny forth compiler.txt",Programming,Application,0.6973,9,0.0031
+"Programming/Typing made safe and easy.txt",Programming,Programming,0.3060,1,0.3060
+"Utility/17 Super Utilities.txt",Utility,Utility,0.4172,1,0.4172
+"Utility/Automatic line numbering.txt",Utility,Utility,0.6165,1,0.6165
+"Utility/Autostart with reverse gear_1.txt",Utility,Utility,0.5541,1,0.5541
+"Utility/DATA generator.txt",Utility,Utility,0.6815,1,0.6815
+"Utility/Delete.txt",Utility,Utility,0.6774,1,0.6774
+"Utility/Directory sorter.txt",Utility,Printer,0.4856,8,0.0124
+"Utility/First aid for the C64 - RENEW.txt",Utility,Utility,0.6256,1,0.6256
+"Utility/Formatted listing.txt",Utility,Utility,0.5621,1,0.5621
+"Utility/Hex-DATA machine.txt",Utility,Programming,0.3125,8,0.0458
+"Utility/Image storage.txt",Utility,Utility,0.5286,1,0.5286
+"Utility/KEYS.txt",Utility,Utility,0.4874,1,0.4874
+"Utility/Keyboard beep.txt",Utility,Utility,0.5095,1,0.5095
+"Utility/List and deletion protection made easy.txt",Utility,Utility,0.6348,1,0.6348
+"Utility/More about SYS.txt",Utility,Programming,0.4429,2,0.1780
+"Utility/Programmed LISTing LISTX-Y_1.txt",Utility,Graphic,0.4613,5,0.0708
+"Utility/Programmed LISTing LISTX-Y_2.txt",Utility,Printer,0.4384,9,0.0032
+"Utility/Programmed LISTing LISTX-Y_3.txt",Utility,Floppy,0.6091,7,0.0230
+"Utility/RAM floppy.txt",Utility,Utility,0.4268,1,0.4268
+"Utility/Restore for subroutines.txt",Utility,Graphic,0.1949,3,0.1796
+"Utility/Software-based gluing.txt",Utility,Utility,0.4855,1,0.4855
+"Utility/The C64 as a pet.txt",Utility,Utility,0.4537,1,0.4537
+"Utility/The search for synthetic.txt",Utility,Music,0.4378,7,0.0332
+"Utility/Troubleshooting made easy LIST-STOP.txt",Utility,Utility,0.4887,1,0.4887
+"Utility/Worktool.txt",Utility,Graphic,0.5179,8,0.0188
+"Utility/toolkit_1.txt",Utility,Utility,0.4875,1,0.4875
+"Utility/toolkit_2.txt",Utility,Utility,0.3584,1,0.3584

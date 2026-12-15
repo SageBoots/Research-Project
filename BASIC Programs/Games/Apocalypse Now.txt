@@ -1,5 +1,5 @@
 1 rem ++++++++++++++++++
-2 Rem + Apocalypse Now +
+2 rem + apocalypse now +
 3 rem ++++++++++++++++++********
 4 rem * by helmut burgemeister *
 5 rem * and helmut boelcskei *
@@ -70,10 +70,10 @@
 517 print"{down} {blu} apocalypse now "
 518 print"{down}{down} {yel}by {grn}helmut {cyn}burgemeister{lblu}{down}{left}{left}{left}{left}{left}{left}{left}{left}{left}{left}{left}{left}{left}{down}and helmut boelcskei "
 519 data0,0,0
-520 data0,0,0,255,255,255,0.48,0,3,255,193,4,32,97,8,32,55,16,42,153
+520 data0,0,0,255,255,255,0,48,0,3,255,193,4,32,97,8,32,55,16,42,153
 525 data96,34,1,128,79,131,128,66,6,128,138,152,255,128,96,64,64,128
 530 data32,33,0,16,33,0,143,254,0,129,2,0,127,255,248,0,0,0,0,0,0
-540 data0,0,0,0,0,0,31,255,240,0.40,0,0.16,0,0,104,0,0,132,0
+540 data0,0,0,0,0,0,31,255,240,0,40,0,0,16,0,0,104,0,0,132,0
 545 data1,2,0,6,249,128,4,252,128,11,254,64,9,252,64,4,0,128,3,3,0,0,252,0
 550 data1,50,0,2,1,0,4,0,128,28,0,224,0,0,0,0,0,0
 560 data0,0,0,0,0,0,255,255,255,0,12,0,131,255,112,135,4,32
@@ -98,16 +98,16 @@
 701 rem ^ initialization of variables ^
 702 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 997 gosub62130:poke50169,22:poke50168,18
-998 v=53248:pokev+21.1:pokev+42.14
+998 v=53248:pokev+21,1:pokev+42,14
 999 x=250:y=94:gosub50000
 1000 x=250:y=94:a=1:ot=1:v=53248:poke50168,18:gosub63000:o=peek(v+31):ab=ac
 1001 pokev+21,1:pokev+29,3:pokev+39,3:b=1:print"{clr}":q=13:x2=0:y2=90:b2=4:c2=3
 1002 gosub60100:pokev+21,1
 1003 h=32:en=10:pu=.05:b9=0:hu=0
 1004 pokev+2,x2:pokev+3,y2:hb=4
-1005 pokev+28.12:pokev+37.2:pokev+38.5
+1005 pokev+28,12:pokev+37,2:pokev+38,5
 1006 poke50170,23:poke50171,24
-1009 pokesi+11.65:js=peek(v+30):o=peek(v+31)
+1009 pokesi+11,65:js=peek(v+30):o=peek(v+31)
 1010 rem main program
 1011 j=peek(56320):js=peek(v+30)
 1020 if(jand4)=0thenx=x-5:a=a-1
@@ -174,15 +174,15 @@
 3110 pokesi+10,3:gosub60700:ifpeek(49152+x1+40*e+40)<>51then3170
 3111 poke49152+x1+40*e+40,38
 3112 fort=0to110:next:poke49152+x1+40*e+40,32:e=0:sc=sc+8:gosub61200:return
-3150 po=peek(49152+e+s+40*y1):poke49152+e+s+40*y1.38
+3150 po=peek(49152+e+s+40*y1):poke49152+e+s+40*y1,38
 3160 fort=0to100:next:poke49152+e+s+40*y1,po:e=0
 3165 return
-3170 po=peek(49152+x1+40*e+40):poke49152+x1+40*e+40.38
+3170 po=peek(49152+x1+40*e+40):poke49152+x1+40*e+40,38
 3180 fort=0to100:next:poke49152+x1+40*e+40,po:e=0:return
 3197 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 3198 rem ^ helicopter collision ^
 3199 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-3200 gosub60200:pokesi+18.0:pokev+2.0:x2=0:y2=int(rnd(1)*50)+90:hb=hb-1
+3200 gosub60200:pokesi+18,0:pokev+2,0:x2=0:y2=int(rnd(1)*50)+90:hb=hb-1
 3201 pokev+3,y2:o=peek(v+31):js=peek(v+30)
 3202 fort=0to100:p=int(rnd(1)*15):pokev+39,p:next:pokev+39,3
 3203 ifhb<=0thenpokev+21,0:print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}gameove r":goto8000
@@ -222,8 +222,8 @@
 4505 pu=.05:ify>214andkl=1thenh=160:ot=1:ab=ac:pu=-1:gosub60800
 4506 ify>218andkl=1theny=y-ab-1
 4507 ify<=170andkl=1thenkl=0:gosub4530:return
-4508 ify>214andkl=1anden>=35thenen=35:h=32:pokesi+18.0
-4509 ify<=214andkl=1thenpokesi+18.0
+4508 ify>214andkl=1anden>=35thenen=35:h=32:pokesi+18,0
+4509 ify<=214andkl=1thenpokesi+18,0
 4510 return
 4511 fort=18to23
 4512 fori=15to24
@@ -328,8 +328,8 @@
 5999 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 6000 ifbi=0thenh=32:goto6020
 6010 goto6300
-6020 gosub60500:ti$="000000":v=53248:poke50172.25:pokev+8.50:pokev+9.157
-6030 x=250:y=110:bi=1:pokev+23.16:pokev+29.19:pokev+21.17
+6020 gosub60500:ti$="000000":v=53248:poke50172,25:pokev+8,50:pokev+9,157
+6030 x=250:y=110:bi=1:pokev+23,16:pokev+29,19:pokev+21,17
 6040 pokev,x:pokev+1,y:o=peek(v+31)
 6050 print"{home}{down}{down}{down}{blu}"
 6060 print" {wht}678787867868786876878677867
@@ -359,13 +359,13 @@
 6320 ify<=206thenpokesi+18,0
 6325 o=peek(v+31):ifo=16thengosub6550
 6399 return
-6400 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght} {rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{grn}FFFFFFFFFFFFF{lblu}"
+6400 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{grn}FFFFFFFFFFFFF{lblu}"
 6405 o=peek(v+31):ifo=1then3200
-"
+6410 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}             "
 6415 return
-6420 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{do wn}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{grn}FFFFFFFFFFFFF{lblu}"
+6420 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{grn}FFFFFFFFFFFFF{lblu}"
 6425 o=peek(v+31):ifo=1then3200
-6430 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{do wn}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght} "
+6430 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght} "
 6435 ti$="000000":return
 6440 ifha=1thenreturn
 6441 pu=.05:ot=1:h=160:pu=-1:gosub60800:ifen>35thenen=35:ha=1:h=32:pu=.05:ot=1
@@ -385,14 +385,14 @@
 8015 poke648,4:sys65126
 8020 print"{clr} thank you!!! good bye !!!!!!!!!":end
 9000 bi=0:b9=0:en=0:hu=0:pu=0:ab=0:kl=0:h=0:px=0:py=0:ge=0:po=0:g9=0
-9010 b=0:ha=0:ld=0:sc=0:ac=0:pokev+23.0:pokev+29.0:goto998
+9010 b=0:ha=0:ld=0:sc=0:ac=0:pokev+23,0:pokev+29,0:goto998
 10000 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^
 10001 rem ^ move initial sprite ^
 10002 rem ^^^^^^^^^^^^^^^^^^^^^^^^^^
 50000 pokev,x:pokev+1,y
 50010 x1=int(x/8-4):y1=int(y/8-5)
 50020 fore=x1to0step-1
-50030 poke49152+e+40*y1.66:poke49152+e+40*y1.32
+50030 poke49152+e+40*y1,66:poke49152+e+40*y1,32
 50040 ifpeek(49152+e-1+40*y1)<>32thenpoke49152+e-1+40*y1,38:goto50070
 50050 nexte:return
 50070 fort=0to100:next:poke49152+e-1+40*y1,32:x=x-3:e=0:goto50000
@@ -408,17 +408,17 @@
 60087 print"{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}NM{lblu}"
 60090 return
 60099 rem noises
-60100 si=54272:pokesi+7,200:pokesi+8.0:pokesi+9.0:pokesi+10.3:pokesi+11.0
-60110 pokesi+12.0:pokesi+13.15*16+15:pokesi+21.0:pokesi+22,150:pokesi+23,243
-60120 pokesi+24.31:pokesi+11.65
+60100 si=54272:pokesi+7,200:pokesi+8,0:pokesi+9,0:pokesi+10,3:pokesi+11,0
+60110 pokesi+12,0:pokesi+13,15*16+15:pokesi+21,0:pokesi+22,150:pokesi+23,243
+60120 pokesi+24,31:pokesi+11,65
 60130 return
 60200 pokesi+11,0
-60201 pokesi+1.5:pokesi+4.0:pokesi+5.11:pokesi+6.0
+60201 pokesi+1,5:pokesi+4,0:pokesi+5,11:pokesi+6,0
 60202 pokesi+4,131
 60210 return
 60300 ifen<=1thenen=15:ifb>1thenen=35
 60301 print"{home}{down}{down}{down} {blu} {lblu}"
-60302 print"{home}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{r ght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}live {rvon}"hb
+60302 print"{home}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}live {rvon}"hb
 60303 print"{home}{down}{down}{rght}{rght}{yel}energy{lblu}":fort=0toen:poke49152+t+40*3,160:next
 60304 print"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght} "
 60310 x=250:y=94:ab=ac:h=32:gosub61200
@@ -428,22 +428,22 @@
 60501 print"{home}{down}{down}{rght}{rght}{yel}energy{lblu}"
 60502 fort=0toen:poke49152+t+40*3,160:next:gosub61200
 60550 return
-60700 si=54272:pokesi+4.0:pokesi+1.10:pokesi+5.12:pokesi+6.0:pokesi+4.131
+60700 si=54272:pokesi+4,0:pokesi+1,10:pokesi+5,12:pokesi+6,0:pokesi+4,131
 60710 return
-60720 si=54272:pokesi+4.0:pokesi+1.20:pokesi+5.12:pokesi+6.0:pokesi+4.131
+60720 si=54272:pokesi+4,0:pokesi+1,20:pokesi+5,12:pokesi+6,0:pokesi+4,131
 60730 return
-60800 si=54272:pokesi+18.0:pokesi+19.0:pokesi+20.15*16
+60800 si=54272:pokesi+18,0:pokesi+19,0:pokesi+20,15*16
 60810 pokesi+14,200:pokesi+15,39:pokesi+18,17
 60820 return
-60900 si=54272:pokesi+18.0:pokesi+19.0:pokesi+20.15*16+2
+60900 si=54272:pokesi+18,0:pokesi+19,0:pokesi+20,15*16+2
 60910 pokesi+14,200:pokesi+15,59:pokesi+18,17
 60920 return
 61000 ot=ot*-1:ifot=-1thenprint"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght} ":return
 61001 print"{home}{cyn}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}low on {red}fuel{lblu}"
 61002 return
-61100 sc=sc+100:print"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght }{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rg ht}{rght}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{red}+{down}{left}+{down}{left}+{down}{left}+{lblu}"
+61100 sc=sc+100:print"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{red}+{down}{left}+{down}{left}+{down}{left}+{lblu}"
 61120 return
-61200 print"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght }{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{down}{down}{rvon}{grn}score ";sc;"{rvof}{lblu}"
+61200 print"{home}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{down}{down}{rvon}{grn}score ";sc;"{rvof}{lblu}"
 61210 return
 61297 rem +++++++++++++++++++++++++++++
 61298 rem + enemy helicopter move +
@@ -553,7 +553,7 @@
 62997 rem +++++++++++++++
 62998 rem + gravity +
 62999 rem +++++++++++++++
-63000 printchr$(142):pokev+21.0
+63000 printchr$(142):pokev+21,0
 63001 print"{clr}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rvon}gravity [ 1 F 3 ]"
 63010 poke198,0:wait198,1:geta$:ifa$="1"thenac=.1
 63020 ifa$="2"thenac=.5

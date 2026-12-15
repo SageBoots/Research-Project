@@ -1,6 +1,6 @@
 10 rem *******************
 11 rem * *
-12 rem * 3d Connect Four *
+12 rem * 3d connect four *
 13 rem * *
 14 rem * (c) 1984 by *
 15 rem * *
@@ -44,7 +44,7 @@
 300 if(k=29)or((jand8)=0)thenifx<3thenx=x+1
 310 goto180
 320 ifbe(x,y)=4then220
-330 gosub2500:rem zug ausfürehren
+330 gosub2500:rem zug ausfuehren
 340 goto120
 350 pokea1,32:gosub2000:x=zx:y=zy:goto180
 360 sp$=sp$(2):sp$(2)=sp$(3):sp$(3)=sp$:goto140
@@ -91,7 +91,7 @@
 1615 co(2)=2:co(3)=6
 1620 sp$(2)="c 64":sp$(3)="c 64"
 1625 s=54272:pokes+23,113:pokes+24,31
-1630 pokes+2.0:pokes+3.8:pokes+4.0
+1630 pokes+2,0:pokes+3,8:pokes+4,0
 1635 pokes+5,21: pokes+6,240
 1640 goto1670
 1645 sp$=sp$(2):sp$(2)=sp$(3):sp$(3)=sp$

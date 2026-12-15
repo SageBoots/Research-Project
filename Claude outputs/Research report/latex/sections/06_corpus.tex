@@ -1,0 +1,84 @@
+\section{The Corpus}
+\label{sec:corpus}
+
+Any claim about what C64 programs reveal is only as good as the programs it is based on. This section describes where the programs come from, how they were labeled, what was wrong with them and how it was repaired, and which programs were kept apart for testing.
+
+\subsection{Source and labels}
+The corpus consists of type-in listings from \emph{64'er} magazine, taken from the magazine's online archive \cite{64ermagazin}. Most of the listings had already been machine-translated from German into English before this research began; the rest are German originals that we added from the archive ourselves (Section~\ref{sec:testsets}). Every listing is a plain text file in petcat notation, one BASIC line per text line.
+
+The archive's index of listings gives each article a section of the magazine, and we used these sections as the labels. The archive uses many more section names than nine, some of them variants of each other (\emph{Floppy} and \emph{Diskette}, \emph{Drucker} and \emph{Printer}) and some of them catch-alls such as \emph{Tips \& Tricks}. We merged them into nine categories: a variant joins its main section, and a \emph{Tips \& Tricks} article joins the section named in its subtitle (\emph{Tips \& Tricks $|$ Floppy} joins Floppy). Three generic tips-and-tricks listings with no such subtitle were left unlabeled. Table~\ref{tab:corpus} lists the categories.
+
+\begin{table}[htbp]
+\centering
+\caption{The nine categories of the corpus, the sections of the \emph{64'er} archive merged into each, and their size. Lines are numbered BASIC lines. The categories differ more than tenfold in total size, and the median Games program is seven times longer than the median Utility program.}
+\label{tab:corpus}
+\small
+\begin{tabularx}{\textwidth}{@{}lYrrr@{}}
+\toprule
+Category & Archive sections merged & Programs & Lines & Median lines \\
+\midrule
+Application & \emph{Anwendung}: sport, family, databases, word processing, terminal software & 18 & 5,694 & 238 \\
+Floppy & \emph{Floppy}, \emph{Diskette}, Tips \& Tricks $|$ Floppy & 18 & 3,022 & 153 \\
+Games & \emph{Spiele}, chess, competition entries that are games & 23 & 7,029 & 288 \\
+Graphic & \emph{Grafik}, Tips \& Tricks $|$ Grafik & 14 & 1,937 & 87 \\
+Hardware & user port, keyboard, interfaces and device control & 6 & 619 & 94 \\
+Music & \emph{Sound Master}, music tool competition entries & 9 & 1,207 & 24 \\
+Printer & \emph{Drucker}, \emph{Printer}, printer graphics, hard copy & 7 & 680 & 85 \\
+Programming & languages, machine code monitors, BASIC extensions, checksummers & 13 & 1,146 & 41 \\
+Utility & \emph{Utilities}, Tips \& Tricks programming aids & 26 & 1,949 & 39 \\
+\midrule
+Total & & 134 & 23,283 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The analyzer read 159 files in all. Apart from the 134 labeled programs, 18 files are unlabeled: the three generic tips-and-tricks listings and 15 small programs used to test the analyzer itself. Seven files were excluded from the labels automatically. Three are hex dumps and two are 6502 assembler source rather than BASIC, which the analyzer recognizes when at least half of a file's lines are hex dump lines or at least 30\% are assembler statements; the next most suspicious BASIC file scores 6\%, so the thresholds are not delicate. The other two are byte-identical copies of other corpus files. Together the 159 files hold 23,702 lines, 311,292 tokens and 948,086 bytes.
+
+\paragraph{Listings and files.} \emph{64'er} often printed one program in several parts, such as a BASIC loader and a block of machine code in \lstinline[language=C64BASIC]|DATA| lines, and these parts are separate files in the corpus. The 134 labeled files belong to 109 distinct listings. As explained in Section~\ref{sec:evaldesign}, the evaluation always holds out whole listings, because the parts of one listing share their author, their variable names and often whole lines.
+
+\paragraph{The categories are uneven.} Table~\ref{tab:corpus} shows that the categories are neither equal in number nor in kind. Games and Application programs are long and self-contained. Utility and Programming programs are mostly short tools, the median being about 40 lines. Hardware and Printer have six and seven programs, which is too few to describe a category well, and Section~\ref{sec:prediction} shows that the classifier never predicts them correctly. One Games program, \emph{Race without a helmet}, turned out to be written for the VIC-20, the C64's predecessor: its article says that it runs only on an unexpanded VIC-20, and it writes to the VIC-20's video registers at 36876--36879. It was printed in a C64 magazine and we left it in its category, but it is one example of why the labels should not be treated as perfect.
+
+\subsection{Repairing the corpus}
+\label{sec:repairs}
+The machine translation that made the listings readable in English also damaged them, because the translator treated code as prose. We found the damage while investigating why some programs produced lexical errors and why some measurements had implausible values, and we repaired it in two rounds.
+
+\paragraph{Translation damage.} Four kinds of damage were common:
+\begin{itemize}
+   \item German uses a comma as the decimal mark, so the translator read commas between numbers as decimal points and turned them into full stops. \lstinline[language=C64BASIC]|POKE V+21,1| became \lstinline[language=C64BASIC]|POKE V+21.1|, the array subscript \lstinline[language=C64BASIC]|A(1,7)| became \lstinline[language=C64BASIC]|A(1.7)|, and a \lstinline[language=C64BASIC]|DATA| list of bytes such as \lstinline[language=C64BASIC]|0,48| became the single number \lstinline[language=C64BASIC]|0.48|.
+   \item Variable names that are German words were translated into English words, and these often contain BASIC keywords. In Space Invaders, \lstinline[language=C64BASIC]|nachladen| (reload) became \lstinline[language=C64BASIC]|reloads|, which the C64 reads as \lstinline[language=C64BASIC]|RE LOAD S|, and the variable \lstinline[language=C64BASIC]|zb| became the abbreviation ``e.g.''.
+   \item \lstinline[language=C64BASIC]|REM| keywords and quotation marks were dropped, and zero-width spaces were left behind.
+   \item Control codes in braces were broken by spaces or translated, so that \lstinline|{down}| became \lstinline|{do wn}| and \lstinline|{CBM-R}| became \lstinline|{CB M-R}|, and line numbers were sometimes merged into the text of the line before.
+\end{itemize}
+
+To find the damage we wrote a checker that crunches each line the way the C64 ROM does and flags lines that cannot be valid BASIC V2, together with a separate search for decimals in places where BASIC requires an integer. On the untranslated German and COMPUTE! listings, which serve as controls, the checker flagged only real problems unrelated to translation, such as BASIC extensions and scanning errors in the source, so its flags can be trusted.
+
+We repaired the damage in place and kept the English text. A full stop was turned back into a comma only where BASIC's grammar requires one, for example after the address of a \lstinline[language=C64BASIC]|POKE| or between array subscripts; real decimals such as \lstinline[language=C64BASIC]|0.5| were left alone. Every line whose repair needed more than this rule was checked against the original article page. The first round made 498 changes in 46 files. The second round fixed 31 different broken forms of control code in 63 lines of 15 files, 13 lines in which the line number had been merged into the text, and capital letters that the translation had introduced into code, where the C64 reads them as graphic characters or keywords. Every change is recorded in a log with the file, the line, the text before and after, and the reason, and the files as they were before the repair are kept.
+
+\paragraph{Validation.} Two independent checks show that the repairs restored the programs rather than merely making them pass our own checker. First, many listings contain their own checksum, a total of their \lstinline[language=C64BASIC]|DATA| values that the program compares before it runs. Before the repair, every one of these checksums failed; afterwards, all of them match exactly, for example 676,734 for the 5,939 values of PAC-BOY's machine code. Second, petcat, the tokenizer of the VICE emulator \cite{vice}, accepts all 154 BASIC files of the corpus without error, and the 23 games, tokenized by petcat and written to two disk images, read back from the disks line for line identical to their listings.
+
+The repairs left the headline result of the classifier unchanged at 58 of 134 programs, and moved the correct predictions in only two categories by one program each. We report the results on the repaired corpus.
+
+\paragraph{What remains.} Two problems could not be repaired without the original German listings. The translation collapsed runs of spaces inside strings, so that translated games have no string with two or more consecutive spaces while the German originals have many; this affects the measurements of string length. And one program, an early chatbot, had its table of sentence pairs rewritten so thoroughly that it no longer runs. Section~\ref{sec:threats} discusses what these problems mean for the results.
+
+\subsection{Test sets}
+\label{sec:testsets}
+The corpus was used to develop the analyzer and to tune the classifier, so a result on the corpus alone could reflect our own choices. We therefore collected two sets of programs that played no part in either (Table~\ref{tab:testsets}).
+
+\begin{table}[htbp]
+\centering
+\caption{The two test sets. Both are labeled with the same nine categories as the corpus and are predicted by the model trained on the whole corpus. Lexer-clean files have no lexical error.}
+\label{tab:testsets}
+\small
+\begin{tabularx}{\textwidth}{@{}lYrr@{}}
+\toprule
+Test set & Source and language & Programs & Lexer-clean \\
+\midrule
+\emph{64'er} & further listings from the same archive, German originals & 23 & 23 \\
+Other sources & COMPUTE! magazine (27), Commodore 64 Programmer's Reference Guide (8), GitHub (2), Ahoy! magazine (1), all English & 38 & 36 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{The \emph{64'er} test set.} We first collected 46 further listings from 33 articles of the archive, in the original German, and sorted them into the nine categories by their sections. The corpus was short of programs in its smallest categories, so we then moved 23 of the 46 into the corpus: within each category the listings were sorted by length and alternated between corpus and test set, small categories received the larger share, and the parts of one listing stayed together. The 23 that remain form the \emph{64'er} test set. Its composition is skewed: ten of its programs are Utility programs, nine of which come from a single article of one-line programs.
+
+\paragraph{The other-sources test set.} To test whether the classifier generalizes beyond one magazine (H3), we collected 38 listings from other publications of the time. Most come from COMPUTE!, an American magazine, and eight are the example programs of the graphics and sound chapters of the Commodore 64 Programmer's Reference Guide \cite{c64prg1982}. We gave each program the category that its article would have had in \emph{64'er}. COMPUTE! printed its listings with checksums for its typing aid, the Automatic Proofreader; we removed these and the indentation that the archive's page layout had added to wrapped lines, and changed nothing else. The two files that are not lexer-clean contain scanning errors from the source pages, which we left as printed.

@@ -1,0 +1,2 @@
+5-NN: NSC 58, other 46, only NSC 21, only other 9, exact McNemar two-sided p=0.0428
+1-NN: NSC 58, other 39, only NSC 28, only other 9, exact McNemar two-sided p=0.0026

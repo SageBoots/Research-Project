@@ -1,0 +1,1624 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{lmodern}
+\usepackage{mdframed}
+\usepackage{url}
+% added for this report: tables, diagrams and figure placement
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+% ---- added for the Software Architecture section ----
+\usepackage{multicol}
+\usetikzlibrary{shapes.multipart,shapes.geometric,calc}
+
+% Link to the code repository. Change it here; the report uses it wherever the code is mentioned.
+\newcommand{\repourl}{\url{https://github.com/SageBoots/Research-Project}}
+
+% UML diagrams (Section 7): colors, node and edge styles, and small helpers
+\definecolor{umlink}{HTML}{2B2B3C}
+\definecolor{umlhead}{HTML}{E9ECF5}
+\definecolor{umlsoft}{HTML}{F6F7FA}
+\definecolor{umlact}{HTML}{DADFEC}
+\tikzset{
+   uml/.style={font=\linespread{1}\selectfont\sffamily\scriptsize, line width=0.55pt, draw=umlink, text=umlink,
+      every node/.append style={font=\linespread{1}\selectfont\sffamily\scriptsize, text=umlink}},
+   cls/.style={draw=umlink, fill=white, rectangle split, rectangle split parts=3,
+      rectangle split part fill={umlhead,white,white}, rectangle split part align={center,left,left},
+      inner xsep=3pt, inner ysep=2pt, line width=0.55pt},
+   cls2/.style={cls, rectangle split parts=2, rectangle split part fill={umlhead,white}, rectangle split part align={center,left}},
+   clsref/.style={draw=umlink, fill=umlsoft, dashed, inner xsep=4pt, inner ysep=3pt, align=center},
+   realize/.style={dash pattern=on 2.5pt off 1.5pt, -{Triangle[open,length=2.6mm,width=2.4mm]}},
+   gen/.style={-{Triangle[open,length=2.6mm,width=2.4mm]}},
+   assoc/.style={-{Straight Barb[length=1.8mm,width=2mm]}},
+   dep/.style={dash pattern=on 2.5pt off 1.5pt, -{Straight Barb[length=1.8mm,width=2mm]}},
+   comp/.style={{Diamond[length=2.8mm,width=2mm]}-},
+   aggr/.style={{Diamond[open,length=2.8mm,width=2mm]}-},
+   lab/.style={font=\linespread{1}\selectfont\sffamily\tiny, fill=white, inner sep=1pt, text=umlink},
+   mult/.style={font=\linespread{1}\selectfont\sffamily\tiny, inner sep=1pt, text=umlink},
+   usecase/.style={draw=umlink, ellipse, fill=white, align=center, inner xsep=0pt, inner ysep=1pt, minimum height=0.8cm, text width=3.0cm,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+   boundary/.style={draw=umlink, fill=umlsoft, rounded corners=2pt},
+   seqhead/.style={draw=umlink, fill=umlhead, rounded corners=1.5pt, align=center, minimum height=0.75cm, text width=1.8cm, inner xsep=1pt},
+   lifeline/.style={dash pattern=on 2pt off 1.5pt, draw=umlink!70},
+   msg/.style={-{Triangle[length=1.6mm,width=1.4mm]}},
+   ret/.style={dash pattern=on 2pt off 1.5pt, -{Straight Barb[length=1.6mm,width=1.8mm]}},
+   mlab/.style={font=\linespread{1}\selectfont\sffamily\tiny, above=0.3pt, inner sep=0.8pt, fill=white, text=umlink},
+   act/.style={draw=umlink, fill=umlact, line width=0.45pt},
+   frag/.style={draw=umlink!80, line width=0.5pt},
+   fraglab/.style={draw=umlink!80, fill=white, font=\linespread{1}\selectfont\sffamily\tiny\bfseries, inner sep=1.5pt, anchor=north west},
+   guard/.style={font=\linespread{1}\selectfont\sffamily\tiny\itshape, anchor=north west, inner sep=1.5pt},
+   pkg/.style={draw=umlink, fill=white, line width=0.55pt, align=left, inner sep=4pt, text width=#1,
+      execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}},
+   node3d/.style={draw=umlink, fill=white, line width=0.55pt, inner sep=5pt},
+   artifact/.style={draw=umlink, fill=umlsoft, align=left, inner sep=3pt, text width=#1},
+}
+\newcommand{\umlm}[1]{\begin{tabular}{@{}l@{}}#1\end{tabular}}
+\newcommand{\umln}[1]{\begin{tabular}{@{}c@{}}#1\end{tabular}}
+\newcommand{\st}[1]{\guillemotleft#1\guillemotright}
+% a stick-figure actor at (#1) named #2
+\newcommand{\umlactor}[2]{%
+   \begin{scope}[shift={(#1)}, line width=0.7pt]
+      \draw (0,0.55) circle (0.13);
+      \draw (0,0.42) -- (0,0.05) (-0.22,0.3) -- (0.22,0.3) (0,0.05) -- (-0.17,-0.22) (0,0.05) -- (0.17,-0.22);
+      \node[below, inner sep=1pt] at (0,-0.24) {#2};
+   \end{scope}}
+% a 3-D deployment node box around the current bounding box of #1 (a fit node)
+% sequence-diagram helpers: \seqmsg{from x}{to x}{y}{label}, \seqret (dashed return), \seqself{x}{y}{label},
+% \seqact{x}{top y}{bottom y} (activation bar), \seqfrag{x1}{y1}{x2}{y2}{operator}{guard}
+\newcommand{\seqmsg}[4]{\draw[msg] (#1,#3) -- node[mlab]{#4} (#2,#3);}
+\newcommand{\seqret}[4]{\draw[ret] (#1,#3) -- node[mlab]{#4} (#2,#3);}
+\newcommand{\seqself}[3]{\draw[msg] (#1,#2) -- ++(0.4,0) -- ++(0,-0.3) -- ++(-0.32,0);
+   \node[font=\linespread{1}\selectfont\sffamily\tiny, anchor=west, inner sep=0.8pt, fill=white, text=umlink, align=left] at ([xshift=0.45cm, yshift=-0.15cm]#1,#2) {#3};}
+\newcommand{\seqact}[3]{\draw[act] ([xshift=-0.08cm]#1,#2) rectangle ([xshift=0.08cm]#1,#3);}
+\newcommand{\seqfrag}[6]{\draw[frag] (#1,#2) rectangle (#3,#4);
+   \node[fraglab] (fl) at (#1,#2) {#5};
+   \node[guard] at (fl.north east) {#6};}
+% UML package tab on node #1 with title #2; 3-D deployment box around node #1
+\newcommand{\pkgtab}[2]{\node[draw=umlink, fill=umlhead, anchor=south west, inner sep=2pt, line width=0.55pt,
+   font=\linespread{1}\selectfont\sffamily\scriptsize\bfseries] at (#1.north west) {#2};}
+\newcommand{\threed}[1]{\draw[umlink, line width=0.55pt, fill=umlhead]
+   (#1.north west) -- ++(0.22,0.22) -- ($(#1.north east)+(0.22,0.22)$) -- ($(#1.south east)+(0.22,0.22)$) -- (#1.south east) -- (#1.north east) -- cycle;
+   \draw[umlink, line width=0.55pt] (#1.north east) -- ++(0.22,0.22);}
+
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.5}
+
+\newcommand{\BlackBox}{\rule{1.5ex}{1.5ex}}
+
+\definecolor{blue}{rgb}{0,0,0.8}
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset
+{
+   basicstyle=\ttfamily\footnotesize,
+   language=C++,
+   numbers=right,
+   numberstyle=\color{gray},
+   showtabs=true,
+   breaklines=true,
+   breakatwhitespace=true,
+   captionpos=b,
+   keywordstyle=\color{blue},
+   commentstyle=\color{dkgreen},
+   stringstyle=\color{mauve},
+   frame=single
+}
+
+% C64 BASIC V2 listings in the petcat text notation used by the corpus
+\lstdefinelanguage{C64BASIC}{
+   sensitive=false,
+   morekeywords={rem,gosub,goto,poke,peek,sys,if,then,print,for,to,next,data,read,return,on,step,dim,input,get,open,close,load,save,run,end},
+   morestring=[b]",
+   morecomment=[l]{rem}
+}
+
+\mdfsetup
+{
+   skipabove=\topskip,
+   skipbelow=\topskip,
+   leftmargin=2em,
+   rightmargin=2em
+}
+
+% short forms used throughout
+\newcommand{\etasq}{\ensuremath{\eta^2}}
+
+\title
+{
+   \includegraphics[width=12cm]{up-logo.jpg} \\
+   \vspace{2cm}
+   \textbf{COS700 Research Report} \\ \vspace{0.5cm}
+   \textbf{Stylistic Feature Analysis of Commodore 64 BASIC} \\ \vspace{0.5cm}
+   \textbf{Student number:} u20456213 \\ \vspace{0.5cm}
+   \textbf{Supervisor(s)}: \\ Stefan Gruner \\ Seani Rananga
+}
+
+\author{Boloka Kgopodithate}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\newpage
+\linespread{1.241}\selectfont
+
+% ---- begin sections/00_abstract ----
+\begin{center}
+   {\Large\textbf{Stylistic Feature Analysis of\\[2pt] Commodore 64 BASIC}}
+\end{center}
+\vspace{0.5cm}
+
+\section*{Abstract}
+BASIC is a programming language that used to see its fair share of use in the past, but has
+now largely fallen out of use and into obscurity. Programming languages are continuously
+being developed and improved, but little is done to try to preserve or pay respect to those
+that came before.  \\
+During the course of this research, we developed a software tool that is able to analyze old BASIC programs by extracting a set number of distinct features from their code. By doing this in conjunction with programs of predefined categories found online, we were able to build a knowledge base of shared features among a certain type of BASIC programs. \\
+Through the use of the tool we developed, we were able to determine that the stylistic features we chose to analyze were sufficient in differentiating programs of different categories from each other. However, not all features chosen for analysis contributed to distinguishing different program categories from each other and low quantity of programs within a specific category negatively impacted the tool's ability to accurately picture what a program of said category should look like.
+
+\section*{Keywords:}
+{\raggedright Commodore 64, C64, BASIC, Software Archeology, Data Mining, Legacy Software, Stylistic Feature Analysis, Software Categorization, Nearest Shrunken Centroids\par}
+% ---- end sections/00_abstract ----
+
+\newpage
+{\linespread{1}\selectfont\tableofcontents}
+
+\newpage
+% ---- begin sections/01_introduction ----
+\section{Introduction}
+\label{sec:intro}
+
+As technology progresses, older and seemingly more obsolete software gets replaced, left behind or, in most cases, forgotten. The BASIC programming language for the Commodore 64 (C64) is one such example of this. It is important that this record is not only preserved but also understood, because it shows where the programming practices we use today came from.
+
+With the use of an online archive, \cite{64ermagazin}, we had access to a collection of of old, C64 BASIC programs among others. This archive told us the title of a program and the section of the magazine it appeared in. The archive even told us what type of program a listing was, however, without the information being explicitly given in the listing, a modern day programmer would be ill-equipped in being able to determine the purpose of one of the programs in the archive just by looking at the provided code. As such, the goal of this research was to find out how much a C64 BASIC program can reveal just through its code alone. To see if we would be able to tell what kind of program it was, and, who authored it.
+
+Both of these cases have already been investigated for modern software as there exist repositories of open-source projects that have automatically been sorted into different categories. This was done by using the words in their code and their documentation \cite{ugurel2002} based on their identifiers \cite{kawaguchi2006, tian2009}, and their library function calls \cite{linares2014}. Authors of programs were identified by the character sequences they favor \cite{frantzeskou2007} and by the shape of their syntax trees \cite{caliskan2015}, as well as surveys of the field name the choice of features as its central difficulty \cite{kalgutkar2019}. Unfortunately, these methods made use of assumptions that were not applicable to the C64 programs. They need descriptive names, comments and libraries while C64 programs used variables which could only have a maximum of two-characters in length, few comments and have no libraries whatsoever. Authorship methods also need several programs by each author, while most authors of programs contained in the \emph{64'er} magazine only have one or two, at least among programs that have the author(s)'s name(s) written within them. To our knowledge, no study had applied either kind of analysis to these types of programs, and no analyzer has been found that can read such programs the way the machine itself does.
+
+C64 BASIC has no block structure; it uses line numbers as jump targets, and was usually typed without spaces, so that \lstinline[language=C64BASIC]|fori=0to7| means \lstinline[language=C64BASIC]|FOR I = 0 TO 7|. Simple text matching got such lines wrong. We therefore followed a compiler construction pipeline: a lexer that cuts every line into tokens the way the C64's own ROM does, a parser that recovers the program's loops and jumps, and an analyzer that turned the result into features that were used as features \cite{aho2006, grune2012}. The features were drawn as radar charts so that a program could be compared with the average shape of each category. A classifier, the nearest shrunken centroid method of Tibshirani et al.\ \cite{tibshirani2002}, predicts the category that a program fits best.
+
+We evaluated the system on a corpus of 134 labeled programs from \emph{64'er}, sorted into the nine categories that the magazine's own archive uses, and on 61 further programs that the system had never seen. Each corpus program was judged by a model trained without its own listing. The predicted category was right for 58 of the 134 programs (43\%), well above the 19\% obtained by always answering the largest category, and the right category was among the three best guesses for 84 programs (63\%). Measurements of how a program uses the C64's hardware chips separated the categories most strongly, while layout measurements, such as indentation and spacing, separated them barely more than chance. With BASIC programs from other magazines and books, the accuracy fell to 29\%, which shows the limits of a model built from programs belonging to just one magazine. Unfortunately authorship could not be tested as the listings only credited about 70 different authors, three of which had more than one listing.
+\\
+This report aimed to make the following contributions:
+\begin{itemize}
+   \item A lexer and parser for C64 BASIC V2 programs that follow the machine's own tokenization rules, together with 60 numerical measurements of a program's stylistic features (Section~\ref{sec:system}).
+   \item A labeled and repaired corpus of 134 \emph{64'er} programs in nine categories, with two independent test sets(Section~\ref{sec:corpus}).
+   \item An evaluation of how well the features predict a program's category, with baselines, confidence intervals, and an analysis of which features matter (Sections~\ref{sec:results} and~\ref{sec:discussion}).
+   \item A desktop tool that draws the features as radar charts and shows each prediction step by step.(Section~\ref{sec:gui}).
+\end{itemize}
+
+The rest of this report is organized as follows: Section~\ref{sec:problem} talks about the research questions and the hypotheses that we tested, Section~\ref{sec:method} describes the research method. Section~\ref{sec:background} gives the background on the C64, on compiler front ends and on the classification method, and Section~\ref{sec:related} discusses related work. Section~\ref{sec:corpus} describes the corpus, Section~\ref{sec:architecture} the software architecture, Section~\ref{sec:system} the design of the system, and Section~\ref{sec:results} the experiments and their results. Section~\ref{sec:discussion} discusses what the results mean for the research questions and where they may be wrong, and Section~\ref{sec:conclusions} summarizes the work and the directions in which it can be extended.
+% ---- end sections/01_introduction ----
+% ---- begin sections/02_problem ----
+\section{Problem Statement}
+\label{sec:problem}
+
+Online program listings are the largest surviving record that show us how home computer owners used to program in the 1980s. Whatever else a listing could tell us, about the kind of program it is, the techniques it uses or the person who wrote it, has to be read out of the code by eye. This is a slow process that requires the reader to also be knowledgeable about the programming language. The problem that this research addresses can be put as a question:
+\emph{How much does the code of a C64 BASIC program tell us about the program?}
+
+The research proposal divided this problem into five research questions. They still frame this report:
+
+\begin{itemize}
+   \item[RQ1] What can still be learned from legacy software?
+   \item[RQ2] Why is what has been learned important?
+   \item[RQ3] Can authorship be determined?
+   \item[RQ4] What are the relevant criteria by which programs can be distinguished from one another?
+   \item[RQ5] Are all the criteria listed and analyzed useful?
+\end{itemize}
+
+\subsection{Objectives}
+\label{sec:objectives}
+The main objective of the research was \emph{to see if we can categorize a given C64 BASIC program just by looking at its code}. It was divided into five sub-objectives:
+
+\begin{enumerate}
+   \item[O1] Constructing a lexer and a parser that could read BASIC programs the way the C64 did (Sections~\ref{sec:lexer} and~\ref{sec:parser}).
+   \item[O2] Defining and extracting features of each program's structure, vocabulary, layout and hardware use, covering the metrics listed in the proposal (Section~\ref{sec:featurelist}).
+   \item[O3] Evaluating how well these features predict a program's category, on the corpus and on programs that played no part in the development, against baselines and with the uncertainty of every estimate (Sections~\ref{sec:prediction} and~\ref{sec:testresults}).
+   \item[O4] To determine which features are relevant and which are not (Section~\ref{sec:relevance}).
+   \item[O5] Establishing whether the ability to determine authorship can be tested with the available data, and what such testing would need (Section~\ref{sec:authorship}).
+\end{enumerate}
+
+\subsection{Hypotheses}
+We tested the \emph{category} of a program by testing the kind of program it was, as was recorded by the archive of the magazine that published it. A program's category is something that was not explicitly written into its code, so if it could be predicted from the code alone, the code carries more information than what can be gleamed by the naked eye. The ``criteria'' of RQ4 and RQ5 are the 60 stylistic features that the system extracts from each program (Section~\ref{sec:featurelist}). This gives three hypotheses:
+
+\begin{itemize}
+   \item[H1] The stylistic features predict a program's category better than guessing does.
+   \item[H2] Not all measurements are equally useful.
+   \item[H3] What the classifier learns from one source can be carried over to programs from other sources.
+\end{itemize}
+
+RQ3, authorship, could not be turned into a hypothesis of the same kind. Attributing a program to an author requires several programs per author to learn from, and the corpus does not have them (Section~\ref{sec:authorship}). We report what the system can say about authors, namely who is credited in a listing, and why stylistic attribution has to wait for more data. RQ2 is discussed in Section~\ref{sec:discussion}, once the results are known.
+
+\subsection{Scope and limitations}
+The research dealt with programs that were written in Commodore BASIC V2, the BASIC built into the C64 along with the nine categories of the \emph{64'er} archive. Programs written for BASIC extensions, such as Simons' Basic, were analyzed as far as BASIC V2 allowed.
+
+This work did not consider:
+\begin{itemize}
+   \item the machine code that many listings contained as numbers in \lstinline[language=C64BASIC]|DATA| lines, which were counted but not disassembled;
+   \item the behavior of programs when they ran: all analysis was static, from the text of the listing;
+   \item BASIC dialects of other computers, and programs that were distributed on disk or tape rather than printed;
+   \item whether the archive's categories were correct: the categories were taken as was given;
+   \item the attribution of programs to authors by their style, for the reason that was given above.
+\end{itemize}
+
+\subsection{Assumptions}
+This research depended on four assumptions, namely:
+\begin{itemize}
+   \item that the categories of the \emph{64'er} archive were meaningful descriptions of what the programs were.
+   \item that the listings, were the programs as the magazine printed them.
+   \item that the programs of different listings were independent of each other, while the parts of one listing were not.
+\end{itemize}
+% ---- end sections/02_problem ----
+% ---- begin sections/03_methodology ----
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Research method}
+Our research combined two methods. The first was the designing and creation of an artifact: the analyzer itself, which is the tool that produces the features. The second was a quantitative experiment that used this tool to test the hypotheses of Section~\ref{sec:problem}.
+
+We first built the lexer and processed its tokens; then we built the parser to resolve what the lexer could not, i.e. which \lstinline[language=C64BASIC]|NEXT| closes which \lstinline[language=C64BASIC]|FOR|; and then we processed the data again. Every stage of this construction was tested against simple test programs as well as the corpus. Each round of checking found faults that changed the measurements, sometimes by a large amount (Section~\ref{sec:frontend}). The experiment was only run once the front end had stopped changing in ways that affected the results.
+
+\subsection{Tools and code}
+The analyzer was our own code, written in Java with the Swing user interface library, using no libraries beyond the Java standard library. It consisted of 56 source files: the token-class automata and the lexer, the parser, the analyzer and its measurements, the radar charts, the classifier, the user interface, and the test programs for each of them. The classifier and the statistics were implemented in the analyzer itself rather than taken from a statistics package, so that the user interface could show every step of a prediction with the same numbers that the evaluation used. The code is available in the project's repository at \repourl{} (Section~\ref{sec:devview}).
+
+\subsection{The stylistic features}
+\label{sec:featurelist}
+For the purposes of this research we analyzed the following 60 features of every program, grouped into ten families. They cover the metrics that were listed in the research proposal and the sixteen detectors of programming techniques that a later audit of the analyzer added (spokes 45 to 60). Every count was divided by the program's number of tokens or lines, so that long and short programs could be compared (Section~\ref{sec:features}). An average or share was marked as missing when a program lacked what it averages over, such as the loop body length of a program without loops. The number in front of each feature is its spoke on the radar charts.
+
+{\small
+\setlength{\columnsep}{1.4em}
+\begin{multicols}{2}
+\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+
+\subsubsection*{Line numbering}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{1 Standard line-number interval:} the most common step between two consecutive line numbers
+   \item \textbf{2 Line-sequence deviations per gap:} the share of steps that differ from the standard one
+\end{itemize}
+
+\subsubsection*{Commands and packing}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{3 Universal commands per token:} general BASIC commands such as \texttt{PRINT}, \texttt{GOTO}, \texttt{IF} and \texttt{FOR}
+   \item \textbf{4 Machine-specific commands per token:} commands tied to the C64, such as \texttt{POKE}, \texttt{PEEK}, \texttt{SYS}, \texttt{WAIT}, \texttt{LOAD} and \texttt{SAVE}
+   \item \textbf{5 Machine-specific share:} machine-specific commands as a share of both kinds
+   \item \textbf{40 Colons per line:} how many statements are packed onto one line
+\end{itemize}
+
+\subsubsection*{Program flow}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{6 Loop body length:} the average number of statements between \texttt{FOR} and \texttt{NEXT}
+   \item \textbf{7 Loop nesting depth:} the average depth of the loops
+   \item \textbf{8 Branching width:} the average depth of the \texttt{IF} chains
+   \item \textbf{9 Jump distance:} the average distance in lines from a jump to its target, with sign
+   \item \textbf{10 Loops per line}
+   \item \textbf{11 IF chains per line}
+   \item \textbf{12 Jump targets per line:} targets of \texttt{GOTO}, \texttt{GOSUB}, \texttt{THEN} and \texttt{ON}
+   \item \textbf{43 Distinct GOSUB targets per line:} how many different subroutines a program calls
+\end{itemize}
+
+\subsubsection*{Arithmetic and numbers}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{13--18 Operator frequencies:} occurrences of \texttt{*}, \texttt{+}, \texttt{-}, \texttt{=}, \texttt{\^{}} and \texttt{/} per token, one feature each
+   \item \textbf{19 Relative constant frequency:} numeric constants per token
+   \item \textbf{20 Fractional share of constants}
+   \item \textbf{21 Negative share of constants}
+\end{itemize}
+
+\subsubsection*{Variables}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{29 Variable instances per token}
+   \item \textbf{30 String share of variable instances}
+   \item \textbf{31 Distinct names per variable instance:} how rarely a name is reused
+   \item \textbf{32 String share of distinct names}
+\end{itemize}
+
+\subsubsection*{Text and strings}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{33 Relative string frequency:} string literals per token
+   \item \textbf{34--36 Average, shortest and longest string length:} in characters, a control code counting as one
+   \item \textbf{37 PETSCII graphics frequency:} the share of characters outside printable ASCII
+   \item \textbf{51 Perspective inversion:} a flag, set by a string in which \emph{i}, \emph{you}, \emph{my} or \emph{your} is followed by a space
+   \item \textbf{53 Sound-synchronized teletype:} a flag, set by \texttt{MID\$} after a \texttt{POKE}
+   \item \textbf{59 Line-break buffer:} a flag, set by any use of \texttt{MID\$}
+\end{itemize}
+
+\subsubsection*{Comments and errors}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{22 Duplicate line-number errors per line}
+   \item \textbf{23 Average comment length:} the characters after \texttt{REM}
+   \item \textbf{38 Remarks per line}
+\end{itemize}
+
+\subsubsection*{Layout and spacing}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{24 Spaces per token}
+   \item \textbf{25 Long blank sequences per line:} runs of two or more spaces
+   \item \textbf{26 Tabs per line}
+   \item \textbf{27 Indented lines per line:} lines that begin with a space or a tab
+   \item \textbf{28 Padded share of operators:} operators with a space on both sides, out of all operators
+\end{itemize}
+
+\subsubsection*{Memory and machine code}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{41 DATA payload share of tokens}
+   \item \textbf{42 Numeric share of DATA payload}
+   \item \textbf{44 POKE, PEEK and SYS arguments per token}
+   \item \textbf{46 Zero-page pointers:} distinct addresses from 45 to 50, BASIC's memory pointers
+   \item \textbf{48 Hexadecimal string parsing:} a flag, set by a string of hexadecimal digits
+   \item \textbf{49 BCD conversion:} a flag for the patterns \texttt{*16} and \texttt{/10}
+   \item \textbf{50 Self-destruct memory wipe:} a flag for \texttt{POKE 45,3}
+   \item \textbf{52 Sentinel pre-scan before DIM:} a flag, set when \texttt{DATA} appears before any \texttt{DIM}
+   \item \textbf{54 Matrix perimeter offsets:} a flag, set by any of the numbers 39, 40 and 41
+   \item \textbf{55 RESTORE:RUN chaining:} a flag for \texttt{RESTORE} directly followed by \texttt{RUN}
+   \item \textbf{58 Checksum DATA loading:} a flag for a \texttt{SYS} inside a \texttt{DATA} block
+\end{itemize}
+
+\subsubsection*{Hardware chips}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{39 I/O device commands per token:} \texttt{OPEN}, \texttt{CLOSE}, \texttt{CMD}, \texttt{PRINT\#}, \texttt{INPUT\#} and \texttt{GET\#}
+   \item \textbf{45 Interrupt vectors:} distinct addresses among 788, 789, 792 and 793
+   \item \textbf{47 VIC-II addresses:} distinct addresses from 53248 to 55295
+   \item \textbf{56 SID register access:} a flag for an address from 54272 to 54300
+   \item \textbf{57 CIA register access:} a flag for an address from 56320 to 56335
+   \item \textbf{60 User port access:} a flag for the address 56577 or 56579
+\end{itemize}
+
+\subsubsection*{Distributions}
+\begin{itemize}\setlength{\itemsep}{1pt}
+   \item \textbf{Command frequency map}, \textbf{comment word dictionary}, \textbf{string word dictionary} and \textbf{variable letter preference}: shown in the analysis report, but not used by the classifier
+\end{itemize}
+\end{multicols}
+}
+
+\subsection{Evaluation design}
+\label{sec:evaldesign}
+The experiment measured how often the classifier predicts a program's category correctly. Four decisions shaped how this was done.
+
+\paragraph{Leave one listing out.}
+A classifier must not be tested on the programs it was trained on, so each program was predicted by a model trained on all the other programs \cite{lachenbruch1968, kohavi1995}. Many \emph{64'er} articles printed a program in several parts, such as a loader and a main program, and these parts share code and style. Leaving out one file while training on its sibling would flatter the classifier, so we left out the whole \emph{listing}: all files of one article in one category were held out together. The 134 labeled programs form 109 such listings.
+
+\paragraph{Baselines.}
+A result is only meaningful next to the result of a simple alternative \cite{cover1967}. We compared the classifier with three: guessing a category at random (one in nine, 11\%), always answering the largest category (Utility, 26 of 134 programs, 19\%), and a $k$-nearest-neighbor classifier on the same features.
+
+\paragraph{Uncertainty.}
+With 134 programs, a single accuracy figure is uncertain by several percentage points. We computed 95\% Wilson score intervals for every accuracy \cite{wilson1927} and a one-sided binomial test against the strongest trivial baseline. Two classifiers judged on the same programs were compared with McNemar's exact test \cite{mcnemar1947}, which looks only at the programs on which they disagree. We also computed balanced accuracy, the mean of the per-category recalls, because the categories differ in size from 6 to 26 programs.
+
+\paragraph{Unseen data.}
+The corpus was used to develop the system, so we also tested on programs that played no part in its development: 23 further \emph{64'er} programs and 38 programs from other magazines and books (Section~\ref{sec:testsets}). These were predicted by the model trained on the whole corpus, with no tuning.
+
+The classifier has one parameter, a shrinkage threshold $\Delta$, which was chosen by the same cross-validation that is used to report its accuracy. Choosing a parameter on the evaluation data makes the reported accuracy slightly optimistic. The effect is small here, because the best and fourth-best settings of $\Delta$ differ by only four programs (Section~\ref{sec:prediction}).
+
+\subsection{Relevance of the features}
+We needed to know how strongly each feature separates the categories, independently of the classifier. For this we used the effect size $\eta^2$, the share of a feature's variation across programs that is explained by the programs' categories \cite{richardson2011}. A value of 0 means that every category has the same average; a value of 1 means that programs within a category do not differ at all. Because nine category averages never coincide exactly by chance, a measurement of pure noise still scores about $(K-1)/(N-1) = 8/133 \approx 6\%$, and we used this as the reference level. Ranking features by their relevance to the class in this way is a simple form of the max-relevance criterion of feature selection \cite{peng2005}.
+
+\subsection{Reproducibility}
+All results in this report were produced by programs that were part of the analyzer or that ran against its classes. The code, the corpus and the test sets are in the repository at \repourl{} (Section~\ref{sec:devview}). The classifier was deterministic, so running them again would give the same numbers.
+% ---- end sections/03_methodology ----
+% ---- begin sections/04_background ----
+\section{Background}
+\label{sec:background}
+
+The system drew on three primary areas: the C64 and its BASIC, the front end of a compiler, and the statistical methods used to compare and classify programs.
+
+\subsection{The Commodore 64 and BASIC V2}
+\label{sec:c64}
+The C64 shipped with Commodore BASIC V2 in its ROM, and BASIC was the first thing a user saw after switching the machine on. A BASIC program is a sequence of numbered lines. Each line held one or more statements that were separated by colons, and the line numbers served both to order the program and as the only targets for jumps: \lstinline[language=C64BASIC]|GOTO|, \lstinline[language=C64BASIC]|GOSUB|, \lstinline[language=C64BASIC]|THEN| followed by a number, and \lstinline[language=C64BASIC]|ON ... GOTO| lists. There were no named procedures and no block statements apart from \lstinline[language=C64BASIC]|FOR|~\dots~\lstinline[language=C64BASIC]|NEXT| loops, and even these were matched at run time rather than by the program's structure \cite{c64prg1982}.
+
+Three properties of BASIC V2 matter for analysis.
+
+\paragraph{Keywords were recognized anywhere:} 
+When a line was entered, the ROM replaced every keyword it found outside strings, \lstinline[language=C64BASIC]|REM| comments and \lstinline[language=C64BASIC]|DATA| lists by a one-byte token, a step that was known as \emph{crunching}. It did this even in the middle of what looked like variable names; spaces were also optional. As a result \lstinline[language=C64BASIC]|fori=0to7| was \lstinline[language=C64BASIC]|FOR I = 0 TO 7|, and a variable called \lstinline[language=C64BASIC]|score| was read as \lstinline[language=C64BASIC]|SC OR E|. Programs printed in magazines were usually typed without spaces to save memory and screen space, so a lexer that relied on spaces between words could not read them.
+
+\paragraph{Only two characters of a name counted:}
+Variables could have been real numbers, integers (suffix \lstinline[language=C64BASIC]|%|) or strings (suffix \lstinline[language=C64BASIC]|$|), and only the first two characters of a name were significant: \lstinline[language=C64BASIC]|COUNT| and \lstinline[language=C64BASIC]|CO| were the same variable. A \lstinline[language=C64BASIC]|NEXT CO| therefore closed a loop opened with \lstinline[language=C64BASIC]|FOR COUNT|.
+
+\paragraph{The hardware was reached through memory addresses:}
+BASIC V2 had no commands for graphics, sound or disk control beyond the basics. Programs would instead write directly to memory with \lstinline[language=C64BASIC]|POKE|, read with \lstinline[language=C64BASIC]|PEEK|, and started machine code with \lstinline[language=C64BASIC]|SYS|. The C64's chips appeared at fixed addresses: the VIC-II video chip from 53248, the SID sound chip from 54272 to 54300, and the two CIA input/output chips from 56320 and 56576, the second of which drove the user port at 56577 \cite{c64prg1982}. A line such as \lstinline[language=C64BASIC]|POKE 53281,0| (background color black) or \lstinline[language=C64BASIC]|POKE 54296,15| (sound at full volume) would tell us what a program did with the machine. Machine code itself was usually printed as long runs of numbers in \lstinline[language=C64BASIC]|DATA| lines, which the program copied into memory with \lstinline[language=C64BASIC]|READ| and \lstinline[language=C64BASIC]|POKE| before it started it with \lstinline[language=C64BASIC]|SYS|.
+
+\subsection{Program listings and the 64'er archive}
+Before the Internet, magazines were one of the main ways in which programs were distributed among home computer owners, and typing in listings was a common hobby \cite{saarikoski2009}. \emph{64'er} was a German monthly devoted to the C64. Its online archive \cite{64ermagazin} presents the issues from 1984 to 1986 article by article and sorts the listings into sections such as \emph{Spiele} (games), \emph{Floppy}, \emph{Anwendung} (application) and \emph{Grafik}. The archive gives the listings as text in the notation of \emph{petcat}. Characters that could not be typed directly, such as screen control codes and the C64's graphic symbols, were written in braces: \lstinline|{clr}| cleared the screen, \lstinline|{rvon}| switched on reverse video and \lstinline|{CBM-R}| was the graphic character on the R key. All listings in the archive were in lower case, because the C64's default character set showed lower-case ASCII as capitals.
+
+\subsection{Compiler front ends}
+\label{sec:compilers}
+A compiler's front end turns source text into a structure that later stages can work with. The \emph{lexer} reads characters and groups them into \emph{tokens} such as keywords, numbers and identifiers, usually by running a finite automaton for each token class. The \emph{parser} reads tokens and checks them against a grammar, building a syntax tree that records which parts of the program belong together \cite{aho2006}. For a well-designed language these stages are routine. For an old language they are where most of the difficulty lies, because the language's rules were defined by an implementation rather than a grammar \cite{grune2012}. BASIC V2 was one such language: the meaning of a token could depend on what came before it (whether \lstinline[language=C64BASIC]|100| was a number or a jump target), and loops were not properly nested at all in many real programs. Section~\ref{sec:lexer} explains how the system handles these cases.
+
+\subsection{Comparing and classifying programs}
+\label{sec:nscbg}
+
+\paragraph{Scaling:}
+The features of a program had different units and very different ranges: a ratio of tokens may have lied between 0 and 1, an average string length between 0 and 80. Before features could be compared or drawn on one chart, each one was mapped onto a common scale. The system placed each feature between its 5th and its 95th percentile across the corpus and clipped values outside this range. This is a method of scaling known as winsorizing \cite{dixon1960}. A program's \emph{position} on a feature is then a number from 0 (as low as nearly any program in the corpus) to 1 (as high as nearly any).
+
+\paragraph{Nearest centroids:}
+The simplest way to classify a program by its features was to compute the average position of each category, its \emph{centroid}, and assign the program to the category whose centroid was closest. The nearest shrunken centroid (NSC) method of Tibshirani et al.\ \cite{tibshirani2002, tibshirani2003} improved this approach in two ways. First, it standardized each feature by its spread within the categories, so that a gap contributed more on a feature where programs of one category were usually alike. With $x_j$ a program's position on feature $j$, $\bar{x}_{kj}$ the centroid of category $k$, $s_j$ the pooled within-category standard deviation of feature $j$ and $s_0$ the median of all $s_j$, the distance of the program to category $k$ was
+\begin{equation}
+\delta_k = \sum_{j=1}^{p} \frac{(x_j - \bar{x}'_{kj})^2}{(s_j + s_0)^2} - 2 \log \pi_k ,
+\label{eq:nsc}
+\end{equation}
+where $\pi_k$ was the prior probability of category $k$. Adding $s_0$ to every spread kept features with almost no variation from dominating the sum. Second, it \emph{shrunk} each centroid towards the overall mean by a threshold $\Delta$, that was measured in standardized units, so that a feature on which a category does not differ clearly from the rest stops contributing to that category's distance; the shrunken centroid is $\bar{x}'_{kj}$. With $\Delta = 0$ nothing is shrunk and the method was a nearest-centroid classifier with a diagonal covariance, a heavily simplified form of linear discriminant analysis \cite{hastie2009}. Distances became probabilities by
+\begin{equation}
+P(k \mid x) = \frac{\exp(-\delta_k/2)}{\sum_{l} \exp(-\delta_l/2)} .
+\label{eq:prob}
+\end{equation}
+This method was originally developed for gene expression data, where there are many more features than samples, such as in this case where we have up to 60 features and between 6 and 26 programs per category.
+
+\paragraph{Effect size:}
+The effect size $\eta^2$ of a feature was the ratio of the between-category sum of squares to the total sum of squares of its positions \cite{richardson2011}. It did not depend on any classifier and was used in Section~\ref{sec:relevance} to rank the features.
+
+\paragraph{Radar charts.}
+A radar chart drew each measurement as a spoke radiating from a common center and joined a program's positions into a closed shape \cite{draper2009}. Programs or categories with similar measurements had similar shapes, which made the chart a natural way to show a program against the centroid of a category, the very comparison that the classifier made.
+% ---- end sections/04_background ----
+% ---- begin sections/05_related ----
+\section{Related Work}
+\label{sec:related}
+
+This research combined works that focused on the automatic categorization of software, the attribution of source code to its author, the measurement of code, and the study of old software as a historical record. Each line had produced methods that we borrowed, and each one made assumptions that a corpus of C64 program listings did not meet. Much of this work came from a few different groups: Poshyvanyk et al. produced work on the categorization of software \cite{tian2009, mcmillan2011, linares2014}, Stamatatos and et al. did work on authorship attribution for natural language and for code \cite{stamatatos2009, frantzeskou2007}, and Greenstadt, Narayanan et al. on code stylometry \cite{caliskan2015}.
+
+\subsection{Categorizing software}
+The question of what kind of program a piece of code is has been studied mostly for open-source repositories, where the categories come from the repository's own catalog.
+
+Ugurel et al.\ \cite{ugurel2002} investigated the classification of source code archives. They had trained support vector machines first that recognized the programming language of a file and then to assign a project to a topic, using words from the code, its comments and the documentation that came with it. They concluded that the words a programmer chose, carried enough information to sort projects by topic.
+
+Kawaguchi et al.\ \cite{kawaguchi2006} had built MUDABlue, a system that categorized open-source projects without predefined categories. They applied latent semantic analysis to the identifiers in the code, treating each project as a document and each identifier as a word. They then grouped the projects whose identifiers had occured together. They showed that identifiers alone could recover categories close to the ones that people assigned, and that a project could belong to more than one. Tian et al.\ \cite{tian2009} later replaced latent semantic analysis with latent Dirichlet allocation on identifiers and comments and reported results comparable to those of MUDABlue.
+
+McMillan et al.\ \cite{mcmillan2011} took a different view. They had argued that identifiers and comments were often missing or misleading so they instead decided to use the calls a program made to the application programming interfaces (APIs) of standard libraries as features. Linares-V\'asquez et al.\ \cite{linares2014} extended this work with several machine learning classifiers and two large repositories. They concluded that API calls were a reliable signal of what an application did, because programs that performed similar tasks made use of similar libraries.
+
+The common thread was that categorization worked when the code contained \emph{vocabulary} such as meaningful identifiers, comments or library names. C64 BASIC offered very little of this. Variable names were only two characters long and most programs used one or two letters. Comments were rare and were often removed to save memory. C64 BASIc also did not have any libraries to call. What a C64 program had in place of an API was the memory map. A program that produced sound must have written to the SID chip's addresses, and one that drove a printer must have opened device 4. The memory addresses in our case played the same role that the API calls played in the work of McMillan et al.
+
+\subsection{Authorship and stylometry}
+Stamatatos \cite{stamatatos2009} surveyed the computational methods for natural language text in their work. They had compared the kinds of features that were in use as well as the two families of methods, which were those that built a single profile per author and those that treated each text as a separate sample. They concluded that character $n$-grams were among the most effective and robust features, because they captured vocabulary, punctuation and spelling habits at the same time and needed no language-specific tools.
+
+Frantzeskou et al.\ \cite{frantzeskou2007} integrated the profile-based approach into source code with the Source Code Author Profile (SCAP) method. SCAP builds a profile for each author from the most frequent byte-level $n$-grams of that author's programs and attributes a new program to the author whose profile shares the most $n$-grams with it. They evaluated the method on programs in several languages and concluded that it reached high accuracy without any knowledge of the language's syntax, even when there was little training code per author.
+
+Caliskan-Islam et al.\ \cite{caliskan2015} went further and combined lexical and layout features with features from the abstract syntax tree. By using a random forest classifier, they had identified the authors of solutions to programming competition problems, reaching 94\% accuracy among 1,600 programmers. They also showed that the syntactic features made the attribution robust against simple changes of layout. Their data set had several programs per author, which made the authors' styles directly comparable. Ullah et al.\ \cite{ullah2019} represented programs by their program dependence graphs and used deep learning on these representations and reported high accuracy on several languages.
+
+Kalgutkar et al.\ \cite{kalgutkar2019} classified the features in use as layout, lexical, syntactic and semantic, and then discussed the open problems, which were data sets that were small or artificial, programs with several authors, code that followed a shared style guide, and the deliberate hiding of style. They concluded that feature engineering, rather than the choice of classifier, remained the deciding factor, and that results on clean competition data did not carry over easily to real code.
+
+All of these methods shared one requirement: several samples of each author's code for training. This is the requirement that our corpus did not meet (Section~\ref{sec:authorship}), and the reason that we instead focused on the category of a program, as the property to predict.
+
+\subsection{Measuring code}
+McCabe \cite{mccabe1976} defined cyclomatic complexity (the number of independent paths through a program's control flow graph) as a measure of how hard a program is to test and to understand. Our control-flow measurements (the branching width of \lstinline[language=C64BASIC]|IF| chains and the density of jump targets) measured the same property in a form that suited a language without block structure, where the control flow graph was defined by line numbers rather than by nesting.
+
+Layout was also measured directly. Miara et al.\ \cite{miara1983} tested how the amount of indentation affects how well programmers understood a program. They found that moderate indentation helped and that no indentation and deep indentation were both worse. Buse and Weimer \cite{buse2010} asked people to rate the readability of code snippets and learned a model that predicted these ratings from simple surface features, such as line length, the number of identifiers and the use of blank lines and indentation. These studies showed that layout mattered to the people who read code. They gave no reason to expect that layout differed between \emph{kinds} of programs, and our results suggested that it did not (Section~\ref{sec:relevance}).
+
+\subsection{Old software as a historical record}
+Saarikoski and Suominen \cite{saarikoski2009} looked at the home computer culture of the 1980s in Finland, in which hobbyists had learned to program by typing in listings from magazines; many of whom later moved on to the games industry. The program listing was thus less of a distribution channel and more of a way of teaching programming. Mens and Demeyer \cite{mens2008} collected the research on software evolution, which treated the history of a system as data that can be mined to understand how and why it changed. Most of that work concerned version histories of large modern systems. A magazine archive has no version history, but it is still a record of the same kind.
+
+\subsection{How this research differs}
+This research differs from the work above in three ways. First, we worked on a language that defeats the usual features. Identifiers were not descriptive, comments were rare, and the code was dense and unstructured, so neither the vocabulary-based categorization methods of \cite{ugurel2002, kawaguchi2006, tian2009} nor the syntax-tree features of modern stylometry \cite{caliskan2015} could be applied directly.
+Second, we had to build our own front end, because we found no lexer or parser for program listings in petcat notation were that followed the C64's own tokenization.
+Third, the corpus was small: only 134 labeled programs, against thousands of projects in other repository studies. Because of this we decied to use a classifier that was designed for fewer samples and many measurements \cite{tibshirani2002}, we held out whole listings in every test, and we reported the uncertainty of every result.
+% ---- end sections/05_related ----
+% ---- begin sections/06_corpus ----
+\section{The Corpus}
+\label{sec:corpus}
+
+Any claim about what C64 programs revealed is only as good as the programs it was based on. In this section we describe where the programs came from, how they were labeled, and which programs were kept apart for testing.
+
+\subsection{Source and labels}
+The corpus consisted of program listings from \emph{64'er} magazine, taken from the magazine's online archive \cite{64ermagazin}. Every listing is a plain text file in petcat notation, one BASIC line per text line.
+
+The archive's index of listings gives each article a section of the magazine, and we used these sections as the labels. The archive uses many more section names than nine, some of them variants of each other (\emph{Floppy} and \emph{Diskette}, \emph{Drucker} and \emph{Printer}) and some of them catch-alls such as \emph{Tips \& Tricks}. We merged them into nine categories: a variant joins its main section, and a \emph{Tips \& Tricks} article joins the section named in its subtitle (\emph{Tips \& Tricks $|$ Floppy} joins Floppy). Three generic tips-and-tricks listings with no such subtitle were left unlabeled. Table~\ref{tab:corpus} lists the categories.
+
+\begin{table}[htbp]
+\centering
+\caption{The nine categories of the corpus, the sections of the \emph{64'er} archive merged into each, and their size. Lines are numbered BASIC lines. The categories differ more than tenfold in total size, and the median Games program is seven times longer than the median Utility program.}
+\label{tab:corpus}
+\small
+\begin{tabularx}{\textwidth}{@{}lYrrr@{}}
+\toprule
+Category & Archive sections merged & Programs & Lines & Median lines \\
+\midrule
+Application & \emph{Anwendung}: sport, family, databases, word processing, terminal software & 18 & 5,694 & 238 \\
+Floppy & \emph{Floppy}, \emph{Diskette}, Tips \& Tricks $|$ Floppy & 18 & 3,022 & 153 \\
+Games & \emph{Spiele}, chess, competition entries that are games & 23 & 7,029 & 288 \\
+Graphic & \emph{Grafik}, Tips \& Tricks $|$ Grafik & 14 & 1,937 & 87 \\
+Hardware & user port, keyboard, interfaces and device control & 6 & 619 & 94 \\
+Music & \emph{Sound Master}, music tool competition entries & 9 & 1,207 & 24 \\
+Printer & \emph{Drucker}, \emph{Printer}, printer graphics, hard copy & 7 & 680 & 85 \\
+Programming & languages, machine code monitors, BASIC extensions, checksummers & 13 & 1,146 & 41 \\
+Utility & \emph{Utilities}, Tips \& Tricks programming aids & 26 & 1,949 & 39 \\
+\midrule
+Total & & 134 & 23,283 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The analyzer had read 159 files in all. Apart from the 134 labeled programs, 18 files are unlabeled: the three generic tips-and-tricks listings and 15 small programs used to test the analyzer itself. Seven files were excluded from the labels automatically. Three are hex dumps and two are 6502 assembler source rather than BASIC, which the analyzer recognized when at least half of a file's lines are hex dump lines or at least 30\% are assembler statements; the next most suspicious BASIC file scores 6\%, so the thresholds were not delicate. The other two were identical copies of other corpus files. Altogether, the 159 files held 23,702 lines, 311,292 tokens and 948,086 bytes.
+
+\paragraph{Listings and files:}
+\emph{64'er} often printed one program in several parts, such as a BASIC loader and a block of machine code in \lstinline[language=C64BASIC]|DATA| lines; these parts were separate files in the corpus. The 134 labeled files belonged to 109 distinct listings. As explained in Section~\ref{sec:evaldesign}, the evaluation always held out whole listings, because the parts of one listing shared their author, their variable names and often whole lines.
+
+\paragraph{The categories were uneven:}
+Table~\ref{tab:corpus} shows that the categories were not equal in number or in kind. Games and Application programs were long and self-contained while Utility and Programming programs were mostly short tools, the median of which being about 40 lines. Hardware and Printer had six and seven programs, which were too few to describe a category well. Section~\ref{sec:prediction} shows that the classifier never predicted them correctly. One Games program for example, \emph{Race without a helmet}, turned out to have been written for the VIC-20, the C64's predecessor. Its article says that it runs only on an unexpanded VIC-20, and it writes to the VIC-20's video registers at 36876--36879. It was printed in a C64 magazine and we left it in its category, but it was one example of why the labels were not treated as perfect.
+
+\subsection{Test sets}
+\label{sec:testsets}
+The corpus was used to develop the analyzer and to tune the classifier, so a result on the corpus alone could reflect our own choices. We therefore collected two sets of programs that played no part in either (Table~\ref{tab:testsets}).
+
+\begin{table}[htbp]
+\centering
+\caption{The two test sets. Both are labeled with the same nine categories as the corpus and are predicted by the model trained on the whole corpus. Lexer-clean files have no lexical error.}
+\label{tab:testsets}
+\small
+\begin{tabularx}{\textwidth}{@{}lYrr@{}}
+\toprule
+Test set & Source and language & Programs & Lexer-clean \\
+\midrule
+\emph{64'er} & further listings from the same archive, German originals & 23 & 23 \\
+Other sources & COMPUTE! magazine (27), Commodore 64 Programmer's Reference Guide (8), GitHub (2), Ahoy! magazine (1), all English & 38 & 36 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{The \emph{64'er} test set:} We first collected 46 further listings from 33 articles of the archive and sorted them into the nine categories by their sections. The corpus was short of programs in its smallest categories, so we then moved 23 of the 46 into the corpus: within each category the listings were sorted by length and alternated between corpus and test set, small categories received the larger share, and the parts of one listing stayed together. The 23 that remain form the \emph{64'er} test set. Its composition is skewed: ten of its programs are Utility programs, nine of which come from a single article of one-line programs.
+
+\paragraph{The other-sources test set:} To test whether the classifier generalized beyond one source (H3), we collected 38 listings from other publications of the time. Most come from COMPUTE!, an American magazine, and eight are the example programs of the graphics and sound chapters of the Commodore 64 Programmer's Reference Guide \cite{c64prg1982}. We gave each program the category that its article would have had in \emph{64'er}. COMPUTE! printed its listings with checksums for its typing aid, the Automatic Proofreader; we removed these and the indentation that the archive's page layout had added to wrapped lines, and changed nothing else. The two files that were not lexer-clean contained scanning errors from the source pages, which we left as printed.
+% ---- end sections/06_corpus ----
+% ---- begin Software Architecture ----
+\section{Software Architecture}
+\label{sec:architecture}
+
+We described the architecture of the analyzer with the 4+1 view model of Kruchten \cite{kruchten1995}, as we did in the research proposal. The model describes a system from four views, each of which answers a different question about it, and ties them together with a fifth view of scenarios: the use cases that the other four views must support. Table~\ref{tab:views} lists the views and the diagrams that show them. The scenario, logical and process views were the most important for this research, because they show what the analyzer does, which classes do it and how they work together while it runs. The development and physical views are shorter, because the analyzer is a single desktop program. Section~\ref{sec:system} then describes how each stage of the analyzer works in detail.
+
+\begin{table}[htbp]
+\centering
+\caption{The five views of the 4+1 model \cite{kruchten1995} and where they are shown.}
+\label{tab:views}
+\small
+\begin{tabularx}{\textwidth}{@{}lYll@{}}
+\toprule
+View & Question it answers & Diagram & Figure \\
+\midrule
+Scenarios & What does the researcher do with the analyzer? & use case diagram & \ref{fig:usecases} \\
+Logical & Which classes make up the analyzer, and how are they related? & class diagrams & \ref{fig:clsfrontend}--\ref{fig:clsui} \\
+Process & What runs when, and on which thread? & sequence diagrams & \ref{fig:seqanalyze}--\ref{fig:seqloop} \\
+Development & How is the source code organized? & package diagram & \ref{fig:development} \\
+Physical & Where does the analyzer run, and which files does it use? & deployment diagram & \ref{fig:physical} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Scenarios view}
+\label{sec:scenarios}
+The analyzer had one actor, the researcher, and the use cases of Figure~\ref{fig:usecases}. A researcher opened a program, usually through the program selector, which lists only the BASIC programs below the project folder together with the folder that each one is in. Analyzing the program ran the lexer, the parser and the analyzer and showed the tokens, the lexical and syntax errors, the token XML and the text report of the 32 analysis groups, which the researcher could switch on and off. Drawing a radar chart showed the program's features, either alone or compared with other programs, categories, authors or the whole corpus, overlaid or side by side and on the percentile or the normalized scale. Predicting the category showed the classifier's decision step by step, with an explanation of the method and the next three categories as small charts that could be swapped onto the large one. The corpus loop repeated the prediction for every labeled program of the corpus, and the chart could be saved as an image together with its values. Every use case could be started with the mouse or from the keyboard. The three scenarios that the process view follows are analyzing a program, drawing a chart and predicting its category, and the corpus loop.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   % system boundary
+   \draw[boundary] (1.75,0.75) rectangle (13.5,-9.45);
+   \node[anchor=north west, font=\linespread{1}\selectfont\sffamily\footnotesize\bfseries] at (1.85,0.7) {C64 BASIC analyzer};
+   % primary use cases
+   \node[usecase] (open)    at (4.5,-0.35) {Open a program};
+   \node[usecase] (analyze) at (4.5,-1.55) {Analyze the program};
+   \node[usecase] (groups)  at (4.5,-2.75) {Choose the analysis groups};
+   \node[usecase] (chart)   at (4.5,-3.95) {Draw a radar chart};
+   \node[usecase] (predict) at (4.5,-5.15) {Predict the category};
+   \node[usecase] (loop)    at (4.5,-6.35) {Loop the predictions through the corpus};
+   \node[usecase] (save)    at (4.5,-7.55) {Save the chart as PNG and CSV};
+   \node[usecase] (export)  at (4.5,-8.75) {Save the program or its token XML};
+   % included and extending use cases
+   \node[usecase] (picker)  at (10.85,-0.35) {Pick it in the program selector};
+   \node[usecase] (compare) at (10.85,-2.15) {Compare with programs, categories or authors};
+   \node[usecase] (norm)    at (10.85,-3.3) {Switch to the normalized view};
+   \node[usecase] (corpus)  at (10.85,-4.55) {Analyze the whole corpus};
+   \node[usecase] (explain) at (10.85,-5.8) {Read the explanation};
+   \node[usecase] (swap)    at (10.85,-6.95) {Swap a runner-up onto the big chart};
+   % actor and its associations
+   \umlactor{0.55,-4.35}{Researcher}
+   \foreach \u in {open,analyze,groups,chart,predict,loop,save,export}
+      \draw (0.8,-4.0) -- (\u.west);
+   % include and extend
+   \draw[dep] (open.east) -- node[lab, above] {\st{include}} (picker.west);
+   \draw[dep] (compare.west) -- node[lab, pos=0.35] {\st{extend}} (chart.north east);
+   \draw[dep] (norm.west) -- node[lab, pos=0.35] {\st{extend}} (chart.east);
+   \draw[dep] (chart.south east) -- node[lab, pos=0.62] {\st{include}} (corpus.west);
+   \draw[dep] (predict.north east) -- node[lab, pos=0.62] {\st{include}} (corpus.south west);
+   \draw[dep] (explain.west) -- node[lab, pos=0.35] {\st{extend}} (predict.east);
+   \draw[dep] (swap.west) -- node[lab, pos=0.35] {\st{extend}} (predict.south east);
+   \draw[dep] (loop.north) -- node[lab, right=1pt, fill=none] {\st{include}} (predict.south);
+\end{tikzpicture}
+\caption{Scenarios view: the use cases of the analyzer. The researcher is the only actor. Drawing a chart and predicting a category both include the analysis of the whole corpus, which is done once and then kept; every use case can also be started from the keyboard.}
+\label{fig:usecases}
+\end{figure}
+
+\subsection{Logical view}
+\label{sec:logical}
+The logical view shows the classes of the analyzer and how they are related. We divided the 42 classes of the analyzer itself into four parts, each with its own class diagram, and show only their main attributes and operations.
+
+\paragraph{The front end} (Figure~\ref{fig:clsfrontend}) consisted of the lexer, its ten token-class automata and the parser. Every automaton implements the same \texttt{TokenRecognizer} interface, so that the lexer can try them in a fixed order and a new token class needs no change to the lexer itself. The lexer produces \texttt{Token} objects, each with its class, its text and its physical line, and records a \texttt{LexicalError} for every character sequence that no automaton accepts. \texttt{XMLTokenReader} rebuilds the tokens from the XML file that the lexer writes, and the \texttt{Parser} builds a \texttt{SyntaxTree} from them while it records the loops, \texttt{IF} chains and jumps.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   \node[cls2] (xml) at (6.55,1.2) {\umln{\textbf{XMLTokenReader}}\nodepart{two}\umlm{+\underline{readTokensFromXML(file) : List<Token>}}};
+   \node[cls] (lexer) at (2.2,-1.6) {\umln{\textbf{Lexer}}
+      \nodepart{two}\umlm{-- tokenRecognizers : List\\-- tokens : List<Token>\\-- lexicalErrors : List}
+      \nodepart{three}\umlm{+analyze(inFile, xmlFile)\\+tokenizeLine(line, n)\\+getTokens() : List<Token>\\+getLexicalErrors() : List}};
+   \node[cls] (token) at (6.55,-1.6) {\umln{\textbf{Token}}
+      \nodepart{two}\umlm{-- type : String\\-- value : String\\-- line : int}
+      \nodepart{three}\umlm{+getType() : String\\+getValue() : String\\+getLine() : int}};
+   \node[cls] (parser) at (11.3,-1.6) {\umln{\textbf{Parser}}
+      \nodepart{two}\umlm{-- loopStack : Deque<OpenLoop>\\-- tree : SyntaxTree}
+      \nodepart{three}\umlm{+Parser(tokens)\\+parseProgram()\\+getAverageLoopBodyLength()\\+getAverageNestingDepth()\\+getAverageBranchingWidth()\\+getAverageJumpDistance()}};
+   \node[cls] (rec) at (2.2,-5.2) {\umln{\st{interface}\\\textbf{TokenRecognizer}}
+      \nodepart{two}\umlm{}
+      \nodepart{three}\umlm{+recognize(input, start) : String\\+getTokenClass() : String}};
+   \node[cls] (err) at (6.55,-5.2) {\umln{\textbf{LexicalError}}
+      \nodepart{two}\umlm{-- line, column : int\\-- message : String}
+      \nodepart{three}\umlm{+getLine() : int\\+getMessage() : String}};
+   \node[cls] (tree) at (11.3,-5.2) {\umln{\textbf{SyntaxTree}}
+      \nodepart{two}\umlm{-- root : SyntaxNode}
+      \nodepart{three}\umlm{+addRoot(node)\\+toXML(file)}};
+   \node[cls] (node) at (11.3,-7.75) {\umln{\textbf{SyntaxNode}}
+      \nodepart{two}\umlm{-- id : int\\-- symbol : String}
+      \nodepart{three}\umlm{+addChild(node)\\+getChildren() : List}};
+   \node[cls] (lnum) at (1.75,-10.45) {\umln{\textbf{TokenClassLineNum}}
+      \nodepart{two}\umlm{-- transitionTable : Map\\-- acceptingStates : Set}
+      \nodepart{three}\umlm{+setLineNumberContext(b)}};
+   \node[cls] (kw) at (5.4,-10.45) {\umln{\textbf{ReservedKeywordsDFA}}
+      \nodepart{two}\umlm{-- transitionTable : Map\\-- acceptingStates : Map}
+      \nodepart{three}\umlm{+recognize(input, start)}};
+   \node[cls2] (others) at (9.75,-10.45) {\umln{\st{8 more automata}}\nodepart{two}\umlm{TokenClassREM, TokenClassString,\\TokenClassArray, TokenClassVariable,\\TokenClassInteger, TokenClassFloat,\\TokenClassComparison, SymbolsDFA}};
+   % realization tree
+   \coordinate (bus) at (2.2,-9.2);
+   \draw[realize] (lnum.north) |- (bus) -- (rec.south);
+   \draw[dash pattern=on 2.5pt off 1.5pt] (kw.north) |- (bus);
+   \draw[dash pattern=on 2.5pt off 1.5pt] (others.north) |- (bus);
+   % associations
+   \draw[aggr] (lexer.south) -- node[lab, right=2pt, fill=none] {tries in order} node[mult, pos=0.88, left=2pt] {10} (rec.north);
+   \draw[assoc] (lexer.east |- token.west) -- node[lab, above] {produces} node[mult, pos=0.85, below] {*} (token.west);
+   \draw[assoc] ($(lexer.east)+(0,-0.9)$) -- (4.5,0 |- {$(lexer.east)+(0,-0.9)$}) |- node[lab, pos=0.25, right=1pt, fill=none] {records} node[mult, pos=0.92, above] {*} (err.west);
+   \draw[assoc] (parser.west) -- node[lab, above] {reads} node[mult, pos=0.85, below] {*} (token.east);
+   \draw[dep] (xml.south) -- node[lab, right=2pt, fill=none] {rebuilds from the XML} (token.north);
+   \draw[comp] (parser.south) -- (tree.north);
+   \draw[comp] (tree.south) -- node[mult, pos=0.85, right] {*} (node.north);
+\end{tikzpicture}
+\caption{Logical view, part 1: the front end. The lexer tries its ten token-class automata in order at each position and writes the tokens, with their line numbers, to an XML file; the parser reads them back and records the loops, \texttt{IF} chains and jumps of the program in a syntax tree. A syntax error in a line is raised as a \texttt{SyntaxError}, after which the parser goes on with the next line. Only the main attributes and operations are shown; underlined operations are static.}
+\label{fig:clsfrontend}
+\end{figure}
+
+\paragraph{The analysis} (Figure~\ref{fig:clsanalysis}) turned the front end's output into features. \texttt{BasicAnalyzer} fills one \texttt{AnalysisMetrics} record, a plain data class of 71 counts, sets and flags, for the analysis groups that are switched on in an \texttt{AnalysisConfig}. \texttt{AnalysisDataPoints} defines each of the 60 features and 4 distributions as a \texttt{DataPoint}, a small function that reads one value from the record; adding a feature therefore means adding one entry to this list, and the charts and the classifier pick it up from there. \texttt{AnalyzerRunner} connects the user interface to the front end and the analysis, and \texttt{AuthorDetector} finds the authors that a listing credits itself.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   \node[cls] (runner) at (2.25,0) {\umln{\textbf{AnalyzerRunner}}
+      \nodepart{two}\umlm{-- \underline{lexer : Lexer}}
+      \nodepart{three}\umlm{+\underline{saveEditorToFile(text)}\\+\underline{runLexer()}\\+\underline{readXML() : String}\\+\underline{runStyleAnalysis(config) : String}\\+\underline{getLexicalErrors() : List}}};
+   \node[cls2] (basic) at (7.4,0.1) {\umln{\textbf{BasicAnalyzer}}
+      \nodepart{two}\umlm{+\underline{analyze(xml, source, config)}\\\quad\underline{: AnalysisMetrics}\\+\underline{formatReport(metrics, config)}\\\quad\underline{: String}\\+\underline{generateReport(xml, config)}\\\quad\underline{: String}}};
+   \node[clsref] (xmlr) at (6.3,2.55) {XMLTokenReader\\[-1pt]\tiny(Figure~\ref{fig:clsfrontend})};
+   \node[clsref] (parser) at (8.55,2.55) {Parser\\[-1pt]\tiny(Figure~\ref{fig:clsfrontend})};
+   \node[clsref] (lexer) at (2.25,-2.65) {Lexer\\[-1pt]\tiny(Figure~\ref{fig:clsfrontend})};
+   \node[cls] (metrics) at (7.15,-4.6) {\umln{\textbf{AnalysisMetrics}}
+      \nodepart{two}\umlm{+totalTokens : int\\+lineNumbers : List<Integer>\\+loopCount : int\\+averageNestingDepth : double\\+commandFrequencies : Map\\+vicAddresses : Set<Integer>\\+sidDetected : boolean\\\dots\ 71 counts, sets and flags}
+      \nodepart{three}\umlm{+relativeStringFrequency() : double\\+averageStringLength() : double\\+petsciiFrequency() : double}};
+   \node[cls2] (config) at (11.9,0.1) {\umln{\textbf{AnalysisConfig}}
+      \nodepart{two}\umlm{+lineIntervals\\+controlFlowMetrics\\+sidSynthesis\\\dots\ 32 boolean switches}};
+   \node[cls] (points) at (2.25,-5.6) {\umln{\textbf{AnalysisDataPoints}}
+      \nodepart{two}\umlm{+\underline{ALL : List<DataPoint>}}
+      \nodepart{three}\umlm{+\underline{fullConfig() : AnalysisConfig}\\+\underline{isEnabled(config, group)}}};
+   \node[cls] (point) at (2.25,-8.55) {\umln{\textbf{DataPoint}}
+      \nodepart{two}\umlm{-- group : String\\-- name : String\\-- metric : Metric}
+      \nodepart{three}\umlm{+isDistribution() : boolean}};
+   \node[cls2] (author) at (11.55,-4.3) {\umln{\textbf{AuthorDetector}}
+      \nodepart{two}\umlm{+\underline{identifyAuthors(name, source)}\\\quad\underline{: List<String>}}};
+   \node[font=\linespread{1}\selectfont\sffamily\tiny\itshape, align=center] at (11.55,-5.3) {used by MainGUI and RadarChart};
+   % edges
+   \draw[dep] (runner.south) -- node[lab, right=2pt, fill=none] {runs} (lexer.north);
+   \draw[dep] (runner.east |- basic.west) -- node[lab, above] {runs} (basic.west);
+   \draw[dep] (xmlr.south |- basic.north) -- node[lab, left=1pt, fill=none] {reads tokens} (xmlr.south);
+   \draw[dep] (parser.south |- basic.north) -- node[lab, right=1pt, fill=none] {control flow} (parser.south);
+   \draw[dep] (basic.east |- config.west) -- node[lab, above, align=center] {enabled\\groups} (config.west);
+   \draw[assoc] (basic.south -| metrics.north) -- node[lab, right=2pt, fill=none] {fills} (metrics.north);
+   \draw[comp] (points.south) -- node[mult, pos=0.85, right] {64} (point.north);
+   \draw[dep] (point.east) -| node[lab, pos=0.25, above] {reads one value} ($(metrics.south west)+(0.6,0)$);
+\end{tikzpicture}
+\caption{Logical view, part 2: the analysis. \texttt{BasicAnalyzer} walks through the token XML once, runs the parser for the control flow, and fills one \texttt{AnalysisMetrics} record with the counts, sets and flags of the switched-on analysis groups. \texttt{AnalysisDataPoints} turns the record into the 60 features and 4 distributions, each \texttt{DataPoint} reading one value. Dashed boxes are classes shown in Figure~\ref{fig:clsfrontend}.}
+\label{fig:clsanalysis}
+\end{figure}
+
+\paragraph{The corpus, the classifier and the chart model} (Figure~\ref{fig:clsmodel}) worked on all programs at once. \texttt{CategoryProfiler} analyzes every file of the corpus folder, labels it with its category folder and its listing, and keeps the resulting \texttt{Program} objects until the corpus changes. \texttt{CategoryPredictor} builds a \texttt{Corpus} of spoke positions from these programs, cross-validates the shrinkage threshold once, and trains one \texttt{Model} for every listing that it has to hold out; each prediction returns a \texttt{Result} with the ranking, the probabilities and the contribution of every spoke. \texttt{RadarChart} turns a \texttt{Request} from the user interface into a set of \texttt{Series} on 60 \texttt{Axis} objects. The classifier and the chart share the same scales, so that the classifier sees exactly the positions that the chart draws, and the \texttt{Normalisation} of the normalized view is taken from the classifier's own model.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   % row 1
+   \node[cls] (prof) at (2.2,0) {\umln{\st{utility}\\\textbf{CategoryProfiler}}
+      \nodepart{two}\umlm{-- \underline{cachedCorpus : List}}
+      \nodepart{three}\umlm{+\underline{corpusFor(dir)}\\\quad\underline{: List<Program>}\\+\underline{analyzeFile(path)}\\\quad\underline{: AnalysisMetrics}\\+\underline{listingOf(category, title)}\\+\underline{nonBasicReason(text)}}};
+   \node[cls] (pred) at (6.85,0) {\umln{\st{utility}\\\textbf{CategoryPredictor}}
+      \nodepart{two}\umlm{-- \underline{cached : Corpus}}
+      \nodepart{three}\umlm{+\underline{predict(raw, source, dir)}\\\quad\underline{: Result}\\+\underline{corpus(dir) : Corpus}\\+\underline{train(xs, labels, \dots, $\Delta$)}\\\quad\underline{: Model}}};
+   \node[cls] (res) at (11.5,0) {\umln{\textbf{Result}}
+      \nodepart{two}\umlm{+ranking : int[\,]\\+probability : double[\,]\\+contribution : double[\,][\,]\\+heldOutListing : String}
+      \nodepart{three}\umlm{+best() : String\\+probabilityOf(rank)}};
+   % row 2
+   \node[cls] (prog) at (2.2,-4.35) {\umln{\textbf{Program}}
+      \nodepart{two}\umlm{-- path : String\\-- category : String\\-- listing : String\\-- metrics : AnalysisMetrics\\-- scalars : double[\,]}
+      \nodepart{three}\umlm{+isLabelled() : boolean}};
+   \node[cls] (corp) at (6.85,-4.35) {\umln{\textbf{Corpus}}
+      \nodepart{two}\umlm{-- xs : List<double[\,]>\\-- labels, listings : List\\-- scales : Axis[\,]\\-- delta : double\\-- cvCorrect : int[\,]}
+      \nodepart{three}\umlm{+modelFor(listing) : Model\\+trainWithout(listing, $\Delta$)}};
+   \node[cls] (model) at (11.5,-4.35) {\umln{\textbf{Model}}
+      \nodepart{two}\umlm{-- centroid : double[\,][\,]\\-- overall : double[\,]\\-- scale : double[\,]\\-- s0, delta : double}
+      \nodepart{three}\umlm{+scores(x) : double[\,]\\+contributions(x)}};
+   % row 3
+   \node[cls2] (req) at (2.2,-8.6) {\umln{\textbf{Request}}
+      \nodepart{two}\umlm{-- programName : String\\-- files : List<Path>\\-- categories : List<String>\\-- authors : List<String>\\-- wholeCorpus : boolean\\-- layout : Layout}};
+   \node[cls] (chart) at (6.85,-8.6) {\umln{\textbf{RadarChart}}
+      \nodepart{two}\umlm{-- series : List<Series>\\-- layout : Layout\\-- normalisation}
+      \nodepart{three}\umlm{+\underline{build(request, dir)}\\+\underline{scalesFor(programs)}\\\quad\underline{: Axis[\,]}\\+withLayout(layout)\\+mainProgram() : Series}};
+   \node[cls2] (ser) at (11.5,-8.6) {\umln{\textbf{Series}}
+      \nodepart{two}\umlm{-- name : String\\-- kind : Kind\\-- raw : double[\,]\\-- scaled : double[\,]\\-- style : Style}};
+   % row 4
+   \node[cls] (axis) at (3.4,-12.5) {\umln{\textbf{Axis}}
+      \nodepart{two}\umlm{-- dataPoint : int\\-- low : double {\tiny(5th percentile)}\\-- high : double {\tiny(95th)}}
+      \nodepart{three}\umlm{+scale(raw) : double}};
+   \node[cls] (norm) at (10.4,-12.5) {\umln{\textbf{Normalisation}}
+      \nodepart{two}\umlm{-- overall : double[\,]\\-- scale : double[\,]}
+      \nodepart{three}\umlm{+\underline{of(result)}\\+z(dataPoint, position)}};
+   % edges, row 1
+   \draw[dep] (pred.west |- prof.east) -- node[lab, above] {corpusFor} (prof.east);
+   \draw[dep] (pred.east |- res.west) -- node[lab, above] {\st{create}} (res.west);
+   % vertical
+   \draw[comp] (prof.south) -- node[mult, pos=0.85, right] {*} node[lab, pos=0.45, right=2pt, fill=none] {cached} (prog.north);
+   \draw[comp] (pred.south) -- node[mult, pos=0.85, right] {1} node[lab, pos=0.45, right=2pt, fill=none] {cached} (corp.north);
+   \draw[dep] (res.south) -- node[lab, right=2pt, fill=none] {copied from} (model.north);
+   % row 2
+   \draw[assoc] (corp.west |- prog.east) -- node[lab, above] {labeled} node[mult, pos=0.85, below] {134} (prog.east);
+   \draw[comp] (corp.east |- model.west) -- node[lab, above] {held-out} node[mult, pos=0.85, below] {*} (model.west);
+   % row 3
+   \draw[dep] (chart.west |- req.east) -- node[lab, above] {build} (req.east);
+   \draw[comp] (chart.east |- ser.west) -- node[mult, pos=0.85, below] {*} (ser.west);
+   % row 4
+   \draw[assoc] ($(chart.south)+(-0.6,0)$) |- node[mult, pos=0.8, above] {60} (axis.east);
+   \draw[assoc] ($(chart.south)+(0.6,0)$) |- node[mult, pos=0.8, above] {0..1} (norm.west);
+\end{tikzpicture}
+\caption{Logical view, part 3: the corpus, the classifier and the chart model. \texttt{CategoryProfiler} analyzes and labels every corpus file once and keeps the result; \texttt{CategoryPredictor} builds a \texttt{Corpus} from it, trains one \texttt{Model} per held-out listing and returns a \texttt{Result} for each prediction. \texttt{RadarChart} turns a \texttt{Request} into series on 60 axes. Two dependencies are left out for clarity: the classifier uses the chart's \texttt{scalesFor}, so that it sees exactly the positions that the chart draws, and the chart uses the profiler's cached corpus.}
+\label{fig:clsmodel}
+\end{figure}
+
+\paragraph{The user interface} (Figure~\ref{fig:clsui}) was built around \texttt{MainGUI}, the main window, which owns the editor, the chart panel and the prediction panel. \texttt{RadarChartPanel} draws a \texttt{RadarChart} and handles zooming, panning and tool tips; \texttt{PredictionPanel} animates a \texttt{Result}. \texttt{ProgramPicker}, \texttt{FileManager} and \texttt{Shortcuts} provide the program selector, the file operations and the keyboard shortcuts of every button, and five helper classes color the source code, mark the errors, number the lines, fill the token table and wrap the toolbar.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   % Swing classes
+   \node[clsref] (jdialog) at (2.2,3.15) {JDialog\\[-1pt]\tiny(Swing)};
+   \node[clsref] (jframe) at (6.85,3.15) {JFrame\\[-1pt]\tiny(Swing)};
+   \node[clsref] (worker) at (10.45,3.15) {SwingWorker\\[-1pt]\tiny(Swing, background thread)};
+   \node[clsref] (jcomp) at (11.55,-1.55) {JComponent\\[-1pt]\tiny(Swing)};
+   % classes
+   \node[cls] (gui) at (6.85,-0.85) {\umln{\textbf{MainGUI}}
+      \nodepart{two}\umlm{-- sourceEditor : JTextPane\\-- analysisConfig\\-- loopOrder : List<Program>}
+      \nodepart{three}\umlm{+\underline{main(args)}\\-- generateRadarChart()\\-- predictCategory()\\-- startLoop(), stopLoop()\\-- nextLoopProgram()\\-- saveRadarChart()}};
+   \node[cls] (picker) at (2.2,0.75) {\umln{\textbf{ProgramPicker}}
+      \nodepart{two}\umlm{-- entries : List<Entry>}
+      \nodepart{three}\umlm{+\underline{choose(owner, title, base,}\\\quad\underline{multiple, current) : List}\\+\underline{findPrograms(base)}}};
+   \node[cls2] (files) at (2.2,-1.75) {\umln{\textbf{FileManager}}\nodepart{two}\umlm{+\underline{openFile(parent, editor)}\\+\underline{saveFile(parent, editor, file)}}};
+   \node[cls2] (keys) at (2.2,-3.75) {\umln{\textbf{Shortcuts}}\nodepart{two}\umlm{+\underline{key(code, modifiers)}\\+\underline{bind(root, key, name, action)}\\+\underline{show(button, key)}}};
+   \node[cls2] (help) at (2.2,-6.05) {\umln{\st{editor helpers}}\nodepart{two}\umlm{SyntaxHighlighter,\\ErrorHighlighter, TextLineNumber,\\TokenTableLoader, WrapLayout}};
+   \node[cls] (radar) at (11.55,1.0) {\umln{\textbf{RadarChartPanel}}
+      \nodepart{two}\umlm{-- chart : RadarChart\\-- zoom : double}
+      \nodepart{three}\umlm{+setChart(chart, config)\\+setNormalised(on)\\+setHighlightShared(on)\\+renderImage() : Image}};
+   \node[cls] (predp) at (11.55,-4.2) {\umln{\textbf{PredictionPanel}}
+      \nodepart{two}\umlm{-- result : Result\\-- timer, holdTimer : Timer}
+      \nodepart{three}\umlm{+start(result, name, author)\\+setLoop(status)\\+swapWithBigChart(slot)\\+next()}};
+   \node[cls2] (loop) at (11.55,-7.35) {\umln{\textbf{LoopStatus}}\nodepart{two}\umlm{+position, total, round : int\\+trueCategory : String}};
+   \node[clsref] (model) at (7.45,-5.75) {AnalyzerRunner,\\AuthorDetector, RadarChart,\\CategoryProfiler,\\CategoryPredictor\\[-1pt]\tiny(Figures~\ref{fig:clsanalysis} and~\ref{fig:clsmodel})};
+   % generalization
+   \draw[gen] (gui.north) -- (jframe.south);
+   \draw[gen] (picker.north) -- (jdialog.south);
+   \draw[gen] (radar.south) -- (jcomp.north);
+   \draw[gen] (predp.north) -- (jcomp.south);
+   % MainGUI's parts and uses
+   \draw[comp] (gui.east |- radar.west) -- node[mult, pos=0.85, below] {1} (radar.west);
+   \draw[comp] ($(gui.south east)+(-0.35,0)$) |- node[mult, pos=0.92, below] {1} (predp.west);
+   \draw[comp] (predp.south) -- node[mult, pos=0.8, right] {0..1} (loop.north);
+   \draw[dep] ($(gui.north)+(1.15,0)$) |- node[lab, pos=0.25, right=1pt, fill=none] {runs tasks in} (worker.west);
+   \draw[dep] (gui.west |- picker.east) -- node[lab, above] {open} (picker.east);
+   \draw[dep] (gui.west |- files.east) -- node[lab, above, align=center] {open,\\save} (files.east);
+   \draw[dep] ($(gui.south west)+(0.3,0)$) |- node[lab, pos=0.75, above] {keys} (keys.east);
+   \draw[dep] ($(gui.south west)+(0.3,0)$) |- (help.east);
+   \draw[dep] (gui.south -| model.north) -- node[lab, right=2pt, fill=none] {calls} (model.north);
+\end{tikzpicture}
+\caption{Logical view, part 4: the user interface. \texttt{MainGUI} owns the two drawing panels and starts every long task in a \texttt{SwingWorker}, so that the window stays responsive; the panels draw what the model classes compute. \texttt{PredictionPanel} animates a prediction with Swing timers and, during the corpus loop, holds a \texttt{LoopStatus}. Dashed boxes are Swing classes and classes shown in the earlier figures.}
+\label{fig:clsui}
+\end{figure}
+
+\subsection{Process view}
+\label{sec:processview}
+The analyzer ran as one Java process with three kinds of threads. Swing's event dispatch thread handled all input and drawing. Every task that could take longer than a moment, such as analyzing a program, building a chart, predicting a category or preparing the next program of the corpus loop, ran on a background thread of a \texttt{SwingWorker}, and handed its result back to the event thread when it was done, so that the window never stopped responding. The animations of the prediction screen ran on Swing timers, which also fire on the event thread: one that redraws the animation every 16~ms and one that counts down the pause of 3.5~seconds between two programs of the corpus loop.
+
+Two results were shared between threads and kept for later calls: the analyzed corpus in \texttt{CategoryProfiler} and the cross-validated classifier in \texttt{CategoryPredictor}. Each is computed at its first use, about five seconds for the corpus and half a second for the cross-validation on our test machine, and each is guarded by a lock, so that two background tasks never compute it twice. The stages of the front end passed their data through files: the program in the editor was saved as \texttt{basic\_program.txt}, and the lexer wrote its tokens to \texttt{output.xml}, which the analyzer and the parser then read. Corpus programs were analyzed through temporary files instead, so that analyzing the corpus never overwrote the files of the program in the editor. Figures~\ref{fig:seqanalyze}, \ref{fig:seqpredict} and~\ref{fig:seqloop} show the three main scenarios.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   % participants: x positions
+   \def\xR{0.55}\def\xG{2.65}\def\xW{4.95}\def\xL{7.35}\def\xB{9.75}\def\xP{12.25}
+   \umlactor{\xR,0.05}{Researcher}
+   \node[seqhead] at (\xG,0) {MainGUI\\[-1pt]{\tiny\st{event thread}}};
+   \node[seqhead] at (\xW,0) {SwingWorker\\[-1pt]{\tiny\st{background}}};
+   \node[seqhead] at (\xL,0) {Lexer};
+   \node[seqhead] at (\xB,0) {BasicAnalyzer};
+   \node[seqhead] at (\xP,0) {Parser};
+   \foreach \x in {\xR,\xG,\xW,\xL,\xB,\xP} \draw[lifeline] (\x,-0.5) -- (\x,-11.2);
+   % activation bars
+   \seqact{\xG}{-0.95}{-1.6}
+   \seqact{\xW}{-1.5}{-10.15}
+   \seqact{\xL}{-2.9}{-4.55}
+   \seqact{\xB}{-5.15}{-8.7}
+   \seqact{\xP}{-6.85}{-7.45}
+   \seqact{\xG}{-10.1}{-10.75}
+   % messages
+   \seqmsg{\xR}{\xG-0.08}{-1.0}{1: Analyze (Ctrl+R)}
+   \seqmsg{\xG+0.08}{\xW-0.08}{-1.55}{2: execute()}
+   \seqself{\xW+0.08}{-2.05}{3: saveEditorToFile(text)}
+   \seqmsg{\xW+0.08}{\xL-0.08}{-2.95}{4: analyze(txt, xml)}
+   \seqfrag{5.75}{-3.25}{9.1}{-4.2}{loop}{[each line]}
+   \seqself{\xL+0.08}{-3.65}{5: tokenizeLine(line, n)}
+   \seqret{\xL-0.08}{\xW+0.08}{-4.5}{6: tokens, errors}
+   \seqmsg{\xW+0.08}{\xB-0.08}{-5.2}{7: generateReport(xml, config)}
+   \seqfrag{8.1}{-5.5}{11.55}{-6.45}{loop}{[each TOK element]}
+   \seqself{\xB+0.08}{-5.9}{8: update counts, flags}
+   \seqmsg{\xB+0.08}{\xP-0.08}{-6.9}{9: parseProgram()}
+   \seqret{\xP-0.08}{\xB+0.08}{-7.4}{10: loops, IFs, jumps}
+   \seqself{\xB+0.08}{-7.85}{11: formatReport(\dots)}
+   \seqret{\xB-0.08}{\xW+0.08}{-8.65}{12: report text}
+   \seqself{\xW+0.08}{-9.15}{13: identifyAuthors(name, text)}
+   \seqmsg{\xW-0.08}{\xG+0.08}{-10.1}{14: done()}
+   \seqret{\xG-0.08}{\xR}{-10.7}{15: results shown}
+\end{tikzpicture}
+\caption{Process view, scenario 1: analyzing the program in the editor. The window's event thread only hands a copy of the editor text to a background worker, and shows the tokens, errors, token XML and report when the worker is done. The worker saves the text as \texttt{basic\_program.txt} and runs the lexer, which writes the token stream to \texttt{output.xml}; the analyzer then reads the XML twice, once for the counts and once, through \texttt{XMLTokenReader}, for the parser. \texttt{AnalyzerRunner} wraps steps 3, 4 and 7; \texttt{AuthorDetector} reads the credits from the text itself.}
+\label{fig:seqanalyze}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml, seqhead/.append style={text width=1.63cm}]
+   \def\xR{0.62}\def\xG{2.25}\def\xW{4.17}\def\xC{6.09}\def\xP{8.01}\def\xN{9.93}\def\xA{11.85}
+   \umlactor{\xR,0.05}{Researcher}
+   \node[seqhead] at (\xG,0) {MainGUI\\[-1pt]{\tiny\st{event thread}}};
+   \node[seqhead] at (\xW,0) {SwingWorker\\[-1pt]{\tiny\st{background}}};
+   \node[seqhead] at (\xC,0) {RadarChart};
+   \node[seqhead] at (\xP,0) {Category-\\[-2pt]Profiler};
+   \node[seqhead] at (\xN,0) {Category-\\[-2pt]Predictor};
+   \node[seqhead] at (\xA,0) {Prediction-\\[-2pt]Panel};
+   \foreach \x in {\xR,\xG,\xW,\xC,\xP,\xN,\xA} \draw[lifeline] (\x,-0.5) -- (\x,-14.55);
+   % activation bars
+   \seqact{\xG}{-0.95}{-1.55}\seqact{\xG}{-5.95}{-6.4}\seqact{\xG}{-6.7}{-7.3}\seqact{\xG}{-12.05}{-12.65}
+   \seqact{\xW}{-1.45}{-6.05}\seqact{\xW}{-7.2}{-12.15}
+   \seqact{\xC}{-2.0}{-5.55}
+   \seqact{\xP}{-2.55}{-4.3}\seqact{\xP}{-8.3}{-8.9}
+   \seqact{\xN}{-7.75}{-11.65}
+   \seqact{\xA}{-12.55}{-14.15}
+   % drawing a chart
+   \seqmsg{\xR}{\xG-0.08}{-1.0}{1: Generate (Ctrl+G)}
+   \seqmsg{\xG+0.08}{\xW-0.08}{-1.5}{2: execute()}
+   \seqmsg{\xW+0.08}{\xC-0.08}{-2.05}{3: build(request, dir)}
+   \seqmsg{\xC+0.08}{\xP-0.08}{-2.6}{4: corpusFor(dir)}
+   \seqfrag{6.85}{-2.9}{11.15}{-3.95}{opt}{[first call, or the corpus changed]}
+   \seqself{\xP+0.08}{-3.35}{5: analyzeFile() for each of\\\phantom{5: }the 159 files}
+   \seqret{\xP-0.08}{\xC+0.08}{-4.25}{6: programs}
+   \seqself{\xC+0.08}{-4.75}{7: scalesFor(corpus)}
+   \seqret{\xC-0.08}{\xW+0.08}{-5.5}{8: chart}
+   \seqmsg{\xW-0.08}{\xG+0.08}{-6.0}{9: done(): setChart}
+   % predicting the category
+   \seqmsg{\xR}{\xG-0.08}{-6.75}{10: Predict (Ctrl+P)}
+   \seqmsg{\xG+0.08}{\xW-0.08}{-7.25}{11: execute()}
+   \seqmsg{\xW+0.08}{\xN-0.08}{-7.8}{12: predict(raw, source, dir)}
+   \seqmsg{\xN-0.08}{\xP+0.08}{-8.35}{13: corpusFor(dir)}
+   \seqret{\xP+0.08}{\xN-0.08}{-8.85}{14: programs (cached)}
+   \seqfrag{8.7}{-9.15}{12.75}{-10.05}{opt}{[first prediction]}
+   \seqself{\xN+0.08}{-9.55}{15: cross-validate $\Delta$}
+   \seqself{\xN+0.08}{-10.35}{16: modelFor(own listing)}
+   \seqself{\xN+0.08}{-10.95}{17: scores, probabilities}
+   \seqret{\xN-0.08}{\xW+0.08}{-11.6}{18: Result}
+   \seqmsg{\xW-0.08}{\xG+0.08}{-12.1}{19: done()}
+   \seqmsg{\xG+0.08}{\xA-0.08}{-12.6}{20: start(result, name, author)}
+   \seqfrag{10.55}{-12.9}{13.15}{-13.8}{loop}{[timer, 16 ms]}
+   \seqself{\xA+0.08}{-13.3}{21: animate}
+   \seqret{\xA-0.08}{\xR}{-14.1}{22: verdict, probabilities and runner-ups shown}
+\end{tikzpicture}
+\caption{Process view, scenario 2: drawing a radar chart and predicting the category of the program. The first chart analyzes the whole corpus once (step 5, about five seconds), and the first prediction cross-validates the shrinkage threshold once (step 15); both results are kept for later calls. The prediction is computed in the background and only then animated on the event thread by a Swing timer.}
+\label{fig:seqpredict}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   \def\xR{0.62}\def\xG{2.55}\def\xW{4.72}\def\xP{6.9}\def\xN{9.08}\def\xA{11.26}
+   \umlactor{\xR,0.05}{Researcher}
+   \node[seqhead] at (\xG,0) {MainGUI\\[-1pt]{\tiny\st{event thread}}};
+   \node[seqhead] at (\xW,0) {SwingWorker\\[-1pt]{\tiny\st{background}}};
+   \node[seqhead] at (\xP,0) {Category-\\[-2pt]Profiler};
+   \node[seqhead] at (\xN,0) {Category-\\[-2pt]Predictor};
+   \node[seqhead] at (\xA,0) {Prediction-\\[-2pt]Panel};
+   \foreach \x in {\xR,\xG,\xW,\xP,\xN,\xA} \draw[lifeline] (\x,-0.5) -- (\x,-11.6);
+   % activation bars
+   \seqact{\xG}{-0.95}{-1.95}\seqact{\xG}{-2.5}{-3.3}\seqact{\xG}{-6.7}{-7.35}\seqact{\xG}{-9.15}{-9.4}\seqact{\xG}{-10.45}{-11.4}
+   \seqact{\xW}{-3.2}{-6.8}
+   \seqact{\xP}{-4.0}{-4.55}
+   \seqact{\xN}{-5.65}{-6.25}
+   \seqact{\xA}{-7.25}{-9.25}
+   % messages
+   \seqmsg{\xR}{\xG-0.08}{-1.0}{1: Loop the corpus (L)}
+   \seqself{\xG+0.08}{-1.45}{2: startLoop()}
+   \seqfrag{1.65}{-2.15}{13.62}{-9.95}{loop}{[until the loop is stopped]}
+   \seqself{\xG+0.08}{-2.55}{3: nextLoopProgram(): score the last verdict}
+   \seqmsg{\xG+0.08}{\xW-0.08}{-3.25}{4: execute()}
+   \seqfrag{3.87}{-3.5}{10.05}{-5.35}{opt}{[a new round]}
+   \seqmsg{\xW+0.08}{\xP-0.08}{-4.05}{5: corpusFor(dir)}
+   \seqret{\xP-0.08}{\xW+0.08}{-4.5}{6: 134 labeled programs}
+   \seqself{\xW+0.08}{-4.85}{7: shuffle(order)}
+   \seqmsg{\xW+0.08}{\xN-0.08}{-5.7}{8: predict(p.scalars, file, dir)}
+   \seqret{\xN-0.08}{\xW+0.08}{-6.2}{9: Result, own listing held out}
+   \seqmsg{\xW-0.08}{\xG+0.08}{-6.75}{10: done()}
+   \seqmsg{\xG+0.08}{\xA-0.08}{-7.3}{11: start(result, name, author); setLoop(status)}
+   \seqself{\xA+0.08}{-7.75}{12: animate, mark\\\phantom{12: }the verdict}
+   \seqself{\xA+0.08}{-8.5}{13: hold 3.5 s}
+   \seqmsg{\xA-0.08}{\xG+0.08}{-9.2}{14: onNext}
+   \node[font=\linespread{1}\selectfont\sffamily\tiny\itshape, anchor=west, inner sep=1pt, align=left] at (1.8,-9.58) {Keys during the hold: Space, Enter, the right arrow or N skip it;\\ 1--4 swap a runner-up and restart it; H pauses it.};
+   \seqmsg{\xR}{\xG-0.08}{-10.5}{15: L or Esc}
+   \seqself{\xG+0.08}{-10.9}{16: stopLoop(): score of the round}
+\end{tikzpicture}
+\caption{Process view, scenario 3: the corpus loop. Each round predicts the 134 labeled programs in a new random order, every program with its own listing held out, so that a complete round reproduces the cross-validated result of 58 correct predictions. The next prediction is computed in the background while the event thread shows the current one.}
+\label{fig:seqloop}
+\end{figure}
+
+\subsection{Development view}
+\label{sec:devview}
+The analyzer consisted of 56 Java source files in one folder and in Java's default package, and used no libraries beyond the Java standard library. It is compiled with \texttt{javac *.java} and started with \texttt{java MainGUI}, so it needs no build tool. Figure~\ref{fig:development} groups the files into four layers, each of which uses only the layers below it, and the test programs. Each test is a Java program with its own \texttt{main} method, and so is the evaluation of the classifier, \texttt{CategoryPredictor}, which prints the cross-validation and the results on the test folders that it is given.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   \tikzset{layer/.style={pkg=8.45cm, minimum height=1.25cm}}
+   \node[layer] (ui) at (4.43,0) {\textbf{11 classes:} MainGUI, RadarChartPanel, PredictionPanel, ProgramPicker, FileManager, Shortcuts, SyntaxHighlighter, ErrorHighlighter, TextLineNumber, TokenTableLoader, WrapLayout};
+   \pkgtab{ui}{User interface}
+   \node[layer, below=1.05cm of ui] (model) {\textbf{6 classes:} CategoryProfiler, CategoryPredictor, RadarChart, CategoryReport, GameProfiler, Features};
+   \pkgtab{model}{Corpus, classification and chart model}
+   \node[layer, below=1.05cm of model] (anal) {\textbf{6 classes:} BasicAnalyzer, AnalysisConfig, AnalysisMetrics, AnalysisDataPoints, AuthorDetector, AnalyzerRunner};
+   \pkgtab{anal}{Analysis}
+   \node[layer, below=1.05cm of anal] (front) {\textbf{19 classes:} Lexer, TokenRecognizer, ReservedKeywordsDFA, SymbolsDFA, TokenClassArray, TokenClassComparison, TokenClassFloat, TokenClassInteger, TokenClassLineNum, TokenClassREM, TokenClassString, TokenClassVariable, Token, LexicalError, XMLTokenReader, Parser, SyntaxTree, SyntaxNode, SyntaxError};
+   \pkgtab{front}{Front end}
+   \node[pkg=3.55cm, anchor=north west] (tests) at ($(front.north east)+(0.9,2.0)$) {\textbf{14 programs:}\\LexerContextTest (28 cases)\\ParserTest (22 cases)\\LexerTest\\ReservedKeywordsDFATest\\SymbolsDFATest\\8 TokenClass\dots Test programs\\ParserDemo};
+   \pkgtab{tests}{Tests}
+   \node[draw=umlink, fill=umlsoft, dashed, text width=12.95cm, minimum height=0.75cm, align=center, anchor=north west] (jdk) at ($(front.south west)+(0,-0.45)$) {Java standard library, used by every layer: Swing (windows, painting, timers, \texttt{SwingWorker}), the DOM parser of \texttt{javax.xml}, file and collection classes};
+   % dependencies between layers
+   \draw[dep] ($(ui.south)+(2.6,0)$) -- node[lab, right=2pt, fill=none] {uses} ($(model.north)+(2.6,0)$);
+   \draw[dep] ($(model.south)+(2.6,0)$) -- node[lab, right=2pt, fill=none] {uses} ($(anal.north)+(2.6,0)$);
+   \draw[dep] ($(anal.south)+(2.6,0)$) -- node[lab, right=2pt, fill=none] {uses} ($(front.north)+(2.6,0)$);
+   \draw[dep] (tests.west |- front.east) -- node[lab, above] {tests} (front.east);
+\end{tikzpicture}
+\caption{Development view: the 56 source files grouped into four layers and the tests. All classes sit in Java's default package in one folder, \texttt{C64 BASIC compiler}, so the layers are a logical grouping. Each layer uses only layers below it, sometimes skipping one: the user interface, for instance, shows the lexer's \texttt{Token} and \texttt{LexicalError} objects directly.}
+\label{fig:development}
+\end{figure}
+
+The code, the corpus and the test sets are kept together in one repository:
+\begin{center}
+\repourl
+\end{center}
+Table~\ref{tab:repo} shows its layout. Started from its own folder, the analyzer finds the corpus as the folder \texttt{BASIC Programs} beside it, so the repository can be cloned and run without any configuration.
+
+\begin{table}[htbp]
+\centering
+\caption{The main folders of the repository.}
+\label{tab:repo}
+\small
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Folder & Contents \\
+\midrule
+\texttt{C64 BASIC compiler} & the analyzer: the 56 Java source files, including the tests \\
+\texttt{BASIC Programs} & the corpus: nine category folders, the analyzer's small test programs and the unlabeled listings \\
+\texttt{New BASIC Programs} & the \emph{64'er} test set, in the same nine category folders \\
+\texttt{New BASIC Programs (other sources)} & the other-sources test set, in the same nine category folders \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Physical view}
+\label{sec:physview}
+The analyzer ran on a single computer and needed no network, server or database (Figure~\ref{fig:physical}). Any computer with a Java runtime could run it: the analysis of the whole corpus took about five seconds on our test machine, and the analysis of one program about 21~ms. It read the corpus and the test sets from the folders beside its own and wrote its working files and saved charts into its own folder. The VICE emulator \cite{vice}, installed on the same computer, was used only to check that the listings are valid C64 BASIC and to make the games runnable on an emulated C64; it is not part of the analyzer.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[uml]
+   % the computer
+   \node[node3d, minimum width=12.6cm, minimum height=8.15cm, anchor=north west] (pc) at (0.15,0.2) {};
+   \threed{pc}
+   \node[anchor=north west, inner sep=3pt] at (pc.north west) {\st{device} \textbf{Researcher's computer}};
+   % Java runtime with the analyzer
+   \node[draw=umlink, fill=white, line width=0.55pt, minimum width=5.7cm, minimum height=3.35cm, anchor=north west] (jvm) at (0.45,-0.55) {};
+   \node[anchor=north west, align=left, inner sep=3pt] at (jvm.north west) {\st{execution environment}\\\textbf{Java runtime}};
+   \node[artifact=4.9cm] (app) at (3.3,-2.85) {\st{artifact} \textbf{C64 BASIC analyzer}\\56 compiled Java classes, started with \texttt{java MainGUI} in the analyzer's folder};
+   % VICE
+   \node[node3d, minimum width=5.7cm, minimum height=2.95cm, anchor=north west] (vice) at (0.45,-4.65) {};
+   \threed{vice}
+   \node[anchor=north west, align=left, inner sep=3pt] at (vice.north west) {\st{optional, for checking}\\\textbf{VICE emulator, x64sc}};
+   \node[artifact=4.9cm] (disks) at (3.3,-6.55) {\st{artifact} \texttt{Games 1.d64}, \texttt{Games 2.d64}: the games, written from their listings with petcat and c1541};
+   % folders
+   \node[artifact=4.6cm] (corpus) at (9.7,-1.1) {\st{folder} \textbf{BASIC Programs}\\the corpus: 9 category folders, 159 files};
+   \node[artifact=4.6cm] (tests) at (9.7,-2.75) {\st{folder} \textbf{New BASIC Programs}, \textbf{New BASIC Programs (other sources)}: the two test sets};
+   \node[artifact=4.6cm] (work) at (9.7,-4.75) {\st{folder} \textbf{C64 BASIC compiler}\\the sources and classes, the working files \texttt{basic\_program.txt} and \texttt{output.xml}, and \texttt{radar\_charts/} with the saved PNG and CSV files};
+   % connections
+   \draw[assoc] ($(app.north east)+(0,-0.15)$) -- node[lab, above, sloped] {reads} (corpus.west);
+   \draw[assoc] (app.east) -- node[lab, above, sloped] {reads} (tests.west);
+   \draw[{Straight Barb[length=1.8mm,width=2mm]}-{Straight Barb[length=1.8mm,width=2mm]}] ($(app.south east)+(0,0.15)$) -- node[lab, below, sloped] {reads, writes} (work.west);
+   % the repository
+   \node[node3d, text width=8cm, align=center, anchor=north] (git) at ($(pc.south)+(0,-0.95)$) {\st{remote} \textbf{GitHub repository}\\\repourl};
+   \threed{git}
+   \node[node3d, text width=8cm, align=center] at (git) {\st{remote} \textbf{GitHub repository}\\\repourl};
+   \draw (pc.south) -- node[lab, right=2pt, fill=none] {git over HTTPS} (git.north);
+\end{tikzpicture}
+\caption{Physical view: the analyzer runs on one computer, in a Java runtime, and needs no network or server. It reads the corpus and the test sets from the folders beside its own and writes its working files and saved charts into its own folder. The VICE emulator, on the same computer, was used only to check the listings; the code is kept in a GitHub repository.}
+\label{fig:physical}
+\end{figure}
+% ---- end Software Architecture ----
+% ---- begin sections/07_system ----
+\section{System Design}
+\label{sec:system}
+
+The analyzer is a program written in Java with the Swing user interface library. It follows the stages of a compiler front end and adds two stages of its own: one that turned the front end's output into features, and one that compared and classifies programs by these features. Figure~\ref{fig:architecture} shows the stages and the data that passed between them. This section describes each stage in turn.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+   every node/.append style={font=\linespread{1}\selectfont},
+   stage/.style={draw, rounded corners=2pt, fill=blue!6, align=center, text width=2.9cm, minimum height=1.15cm, font=\linespread{1}\selectfont\small},
+   data/.style={font=\linespread{1}\selectfont\scriptsize\itshape, text width=2.3cm},
+   arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[stage] (listing) at (0,0) {Listing\\[-1pt]\scriptsize petcat text};
+\node[stage] (lexer) at (0,-2.4) {Lexer\\[-1pt]\scriptsize 10 token-class automata};
+\node[stage] (parser) at (0,-4.8) {Parser\\[-1pt]\scriptsize recursive descent};
+\node[stage] (analyzer) at (0,-7.2) {Analyzer\\[-1pt]\scriptsize 32 analysis groups};
+\node[stage] (scale) at (7.2,-7.2) {Scaling\\[-1pt]\scriptsize 5th--95th percentile};
+\node[stage] (predictor) at (7.2,-4.8) {Classifier\\[-1pt]\scriptsize shrunken centroids};
+\node[stage] (charts) at (7.2,-2.4) {Radar charts\\[-1pt]\scriptsize percentile or normalized};
+\node[stage] (gui) at (7.2,0) {User interface\\[-1pt]\scriptsize charts, predictions};
+\draw[arr] (listing) -- node[data, right=3pt, align=left] {characters} (lexer);
+\draw[arr] (lexer) -- node[data, right=3pt, align=left] {tokens with line numbers} (parser);
+\draw[arr] (parser) -- node[data, right=3pt, align=left] {loops, IF chains, jumps} (analyzer);
+\draw[arr] (lexer.west) to[out=200, in=160] node[data, left=2pt, text width=1.1cm, align=right] {token stream} (analyzer.west);
+\draw[arr] (analyzer) -- node[data, above=3pt, align=center, text width=3.6cm] {60 features\\+ 4 distributions} (scale);
+\draw[arr] (scale) -- node[data, left=3pt, align=right] {positions from 0 to 1} (predictor);
+\draw[arr] (predictor) -- node[data, left=3pt, align=right] {distances and probabilities} (charts);
+\draw[arr] (charts) -- (gui);
+\draw[arr] (scale.east) to[out=20, in=-20] (charts.east);
+\end{tikzpicture}}
+\caption{The stages of the analyzer. The lexer and parser form the front end; the analyzer combines the token stream with what the parser recovers about loops, conditions and jumps, and produces up 60 stylistic features per program. The features are scaled to a common range; the radar charts draw the scaled positions together with the classifier's results.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{The Lexer}
+\label{sec:lexer}
+The lexer read a program one line at a time and then cut each line into tokens. Each token class was recognized by its own finite automaton using line numbers, \lstinline[language=C64BASIC]|REM| comments, strings, reserved keywords, array names, variable names, integers, floating-point numbers, comparison operators and other symbols. At each position, the lexer tried the automata in this order and kept the first one that accepted, as a conventional lexer would \cite{aho2006}. What made the lexer specific to BASIC V2 are the rules that decided \emph{which} automaton may have been accepted at a given position. These rules followed the behavior of the C64's own ROM.
+
+\paragraph{Keyword crunching:} Outside strings, comments and \lstinline[language=C64BASIC]|DATA| lists, a BASIC V2 keyword won over a variable name and split a longer name where it began. This was the same way the ROM's tokenizer did when a line was entered (Section~\ref{sec:c64}). The lexer therefore read \lstinline[language=C64BASIC]|fori=0to7| as \lstinline[language=C64BASIC]|FOR I = 0 TO 7| and a variable called \lstinline[language=C64BASIC]|score| as \lstinline[language=C64BASIC]|SC OR E|. Words that the keyword automaton knew but that were not BASIC V2 tokens, such as \lstinline[language=C64BASIC]|TIME| and \lstinline[language=C64BASIC]|LEFT| without its \lstinline|$|, and the reserved variables \lstinline[language=C64BASIC]|ST| and \lstinline[language=C64BASIC]|TI|, did not split names, because the ROM did not treat them as keywords.
+
+\paragraph{Line numbers depend on context:} A number such as \lstinline[language=C64BASIC]|100| could be a line number, a jump target or an ordinary integer but only its context tells which. The lexer decided from the tokens it had already produced. A number was a line number at the start of a physical line, after \lstinline[language=C64BASIC]|GOTO|, \lstinline[language=C64BASIC]|GOSUB|, \lstinline[language=C64BASIC]|THEN|, \lstinline[language=C64BASIC]|RUN|, \lstinline[language=C64BASIC]|LIST| and \lstinline[language=C64BASIC]|RESTORE|, and inside the lists of \lstinline[language=C64BASIC]|ON ... GOTO|. Everywhere else it was just a number. A whole number up to 65,535 was an integer, so that memory addresses such as 53280 were recognized as such, and a plus or minus sign belonged to a number only where it was alone, as in \lstinline[language=C64BASIC]|STEP -1|.
+
+\paragraph{The listing notation:} The remaining rules handled the notation of the listings rather than the C64 itself. A petcat control code in braces counted as one character towards the limit of 255 characters per string, because it was one character on the C64. An unquoted \lstinline[language=C64BASIC]|DATA| item that no token class covered, such as \lstinline[language=C64BASIC]|c#0| in a table of musical notes, was kept as one string. The characters \lstinline|~| and \lstinline|{pi}| stood for the constant $\pi$, a lone full stop stood for zero as it did on the C64.
+
+\paragraph{An example:} Line 24 of Space Invaders \cite{knoepfle1984} showed several of these rules at once:
+
+\begin{lstlisting}[language=C64BASIC, numbers=none, caption={Line 24 of Space Invaders, as printed.}, label={lst:line24}]
+24 poke53281,14:sys30000:poke54276,0:ifpeek(53241)goto47
+\end{lstlisting}
+
+The lexer produced the 21 tokens of Table~\ref{tab:tokens}. Without spaces to separate them, \lstinline[language=C64BASIC]|poke53281| splits into a keyword and an integer because the keyword automaton accepts first, \lstinline[language=C64BASIC]|ifpeek| splits into two keywords, and the 47 after \lstinline[language=C64BASIC]|goto| is a line number while the 14 and 0 after the commas are integers. The two \lstinline[language=C64BASIC]|POKE| addresses tell the analyzer that the line sets the background color through the VIC-II chip and silences a voice of the SID chip.
+
+\begin{table}[htbp]
+\centering
+\caption{The tokens of line 24 of Space Invaders (Listing~\ref{lst:line24}), in order. The line contained no spaces; the lexer separated them by the rules that were described in the text.}
+\label{tab:tokens}
+\small
+\begin{tabular}{@{}rll@{\hspace{2em}}rll@{\hspace{2em}}rll@{}}
+\toprule
+\# & Class & Value & \# & Class & Value & \# & Class & Value \\
+\midrule
+1 & line number & 24 & 8 & integer & 30000 & 15 & keyword & if \\
+2 & keyword & poke & 9 & symbol & : & 16 & keyword & peek \\
+3 & integer & 53281 & 10 & keyword & poke & 17 & symbol & ( \\
+4 & symbol & , & 11 & integer & 54276 & 18 & integer & 53241 \\
+5 & integer & 14 & 12 & symbol & , & 19 & symbol & ) \\
+6 & symbol & : & 13 & integer & 0 & 20 & keyword & goto \\
+7 & keyword & sys & 14 & symbol & : & 21 & line number & 47 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A character sequence that no automaton accepted became a lexical error. The error was recorded with its line and position and shown in the user interface. The lexer continues after it, so that one damaged line did not stop the analysis of a program. The token stream, with the physical line of each token, was written as XML for the parser and the analyzer.
+
+\subsection{The Parser}
+\label{sec:parser}
+BASIC V2's rules were defined by the ROM's interpreter, which checked a statement only when it executed it. Many constructs that a grammar would reject, such as a \lstinline[language=C64BASIC]|NEXT| that closed a loop opened in a different branch of the program, were legal at run time. A full grammar of BASIC V2 expressions would also contribute nothing to the stylistic features. We therefore wrote a recursive-descent parser for the structure that the features need and consume expressions as runs of tokens. Listing~\ref{lst:grammar} gives the informal grammar.
+
+\begin{lstlisting}[language={}, numbers=none, caption={The informal grammar of the parser. \texttt{EXPR} is consumed as a run of tokens up to the next keyword that ends it.}, label={lst:grammar}]
+PROGRAM    -> LINE*
+LINE       -> LINENUM STATEMENT (":" STATEMENT)*
+STATEMENT  -> FOR_STMT | NEXT_STMT | IF_STMT | GOTO_STMT
+            | GOSUB_STMT | ON_STMT | OTHER
+FOR_STMT   -> "FOR" VAR "=" EXPR "TO" EXPR ("STEP" EXPR)?
+NEXT_STMT  -> "NEXT" (VAR ("," VAR)*)?
+IF_STMT    -> "IF" EXPR ("THEN" (LINENUM | STATEMENT) | "GOTO" LINENUM)
+              (":" STATEMENT)*
+GOTO_STMT  -> "GOTO" LINENUM
+GOSUB_STMT -> "GOSUB" LINENUM
+ON_STMT    -> "ON" EXPR ("GOTO" | "GOSUB") LINENUM ("," LINENUM)*
+OTHER      -> token run up to ":", the next line or the end
+\end{lstlisting}
+
+\paragraph{Loops:} The parser paired each \lstinline[language=C64BASIC]|NEXT| with a \lstinline[language=C64BASIC]|FOR| using a stack of open loops. Loop variables were compared on their first two characters and their type, so \lstinline[language=C64BASIC]|NEXT CO| closed \lstinline[language=C64BASIC]|FOR COUNT|. A \lstinline[language=C64BASIC]|FOR| on a variable whose loop was already open replaced that loop and abandoned the loop opened inside it, as the interpreter did. A \lstinline[language=C64BASIC]|NEXT| inside the branch of an \lstinline[language=C64BASIC]|IF| only continued the loop when the condition held. A later \lstinline[language=C64BASIC]|NEXT| for the same loop was its real end and extended the loop's body instead of closing an outer loop.
+
+\paragraph{Conditions and jumps:} Everything after \lstinline[language=C64BASIC]|THEN| up to the end of the line belonged to the \lstinline[language=C64BASIC]|IF|'s branch, so a second \lstinline[language=C64BASIC]|IF| later on the same line was nested inside the first. The width of an \lstinline[language=C64BASIC]|IF| chain was the deepest level it reached. The form \lstinline[language=C64BASIC]|IF| condition \lstinline[language=C64BASIC]|GOTO| line, without \lstinline[language=C64BASIC]|THEN|, is treated as \lstinline[language=C64BASIC]|IF| condition \lstinline[language=C64BASIC]|THEN| line. Every jump recorded its target, and the distance in lines between the jump and its target.
+
+\paragraph{Error recovery:} A syntax error ended the current line, not the whole parse; the parser recorded the error and started again at the next line number.
+
+\paragraph{Known limitation:} A \lstinline[language=C64BASIC]|FOR| with no matching \lstinline[language=C64BASIC]|NEXT| stayed open to the end of the program, so that every later loop counted as nested inside it. One corpus program had this fault, and it was a fault of the listing: its loop \lstinline[language=C64BASIC]|forward=1to1500| was closed by \lstinline[language=C64BASIC]|nextw|, which the C64 read as \lstinline[language=C64BASIC]|FOR WARD| and \lstinline[language=C64BASIC]|NEXT W|. A real C64 would have stopped with an error.
+
+\subsection{The Features}
+\label{sec:features}
+The analyzer walked through the token stream once, together with the parser's results, and fills a record of counts, sets and flags. We listed the metrics to collect, in six groups: program and file, variables, code structure and control flow, strings and text, operators, commands and constants, errors and comments, and layout and spacing. A later audit of the analyzer added sixteen detectors of specific programming techniques, such as writes to the interrupt vectors or the use of the user port. Together these formed 32 analysis groups, each of which could be toggled on and off in the user interface.
+
+From the record, the analyzer derived 60 numbers per program. We called them \emph{features} with four frequency distributions of the BASIC commands, the words in comments, the words in strings and the first letters of variable names. The distributions were shown in the analysis report but were not used by the classifier, because they had no single value that could be drawn on a chart or compared with another centroid. Table~\ref{tab:families} groups the 60 measurements into ten families, and Section~\ref{sec:featurelist} lists them all.
+
+\begin{table}[htbp]
+\centering
+\caption{The ten families of features. The spoke numbers refer to Section~\ref{sec:featurelist} and to the radar charts.}
+\label{tab:families}
+\small
+\begin{tabularx}{\textwidth}{@{}P{3.1cm}rP{2.9cm}Y@{}}
+\toprule
+Family & Count & Spokes & Examples \\
+\midrule
+Hardware chips & 6 & 39, 45, 47, 56, 57, 60 & I/O commands per token; VIC-II addresses; SID, CIA and user port access \\
+Variables & 4 & 29--32 & variable instances per token; share of string variables \\
+Text and strings & 8 & 33--37, 51, 53, 59 & string frequency and length; PETSCII graphics \\
+Program flow & 8 & 6--12, 43 & loop length and nesting; IF chains and jump targets per line \\
+Commands and packing & 4 & 3--5, 40 & universal and machine-specific commands; colons per line \\
+Arithmetic and numbers & 9 & 13--21 & share of each operator; share of fractional and negative constants \\
+Line numbering & 2 & 1, 2 & usual interval between line numbers; deviations from it \\
+Comments and errors & 3 & 22, 23, 38 & remarks per line; comment length; duplicate line numbers \\
+Memory and machine code & 11 & 41, 42, 44, 46, 48--50, 52, 54, 55, 58 & \lstinline[language=C64BASIC]|DATA| share of tokens; \lstinline[language=C64BASIC]|POKE|/\lstinline[language=C64BASIC]|PEEK|/\lstinline[language=C64BASIC]|SYS| arguments; zero-page pointers \\
+Layout and spacing & 5 & 24--28 & spaces per token; indentation; spaces around operators \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Relative rather than absolute:} The programs of the corpus ranged from 4 to 844 lines. A feature that counted something such the number of strings mostly measured the length of a program. A classifier would learn that Games are long rather than anything about how they are written. All counts were therefore divided by the program's number of tokens or lines. The text report still gave the absolute counts beside the relative ones.
+For the same reason, metrics of size alone (total characters, lines of code and line-number span) were not made into measurements, and its compression ratio, which measured how repetitive a file was, were not implemented. A feature that could not be computed, such as the average loop length of a program without loops, was marked as missing rather than being set to zero.
+
+\paragraph{Limits of the detectors:} The sixteen technique detectors were heuristics, and several measure less than their names promise. The SID, CIA and user port detectors were flags that were set when a program mentioned an address in the chip's range as a literal number. A program that stored the base address in a variable and adds offsets to it was seen only through the base address. The VIC-II detector counted distinct addresses from 53248 to 55295, a range that also contains the SID's registers, so the two measurements would overlap. The ``perspective inversion'' detector (which was meant to find chatbots that turn \emph{I} into \emph{you}) was set by any string in which \emph{i}, \emph{you}, \emph{my} or \emph{your} was followed by a space, even at the end of a longer word such as \emph{hi} or \emph{army}. In practice, it detected English prose in strings.
+The ``matrix perimeter offsets'' detector was set by any of the numbers 39, 40 and 41, and the ``line-break buffer'' by any use of \lstinline[language=C64BASIC]|MID$|. Finally, the jump distance was signed so that backward and forward jumps cancel in the average. We kept the detectors as they were, because changing them during the evaluation would have meant fitting the measurements to the results. Section~\ref{sec:relevance} shows how much each contributes.
+
+\subsection{Radar Charts}
+\label{sec:radar}
+The analyzer drew the featuress of a program as a radar chart with 60 spokes, one for each feature. Each spoke ran from the 5th percentile of its feature across the corpus at the center to the 95th percentile at the rim; values outside this range were clipped (Section~\ref{sec:nscbg}). The position of a program on a spoke was therefore its place within the corpus from 0 to 1 rather than its raw value. A category was drawn as the average position of its programs, its centroid. The user could overlay up to twelve programs and categories on one chart, each with its own color, dash pattern and marker shape so that the shapes remain distinguishable without color, or they could place them side by side with one chart per series.
+Figure~\ref{fig:categories} shows the nine category centroids side by side.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/radar_categories_side.png}
+\caption{The centroids of the nine categories, side by side, on the 60 spokes listed on the right. Each spoke runs from the 5th percentile of its feature (center) to the 95th (rim). The shapes differ most on the spokes of hardware use (39, 47, 56, 57, 60) and of strings (33--36), and least on layout (24--28).}
+\label{fig:categories}
+\end{figure}
+
+\paragraph{The Normalized View.} The percentile scale had two weaknesses we identified: First, a single program often sat at the very center or rim of a spoke: 53.8\% of all program positions were exactly 0 or 1, against 18.3\% of category averages, because many measurements are zero for most programs and the clipping moves extreme values onto the rim. Second, the scale gave every spoke the same length, although the classifier did not treat every spoke alike. It measured a gap on spoke $j$ in units of $s_j + s_0$ (Equation~\ref{eq:nsc}), and this unit ranged from 0.26 to 0.74 across the spokes so that the same visible gap could cost up to eight times more on one spoke than on another. The chart therefore had a second view, which we called the normalized view, that drew each spoke in the classifier's own units,
+\begin{equation}
+z_j = \frac{x_j - \bar{x}_j}{s_j + s_0} ,
+\end{equation}
+where $\bar{x}_j$ was the corpus mean of spoke $j$. The center of the chart was $z = -2$, the rim was $z = +3$, and a dashed ring marked the corpus mean. In this view, the squared radial gap between a program and a centroid was exactly the contribution of that spoke to the classifier's distance.
+Figure~\ref{fig:sinorm} shows Space Invaders against the Games centroid in this view.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/radar_si_games_norm.png}
+\caption{Space Invaders (violet triangles) against the centroid of the Games category (orange circles) in the normalized view. Each ring is one spread $s_j + s_0$, and the dashed ring is the corpus mean. The program lies far outside the corpus mean on the CIA, SID and VIC-II spokes (57, 56, 47), on the zero-page spoke (46) and on the string-length spokes (34, 36), and inside it on most spokes of program flow and arithmetic (6--18).}
+\label{fig:sinorm}
+\end{figure}
+
+\subsection{The Classifier}
+\label{sec:classifier}
+For the classifier, we used the nearest shrunken centroid method of Tibshirani et al.\ \cite{tibshirani2002, tibshirani2003}, described in Section~\ref{sec:nscbg}, applied to the 60 spoke positions. Given a training set of labeled programs, it proceeded in five steps:
+\begin{enumerate}
+   \item Place each program on the 60 spokes, using the percentiles of the training set.
+   \item Compute each category's centroid, the overall mean, the pooled within-category standard deviation $s_j$ of each spoke, and $s_0$, the median of the $s_j$.
+   \item Shrink each centroid towards the overall mean by the threshold $\Delta$. A spoke on which every category has been shrunk to the mean no longer contributes and is called inactive.
+   \item For a new program, sum the squared standardized gaps to each category's shrunken centroid over the spokes on which the program has a value (Equation~\ref{eq:nsc}). A missing value is left out of the sum for every category alike.
+   \item Turn the distances into probabilities (Equation~\ref{eq:prob}) and predict the category with the highest probability.
+\end{enumerate}
+
+We made two choices that differed from the original method however. The priors $\pi_k$ were equal rather than proportional to the size of each category, because proportional priors favored the Utility and Games catgories for being large, and scored lower in cross-validation. $\Delta$ is chosen from a grid of eleven values between 0 and 3 by leave-one-listing-out cross-validation, with ties going to the larger value, which gave the simpler model. With the current corpus, $\Delta = 0$ won (Section~\ref{sec:prediction}), so the method reduced to a nearest-centroid classifier with standardized distances. A corpus program was always predicted by a model trained without its own listing, including when the user asked for a prediction in the user interface, so the analyzer never showed a prediction that the program itself had influenced.
+
+\subsection{The User Interface}
+\label{sec:gui}
+The user interface had three purposes: to show the analysis of one program, to visually compare programs and categories, and to make the classifier's reasoning visible and readable. Figure~\ref{fig:guimain} shows the main window. The editor at the bottom holds the program's source, with tabs for its tokens, its lexical and syntax errors, the token XML and the text report of all 32 analysis groups. The chart area above it shows the radar chart and, on the right, a table with the raw value and position of every measurement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/gui_main.png}
+\caption{The main window with Space Invaders loaded. The controls above the chart choose what is drawn: the current program, the whole corpus, other programs, categories and authors, in overlay or side by side and on the percentile or normalized scale. Every button shows its keyboard shortcut.}
+\label{fig:guimain}
+\end{figure}
+
+\paragraph{The prediction screen:} The ``Predict category'' button replaced the chart with an animated account of the classification (Figure~\ref{fig:guipred}). The points of the program's chart were analyzed one spoke at a time, the centroid of each category was drawn behind the program as clearly as its running probability, and a list of probabilities updates as the spokes were added. When all 60 spokes had been added, the centroid of the predicted category took over the chart, a card gave the verdict and the probability, and the second to fourth best categories appeared as small charts that could be swapped onto the large one with a click or the keys 1 to 4. A dialog explains the method step by step with the numbers of the current prediction.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/gui_prediction.png}
+\caption{The prediction screen for Space Invaders. The program (blue) is judged against the centroids of the 133 other programs; Games is predicted with a probability of 70.0\%, followed by Graphic (11.5\%) and Utility (6.9\%). The table on the right lists the probability and distance of every category.}
+\label{fig:guipred}
+\end{figure}
+
+\subsection{Implementation and testing}
+\label{sec:implementation}
+The analyzer consisted of 56 Java source files with 14,911 lines, including the tests. The front end was tested at three levels. Each token-class automaton had its own test program, and all eight passed. A test of the lexer's context rules checked 28 cases, i.e. line numbers after \lstinline[language=C64BASIC]|THEN| and keyword crunching inside names, and a test of the parser checks 22 cases of loop pairing, \lstinline[language=C64BASIC]|IF| chains and jumps; all pass.
+% ---- end sections/07_system ----
+% ---- begin sections/08_results ----
+\section{Results}
+\label{sec:results}
+
+This section reports the experiments. We will first show what the front end contributed. We will then show then how well the classifier predicted categories on the corpus and on the test sets, which measurements mattered, and what an individual prediction looked like. The section ends with the approaches that we tried before the final classifier.
+
+\subsection{Experimental Setup}
+Corpus programs were predicted with their whole listing held out, as described in Section~\ref{sec:evaldesign}; test-set programs were predicted by the model trained on all 134. The spoke scales were the 5th and 95th percentiles of all 159 analyzed files. Accuracy was the share of programs whose predicted category was the category of its folder. \emph{Top-three accuracy} was the share whose category was among the three most probable.
+
+\subsection{The Front End}
+\label{sec:frontend}
+The lexer and parser went through two rounds of corrections, each prompted by faults that showed up in the features, and the corrections changed the data far more than any later choice of classifier. Table~\ref{tab:frontend} shows the effect on the corpus as it was at the time, 136 files.
+
+\begin{table}[htbp]
+\centering
+\caption{The effect of the corrections to the front end, measured on the 136-file corpus of the time. The first lexer round introduced keyword crunching and context-dependent line numbers; the second handled the listing notation. Before the first round, the analyzer found no hardware addresses at all.}
+\label{tab:frontend}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Stage & Quantity & Before & After \\
+\midrule
+Lexer, round 1 & keyword tokens & 11,000 & 29,000 \\
+ & line-number tokens & 65,000 & 22,000 \\
+ & files with VIC-II addresses found & 0 & 48 \\
+ & files with SID addresses found & 0 & 18 \\
+ & files with CIA addresses found & 0 & 11 \\
+Lexer, round 2 & files without lexical errors & 98 & 124 \\
+ & lexical errors in total & 1,804 & 691 \\
+Parser & files that failed to parse & 4 & 0 \\
+ & loops found & 931 & 1,106 \\
+ & files with loops left open & 4 & 1 \\
+ & deepest loop nesting & 9 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before the first round, the lexer missed keywords that were not separated by spaces, so that \lstinline[language=C64BASIC]|poke53281| could be read as one variable name, and it classified numbers by their form rather than their context: most whole numbers became line numbers, and large addresses such as 53280 became floating-point numbers. The analyzer therefore found no hardware addresses in any program, although the hardware features turned out to be the most informative of all (Section~\ref{sec:relevance}). The parser corrections had a similar effect on the control-flow features: the earlier parser closed outer loops with the \lstinline[language=C64BASIC]|NEXT| of an inner one and reported loops nested nine deep, where the deepest real nesting in the corpus is three.
+
+The corrections changed the features far more than they changed the accuracy of classification. An early detector of games, which separated games from all other programs, recognized 9 of 14 games and 55 of 70 other programs (balanced accuracy 0.71) when it relied on regular expressions over the raw text. When it was rebuilt on the analyzer's features it reached 0.77, recognizing one more game but mistaking three more other programs for games. The main value of a faithful front end was thus that the features mean what their names say, which is what made them interpretable in Section~\ref{sec:relevance}, rather than a large gain in accuracy.
+
+In the current corpus, 149 of the 159 files had no lexical error, and the 676 errors that remained were concentrated in a few files. Most are in an assembler source file that is excluded from the labels and the rest in programs written for the Simons' Basic extension as well as in a few lines of three other programs. The parser recovered from the two syntax errors that remained in one file. All 23 programs of the \emph{64'er} test set and 36 of the 38 of the other-sources test set were free of lexical errors.
+
+\subsection{Prediction Accuracy}
+\label{sec:prediction}
+Table~\ref{tab:accuracy} gives the main result. The classifier predicted the category of 58 of the 134 programs correctly, 43.3\%, with a 95\% interval of 35.2\% to 51.7\%. The strongest baseline, which always answered Utility, scored 19.4\%; this was below the lower end of this interval. If the classifier were no better than this baseline, the probability of 58 or more correct predictions would have been $2.4 \times 10^{-10}$ (one-sided binomial test). H1 was therefore supported.
+
+\begin{table}[htbp]
+\centering
+\caption{Accuracy on the 134 corpus programs, each predicted with its own listing held out. The intervals are 95\% Wilson score intervals. Balanced accuracy is the mean of the nine per-category recalls; for the baselines that always give one answer, it is one ninth.}
+\label{tab:accuracy}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Correct & Accuracy & 95\% interval & Balanced \\
+\midrule
+Nearest shrunken centroids, $\Delta = 0$ & 58 & 43.3\% & 35.2--51.7\% & 33.1\% \\
+\quad top three & 84 & 62.7\% & 54.3--70.4\% & \\
+5-nearest neighbors & 46 & 34.3\% & & \\
+1-nearest neighbor & 39 & 29.1\% & & \\
+Always Utility (largest category) & 26 & 19.4\% & & 11.1\% \\
+Random guess & & 11.1\% & & 11.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The classifier beat the nearest-neighbor rule on the same standardized positions. Because both methods judged the same programs, we compared them with McNemar's exact test \cite{mcnemar1947} on the programs where they disagreed. The shrunken centroids were right and 5-nearest neighbors wrong on 21 programs. The reverse on 9 ($p = 0.043$, two-sided) against 1-nearest neighbor the counts were 28 and 9 ($p = 0.003$). Averaging a category's programs into a centroid thus worked better than relying on the few programs nearest to the one being judged.
+
+The top-three accuracy of 62.7\% had its own baseline:  Utility, Games and one of Application and Floppy, would give 67 of 134. The classifier's 84 was above this ($p = 0.002$, one-sided binomial test), but by a smaller margin than its first answer was above the largest category.
+
+\paragraph{The threshold $\Delta$:} Figure~\ref{fig:delta} shows the accuracy for each value of the shrinkage threshold. Accuracy was highest with no shrinkage at all and declined slowly up to $\Delta = 1.25$, while the number of active measurements fell from 56 to 41. A model with 15 measurements ($\Delta = 2$) still predicted 34 programs correctly, 25\% above the largest-category baseline. The curve was nearly flat over the first five values: they differ by at most five programs ~\ref{tab:accuracy}. Choosing $\Delta$ by the same cross-validation that reported the accuracy was therefore unlikely to have inflated the result by more than a few programs. Four measurements were never active, because their value was the same in every program of the corpus (Section~\ref{sec:relevance}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/delta_accuracy.pdf}
+\caption{Cross-validated accuracy for each value of the shrinkage threshold $\Delta$. The numbers above the points are the measurements still active. Accuracy was highest without shrinkage and stayed above 35\% until fewer than 40 measurements remained.}
+\label{fig:delta}
+\end{figure}
+
+\paragraph{Calibration:} The probabilities that the classifier reported were only roughly calibrated. Of the 11 predictions that were made with a probability of 80\% or more, 7 were right (64\%). Of the 69 made with 50--80\%, 31 were right (45\%). And of the 54 that were made with less than 50\%, 20 were right (37\%). Higher confidence did mean a higher chance of being right, but the stated probabilities were too high.
+
+\paragraph{Per category:} The overall accuracy hid large differences between categories (Figure~\ref{fig:percategory} and Table~\ref{tab:confusion}). Application, Games and Utility were recognized well with recalls of 78\%, 65\% and 65\%, and Programming with 46\%. Floppy, Graphic and Music were mostly misclassified, and Hardware and Printer were never predicted correctly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/per_category.pdf}
+\caption{Recall and precision per category. Recall is the share of a category's programs that were predicted as that category; precision is the share of the predictions of a category that were right. Utility and Application are predicted often and therefore have low precision; Games and Programming are predicted less often but more reliably.}
+\label{fig:percategory}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Confusion matrix of the cross-validated predictions. Rows are the true categories, columns the predicted ones; the diagonal holds the correct predictions. The Application and Utility columns collect most of the errors: 20 and 30 programs of other categories were predicted as these two.}
+\label{tab:confusion}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{9}{c}{Predicted} & \\
+\cmidrule(lr){2-10}
+True & App & Flo & Gam & Gra & Har & Mus & Pri & Pro & Uti & Total \\
+\midrule
+Application & \textbf{14} & 0 & 1 & 1 & 0 & 0 & 1 & 0 & 1 & 18 \\
+Floppy & 6 & \textbf{2} & 0 & 0 & 0 & 1 & 1 & 0 & 8 & 18 \\
+Games & 4 & 0 & \textbf{15} & 0 & 1 & 0 & 0 & 0 & 3 & 23 \\
+Graphic & 1 & 1 & 2 & \textbf{3} & 0 & 0 & 1 & 0 & 6 & 14 \\
+Hardware & 2 & 0 & 0 & 1 & \textbf{0} & 1 & 0 & 0 & 2 & 6 \\
+Music & 2 & 0 & 1 & 0 & 1 & \textbf{1} & 0 & 1 & 3 & 9 \\
+Printer & 3 & 1 & 0 & 0 & 0 & 0 & \textbf{0} & 1 & 2 & 7 \\
+Programming & 2 & 0 & 0 & 0 & 0 & 0 & 0 & \textbf{6} & 5 & 13 \\
+Utility & 0 & 1 & 0 & 3 & 0 & 1 & 2 & 2 & \textbf{17} & 26 \\
+\midrule
+Predicted & 34 & 5 & 19 & 8 & 2 & 4 & 5 & 10 & 47 & 134 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:confusion} shows where the errors go. Utility and Application act as sinks: 47 programs were predicted as Utility, of which only 17 are Utility programs, and 34 as Application, of which 14 are. Floppy is the clearest case. Of its 18 programs, 8 were predicted as Utility and 6 as Application, and only 2 as Floppy. We discuss the reasons in Section~\ref{sec:discussion}. Games, by contrast, has the highest precision of all: 15 of the 19 programs predicted as Games are games.
+
+\subsection{Test sets}
+\label{sec:testresults}
+Table~\ref{tab:testacc} gives the results on the two test sets. On the 38 programs from other sources the classifier was right for 11, 29\% (interval 17--45\%). This is above the 11\% of guessing ($p = 0.002$) but not reliably above the 19\% of the largest-category baseline ($p = 0.10$), and the interval includes that baseline. On the 23 further \emph{64'er} programs it was right for only 3, 13\%. Here even the largest-category baseline would do better than usual, because 10 of the 23 programs are Utility programs, and answering Utility for every program would be right for 43\%. H3 is therefore not supported: what the classifier learns from the corpus does not carry over reliably to new programs, even from the same magazine.
+
+\begin{table}[htbp]
+\centering
+\caption{Accuracy on the two test sets, predicted by the model trained on all 134 corpus programs. The per-category column gives correct predictions out of the programs in each category.}
+\label{tab:testacc}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrrY@{}}
+\toprule
+Test set & Correct & 95\% interval & Top three & Per category \\
+\midrule
+\emph{64'er} (23) & 3 (13\%) & 4.5--32.1\% & 10 (43\%) & Application 2/3, Floppy 0/2, Games 1/2, Graphic 0/5, Music 0/1, Utility 0/10 \\
+Other sources (38) & 11 (29\%) & 17.0--44.8\% & 21 (55\%) & Application 0/2, Floppy 3/4, Games 3/4, Graphic 3/6, Hardware 0/1, Music 0/6, Printer 0/4, Programming 0/7, Utility 2/4 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The per-category results point to two causes. The \emph{64'er} test set was dominated by short Utility programs, nine of them one-line programs from a single article, and none of the ten were recognized. Such programs gave the features very little to work with. On the other-sources test set, the categories with clear hardware signatures did well (Floppy 3 of 4, Games 3 of 4, Graphic 3 of 6), while Music, Printer and Programming scored nothing. Five of the six Music programs from other sources were predicted as Games, because they drove the SID chip, which was what most games in the corpus did as well.
+
+\subsection{Which Features Mattered}
+\label{sec:relevance}
+To answer RQ5 and test H2 we computed the effect size $\eta^2$ of each feature over the 134 labeled programs. Figure~\ref{fig:eta} shows the average per family, and Table~\ref{tab:topeta} the ten strongest features. By the usual guidelines \cite{cohen1988}, an $\eta^2$ of 0.01 is a small effect, 0.06 a medium one and 0.14 a large one; but with nine categories and 134 programs, a feature with pure noise reached about 0.06 by chance alone (Section~\ref{sec:method}), so only values well above 0.06 indicate a real difference between categories.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/eta_families.pdf}
+\caption{Effect size $\eta^2$ by family of features. Each bar is the family's mean; the circles are its individual features, and the number in brackets is the family's size. The dashed line is the level that noise reaches by chance, 6\%. The hardware family separated the categories most strongly, and the layout family barely above chance.}
+\label{fig:eta}
+\end{figure}
+
+The hardware family had the largest mean effect, 0.279. Four of its six features were among the five strongest of all: the share of input/output commands (0.399), access to the SID (0.375), the number of VIC-II addresses (0.340) and access to the user port (0.323). The layout family had the smallest, 0.077, barely above the chance level of 0.060. H2 is therefore supported. The features of variables and strings followed the hardware family, which reflected the difference between programs that spoke to the user via many long strings and those that computed with many variables. Table~\ref{tab:alleta} gives the effect size of every feature.
+
+\begin{table}[htbp]
+\centering
+\caption{The effect size $\eta^2$ of every feature, by family, with the family's mean. Each entry gives the spoke number (Section~\ref{sec:featurelist}) and its $\eta^2$; noise reaches about 0.060.}
+\label{tab:alleta}
+\small
+\begin{tabularx}{\textwidth}{@{}P{2.6cm}rY@{}}
+\toprule
+Family & Mean & Features (spoke: $\eta^2$) \\
+\midrule
+Hardware chips & 0.279 & 39: 0.399, 56: 0.375, 47: 0.340, 60: 0.323, 57: 0.187, 45: 0.053 \\
+Variables & 0.218 & 32: 0.244, 29: 0.239, 30: 0.208, 31: 0.182 \\
+Text and strings & 0.178 & 36: 0.276, 34: 0.245, 51: 0.239, 35: 0.197, 33: 0.172, 59: 0.132, 53: 0.098, 37: 0.070 \\
+Program flow & 0.155 & 12: 0.275, 11: 0.227, 43: 0.210, 10: 0.154, 7: 0.129, 6: 0.096, 8: 0.092, 9: 0.061 \\
+Commands and packing & 0.152 & 40: 0.199, 5: 0.146, 3: 0.140, 4: 0.124 \\
+Arithmetic and numbers & 0.125 & 16: 0.198, 20: 0.168, 21: 0.150, 19: 0.138, 14: 0.123, 13: 0.100, 15: 0.097, 17: 0.086, 18: 0.068 \\
+Line numbering & 0.093 & 1: 0.158, 2: 0.028 \\
+Comments and errors & 0.092 & 38: 0.225, 23: 0.051, 22: 0.000 \\
+Memory and machine code & 0.086 & 42: 0.186, 44: 0.154, 52: 0.143, 48: 0.108, 41: 0.102, 46: 0.093, 54: 0.093, 49: 0.036, 50: 0.031, 55: 0.000, 58: 0.000 \\
+Layout and spacing & 0.077 & 28: 0.180, 25: 0.079, 24: 0.074, 27: 0.052, 26: 0.000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\begin{table}[htbp]
+\centering
+\caption{The ten features with the largest effect size. The spoke numbers refer to Section~\ref{sec:featurelist}. Four of the ten describe hardware use.}
+\label{tab:topeta}
+\small
+\begin{tabular}{@{}rllr@{}}
+\toprule
+Spoke & Feature & Family & $\eta^2$ \\
+\midrule
+39 & I/O device commands per token & Hardware chips & 0.399 \\
+56 & SID register access & Hardware chips & 0.375 \\
+47 & VIC-II addresses referenced & Hardware chips & 0.340 \\
+60 & User port access & Hardware chips & 0.323 \\
+36 & Longest string length & Text and strings & 0.276 \\
+12 & Jump targets per line & Program flow & 0.275 \\
+34 & Average string length & Text and strings & 0.245 \\
+32 & String share of distinct names & Variables & 0.244 \\
+29 & Variable instances per token & Variables & 0.239 \\
+51 & Perspective inversion & Text and strings & 0.239 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three of these deserved some caution. User port access was set in only two programs of the corpus, both in the Hardware category, so its large effect rested on two programs. The longest string length grew with the length of a program so was thus partly a measure of size. The perspective inversion detector, as Section~\ref{sec:features} explained, detected English prose in strings rather than chatbots. Its effect was real, but it was the effect of prose, not of the technique the name suggests.
+
+Table~\ref{tab:hwuse} shows why the hardware features separated the categories. Each chip was used by a different set of categories. Input/output commands, which opened files and devices, appeared in most Application, Floppy and Printer programs and in few others. The VIC-II and SID addresses were typical of Games and Application programs, and the CIA, through which the C64 reads its joysticks of Games alone. The table also shows something interesting: only one of the nine Music programs mentions a SID address. This is because the others played their music from machine code, stored in \lstinline[language=C64BASIC]|DATA| lines or even in strings, or through the sound commands of a BASIC extension such as Sound Master, but never wrote to the chip from BASIC. The classifier therefore could not use the feature that one would expect to identify music.
+
+\begin{table}[htbp]
+\centering
+\caption{Number of programs per category that use each part of the hardware, as seen by the detectors: input/output commands, at least one VIC-II address, and the SID, CIA and user port flags.}
+\label{tab:hwuse}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Category & Programs & I/O commands & VIC-II & SID & CIA & User port \\
+\midrule
+Application & 18 & 15 & 12 & 8 & 1 & 0 \\
+Floppy & 18 & 13 & 7 & 0 & 0 & 0 \\
+Games & 23 & 4 & 18 & 12 & 8 & 0 \\
+Graphic & 14 & 5 & 6 & 0 & 1 & 0 \\
+Hardware & 6 & 2 & 1 & 0 & 1 & 2 \\
+Music & 9 & 1 & 2 & 1 & 0 & 0 \\
+Printer & 7 & 5 & 4 & 0 & 0 & 0 \\
+Programming & 13 & 2 & 3 & 0 & 0 & 0 \\
+Utility & 26 & 1 & 5 & 0 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four features had an effect of exactly zero, because they shared the same value in all 134 programs: duplicate line numbers, tabs, \lstinline[language=C64BASIC]|RESTORE:RUN| chains and the checksum detector. The first three were absent from the corpus. The checksum detector never fired even in the programs that did load their \lstinline[language=C64BASIC]|DATA| with a checksum, so the detector was faulty. These four were the measurements that were never active in Figure~\ref{fig:delta}.
+
+\subsection{A Worked Example}
+\label{sec:example}
+Space Invaders \cite{knoepfle1984} shows how a single prediction comes about. It was a game of 834 lines, of which 766 were \lstinline[language=C64BASIC]|DATA| lines holding its machine code: 7,624 of its 10,072 tokens were \lstinline[language=C64BASIC]|DATA| values. Its BASIC part set up the screen and sound, copied the machine code into memory and called it with \lstinline[language=C64BASIC]|SYS|. Held out together with its code, it was judged against the other 133 programs. Table~\ref{tab:example} gives the result.
+
+\begin{table}[htbp]
+\centering
+\caption{The prediction for Space Invaders, judged without its own code. The distance $\delta_k$ is the sum of the program's 60 standardized squared gaps to the category's centroid plus the equal prior term $-2\log(1/9) = 4.39$. A difference of 1.39 in distance halves the probability.}
+\label{tab:example}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Category & Distance $\delta_k$ & Probability \\
+\midrule
+Games & 22.5 & 70.0\% \\
+Graphic & 26.1 & 11.5\% \\
+Utility & 27.1 & 6.9\% \\
+Hardware & 28.2 & 4.2\% \\
+Music & 28.5 & 3.5\% \\
+Floppy & 29.6 & 2.1\% \\
+Printer & 31.8 & 0.7\% \\
+Programming & 32.0 & 0.6\% \\
+Application & 32.3 & 0.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The program was predicted correctly as a game, with a probability of 70\%. The decision rested on a few spokes. On the SID spoke (56) the program had position 1, because it wrote to the sound chip, while the Games centroid sat at 0.5 since about half of the games did so, and the Floppy centroid at 0. The penalty for Games on this spoke was 0.81 and for Floppy 3.22. Measured as the mean penalty of the other eight categories minus that of Games, the spokes that pulled most strongly towards Games were the SID (56, +2.05), VIC-II (47, +1.83) and CIA (57, +1.67) spokes, the average and longest string length (34 and 36, +1.15 each) and the perspective detector (51, +1.02). The spokes that pulled against Games were all small: colons per line (40, $-0.47$), jump targets per line (12, $-0.45$), the share of the operator $+$ (14, $-0.44$) and \lstinline[language=C64BASIC]|IF| chains per line (11, $-0.42$), on which the program was unusually low because so little of it was BASIC. Remarkably, Games was closer to the program than Graphic on only 23 of the 60 spokes. It won because its advantage on the hardware spokes was large, while Graphic's advantages elsewhere were small.
+
+% ---- end sections/08_results ----
+% ---- begin sections/09_discussion ----
+\section{Discussion}
+\label{sec:discussion}
+
+This section interprets the results. We first answer the research questions, then explain the patterns in the errors, discuss the threats to the validity of the results, and finally explain why authorship could not be determined.
+
+\subsection{The Research Questions}
+Table~\ref{tab:hypotheses} summarizes the outcome of the three hypotheses.
+
+\begin{table}[htbp]
+\centering
+\caption{The hypotheses of Section~\ref{sec:problem} and their outcome.}
+\label{tab:hypotheses}
+\small
+\begin{tabularx}{\textwidth}{@{}lYYl@{}}
+\toprule
+ & Hypothesis & Evidence & Outcome \\
+\midrule
+H1 & The features predict the category better than the largest-category baseline & 43.3\% (35.2--51.7\%) against 19.4\%; $p = 2.4 \times 10^{-10}$ & Supported \\
+H2 & Hardware features separate the categories more strongly than layout features & mean $\eta^2$ 0.279 against 0.077; chance level 0.060 & Supported \\
+H3 & The classifier carries over to programs from other sources & 29\% (17--45\%) on other sources, $p = 0.10$ against 19.4\%; 13\% on further \emph{64'er} programs & Not supported \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{RQ1: What can still be learned from legacy software?} A C64 BASIC program revealed what kind of program it was to a useful but limited degree. From its code alone, without its title or article, the classifier named the right one of nine categories for 43\% of the corpus programs and placed it among the top three for 63\%. Some kinds of program revealed themselves clearly: games, applications and, to a lesser degree, programming tools.
+
+\paragraph{RQ2: Why is it important?} Archives such as the \emph{64'er} site preserve thousands of programs, but preserving the text was not the same as understanding it. A tool that could read the programs as the C64 once did made a few things possible that going by eye could not do at scale. It can give historians of programming a way to compare how programmers solved problems, for instance, how often programs of each kind controlled the hardware directly instead of through BASIC commands (Table~\ref{tab:hwuse}). The answer also mattered for the methods themselves: it showed that the features on which modern categorization and stylometry depend on were not available for this kind of code as well as which features took their place.
+
+\paragraph{RQ3: Can authorship be determined?} Not with the corpus used. Section~\ref{sec:authorship} explains why.
+
+\paragraph{RQ4: What are the relevant criteria?} The criteria that distinguished the categories most strongly were those of hardware interactions: input/output commands (which marked programs that work with disks and printers) and access to the video, sound and timer chips (which marked games and graphical applications). They were followed by the features of strings and variables, which separated programs that conversed with the user from those that just computed.
+The ten families and their effect sizes are given in Figure~\ref{fig:eta}.
+
+\paragraph{RQ5: Are all the criteria useful?} No. Four features had the same value in every program and were useless as they stood. The layout features separated the categories barely more than chance. The categories did not differ in how their programs were spaced and indented, presumably because nearly every listing was typed in the same dense style to save memory. Most of the technique detectors were weak, with effects close to the chance level. A feature that was irrelevant in telling categories apart may have still described a program or its author.
+
+\subsection{Why Utility and Application Absorb the Errors}
+Two categories received most of the wrong predictions: 30 programs of other categories were predicted as Utility and 20 as Application (Table~\ref{tab:confusion}). These two were the most varied categories of the corpus. Utility collects every kind of programming aid, from renumbering tools to a simulation of an older Commodore computer, while Application ranges from household accounts to a vocabulary trainer and a chatbot.
+The centroid of a varied category lied close to the average of the whole corpus, because its programs pulled it in different directions. A program that resembles no category in particular is closest to such a centroid. The equal priors do not prevent this, because the effect comes from the position of the centroid and not from the size of the category.
+
+Floppy showed a second cause. Its programs were functionally utilities for the disk drive: they read directories, copy files and sort disks. What set them apart from other utilities was not their structure but the device they spoke to. Our features counted input/output commands but did not record which device a command addressed, so a program that opened the disk drive (device 8) and one that opened the printer (device 4) looked alike. Menu-driven disk programs with many strings resembled applications instead, as a result, six Floppy programs were predicted as Application.
+
+\subsection{Small Categories}
+Hardware and Printer had six and seven programs respectively. With one program held out, their centroids were averages of five or six programs that differed greatly from each other: the Hardware category contained a printer driver, a display and a keyboard attached to the user port, a general device controller, a controller for a film camera and a system for watering plants. Such a centroid described no program well. The classifier never predicted either category correctly, and predicted them only seven times in total. This showed us that a category needed a big enough sample size for its average to mean something. Music was a larger category that had nine programs, but it suffered from a different problem: only one of its programs addresses the sound chip from BASIC shows ~\ref{tab:hwuse}, meaning that the measurement that realistically should have identified it, did not.
+
+\subsection{Authorship}
+\label{sec:authorship}
+We had asked whether or not we could determine the author of a program (RQ3). The analyzer reported the authors that a program credited itself, in its \lstinline[language=C64BASIC]|REM| lines or on its title screen. It found such credits in 73 of the 134 labeled programs, naming about 70 different authors, a few of them variants or fragments of the same name. The detector did miss some credits (such as the author line of Space Invaders) so the true number may be higher.
+
+These numbers ruled out the methods of Section~\ref{sec:related}. Stylometric attribution needs several programs by each author to learn a profile from with the methods that work best on source code were evaluated with several samples per author \cite{frantzeskou2007, caliskan2015}. In our corpus only six authors were credited in more than one file and three of these six only for several parts of the same listing. Three authors are credited with more than one listing: D.~Weineck with four, N.~Mann with three and F.~Lonczewski with two. Three authors with nine listings between them would not make a test of attribution. They could at best illustrate whether an author's programs resemble each other more than they resemble other programs of the same category.
+
+Answering RQ3 therefore needed a different corpus. The analyzer's features and the radar chart's author series, which averages the programs credited to an author, were ready for a corpus that focused more on authors rather than program categories. The nearest shrunken centroid classifier does not care whether its classes are categories or authors.
+% ---- end sections/09_discussion ----
+% ---- begin sections/10_conclusions ----
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+
+The goal of this research was to find out how much a C64 BASIC program revealed through its code alone. We built an analyzer that read program listings the way the C64 once did, extracted 60 stylistic features fr5om each each program, drew them as radar charts and tried predicting the kind of program from them with a nearest shrunken centroid classifier. On 134 programs from \emph{64'er} magazine, each judged with its own code held out, the classifier named the right one of nine categories for 43\% of the programs and placed the right category among its top three for 63\%. What a program did with the machine's hardware, its input/output commands and its use of the video, sound and timer chips, distinguishes the categories most strongly. To contrast this, how a program's code was laid out hardly distinguished them at all. For programs of other sources, the accuracy fell to 13\%, so the classifier described its corpus better than C64 programs in general. Authorship could not be tested, because too few authors are credited with more than one listing.
+
+\subsection{Contributions}
+\begin{itemize}
+   \item A lexer and parser for C64 BASIC V2 type-in listings that follow the ROM's keyword crunching, its context-dependent line numbers and its loop semantics, with 60 measurements of structure, vocabulary, layout and hardware use.
+   \item A repaired and documented corpus of 134 labeled \emph{64'er} programs in nine categories, with a log of every repair and two independent test sets of 23 and 38 programs.
+   \item An evaluation of category prediction with baselines, confidence intervals and significance tests, and an analysis of which measurements matter and why.
+   \item A desktop tool that shows programs and categories as radar charts, in the percentile scale or in the classifier's own units, explains each prediction step by step, can replay the whole evaluation as a loop, and can be operated entirely from the keyboard.
+\end{itemize}
+
+\subsection{Future work}
+Here are some considerations on how this work can be improved upon in the future:
+\begin{itemize}
+   \item \emph{Liveness Analysis:} Adding Liveness Analysis as a possible feature to be looked at. For this feature we would be looking at the lifetime of variables within the program
+   \item \emph{Look inside the machine code.} Many programs, games and music above all, kept their real work in machine code in \lstinline[language=C64BASIC]|DATA| lines. Disassembling it would reveal the hardware accesses that BASIC never shows, such as the sound chip writes of the Music programs.
+   \item \emph{Enlarge the corpus:} Try and find more BASIC programs to add to try and strengthen less properly defined categories such as Music.
+   \item \emph{Enlarge the corpus:} Try and expand the system to work with other old programming languages, not just C64 BASIC.
+\end{itemize}
+% ---- end sections/10_conclusions ----
+
+\bibliographystyle{ieeetr}
+\bibliography{myBibFile}
+
+
+\end{document}

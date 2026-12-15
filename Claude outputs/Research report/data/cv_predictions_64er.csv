@@ -1,0 +1,24 @@
+file,category,predicted,probability,true_rank
+"Application/Fit in Latin - Cursus Latinus.txt",Application,Application,0.8889,1
+"Application/Morse trainer.txt",Application,Games,0.6203,2
+"Application/The chemistry assistant.txt",Application,Application,0.3254,1
+"Floppy/Disk Copy_1.txt",Floppy,Printer,0.4585,3
+"Floppy/Disk Copy_2.txt",Floppy,Utility,0.5839,4
+"Games/Jump bird jump.txt",Games,Games,0.8727,1
+"Games/Live and Let Die (Life).txt",Games,Printer,0.2971,5
+"Graphic/Fast drawline algorithm_1.txt",Graphic,Music,0.5298,7
+"Graphic/Fast drawline algorithm_2.txt",Graphic,Utility,0.6050,2
+"Graphic/Fast drawline algorithm_3.txt",Graphic,Application,0.4670,4
+"Graphic/Functions on the network 3D_1.txt",Graphic,Music,0.5306,4
+"Graphic/Functions on the network 3D_2.txt",Graphic,Music,0.5108,5
+"Music/Music from the data cassette.txt",Music,Utility,0.5234,4
+"Utility/One-liners_1.txt",Utility,Music,0.3640,2
+"Utility/One-liners_2.txt",Utility,Programming,0.2861,6
+"Utility/One-liners_3.txt",Utility,Programming,0.4038,2
+"Utility/One-liners_4.txt",Utility,Graphic,0.3046,5
+"Utility/One-liners_5.txt",Utility,Music,0.3688,3
+"Utility/One-liners_6.txt",Utility,Programming,0.1905,7
+"Utility/One-liners_7.txt",Utility,Floppy,0.4012,3
+"Utility/One-liners_8.txt",Utility,Programming,0.3683,7
+"Utility/One-liners_9.txt",Utility,Printer,0.2769,4
+"Utility/Program generator.txt",Utility,Application,0.4728,9

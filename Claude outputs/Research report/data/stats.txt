@@ -1,0 +1,122 @@
+TIME corpus analysis 5.1 s, model+CV 0.5 s
+CORPUS files analysed 159, labelled 134, unlabelled(top/other) 18, excluded {6502 assembler source, not BASIC=2, byte-identical duplicate of Floppy/Save machine programs to diskette.txt=1, byte-identical duplicate of Programming/Checksum VC20=1, hex dump, not BASIC=3}
+CORPUS lines 23702 tokens 311292 bytes 948086
+CATEGORIES {Application=18, Floppy=18, Games=23, Graphic=14, Hardware=6, Music=9, Printer=7, Programming=13, Utility=26}
+LISTINGS distinct among labelled: 109
+CV delta 0.00 top1 58/134 top3 84/134
+CV wilson95 top1 0.352-0.517 top3 0.543-0.704
+BASELINE largest 26/134 = 0.194, chance 0.111
+BINOM P(X>=58 | p=largest) = 2.44e-10 ; P(X>=58 | p=1/9) = 3.13e-21
+CAL >=80%: 7/11, 50-80%: 31/69, <50%: 20/54
+CONFUSION rows=true cols=predicted [Application, Floppy, Games, Graphic, Hardware, Music, Printer, Programming, Utility]
+Application   14   0   1   1   0   0   1   0   1
+Floppy         6   2   0   0   0   1   1   0   8
+Games          4   0  15   0   1   0   0   0   3
+Graphic        1   1   2   3   0   0   1   0   6
+Hardware       2   0   0   1   0   1   0   0   2
+Music          2   0   1   0   1   1   0   1   3
+Printer        3   1   0   0   0   0   0   1   2
+Programming    2   0   0   0   0   0   0   6   5
+Utility        0   1   0   3   0   1   2   2  17
+PERCAT Application  n=18 recall 14/18 precision 14/34
+PERCAT Floppy       n=18 recall 2/18 precision 2/5
+PERCAT Games        n=23 recall 15/23 precision 15/19
+PERCAT Graphic      n=14 recall 3/14 precision 3/8
+PERCAT Hardware     n=6 recall 0/6 precision 0/2
+PERCAT Music        n=9 recall 1/9 precision 1/4
+PERCAT Printer      n=7 recall 0/7 precision 0/5
+PERCAT Programming  n=13 recall 6/13 precision 6/10
+PERCAT Utility      n=26 recall 17/26 precision 17/47
+BALANCED 0.331
+DELTA 0.00 correct 58 active 56
+DELTA 0.25 correct 56 active 54
+DELTA 0.50 correct 54 active 54
+DELTA 0.75 correct 57 active 49
+DELTA 1.00 correct 53 active 44
+DELTA 1.25 correct 52 active 41
+DELTA 1.50 correct 48 active 36
+DELTA 1.75 correct 38 active 21
+DELTA 2.00 correct 34 active 15
+DELTA 2.50 correct 26 active 5
+DELTA 3.00 correct 23 active 2
+ETA 1 0.1583 lineIntervals | Standard line-number interval | defined 134
+ETA 2 0.0276 lineIntervals | Line-sequence deviations per gap | defined 134
+ETA 3 0.1404 commandClassification | Universal commands per token | defined 134
+ETA 4 0.1244 commandClassification | Machine-specific commands per token | defined 134
+ETA 5 0.1465 commandClassification | Machine-specific share of classified commands | defined 134
+ETA 6 0.0956 controlFlowMetrics | Loop body length (avg statements) | defined 121
+ETA 7 0.1290 controlFlowMetrics | Loop nesting depth (avg) | defined 121
+ETA 8 0.0921 controlFlowMetrics | Branching width (avg per IF-chain) | defined 118
+ETA 9 0.0607 controlFlowMetrics | Jump distance (avg lines) | defined 97
+ETA 10 0.1540 controlFlowMetrics | Loops per line | defined 134
+ETA 11 0.2274 controlFlowMetrics | IF-chains per line | defined 134
+ETA 12 0.2752 controlFlowMetrics | Jump targets per line | defined 134
+ETA 13 0.1000 arithmeticOperators | Operator '*' relative frequency | defined 134
+ETA 14 0.1230 arithmeticOperators | Operator '+' relative frequency | defined 134
+ETA 15 0.0965 arithmeticOperators | Operator '-' relative frequency | defined 134
+ETA 16 0.1982 arithmeticOperators | Operator '=' relative frequency | defined 134
+ETA 17 0.0864 arithmeticOperators | Operator '^' relative frequency | defined 134
+ETA 18 0.0684 arithmeticOperators | Operator '/' relative frequency | defined 134
+ETA 19 0.1384 numericConstants | Relative constant frequency | defined 134
+ETA 20 0.1682 numericConstants | Fractional share of constants | defined 133
+ETA 21 0.1498 numericConstants | Negative share of constants | defined 133
+ETA 22 0.0000 errorsAndComments | Duplicate line-number errors per line | defined 134
+ETA 23 0.0507 errorsAndComments | Average comment length | defined 120
+ETA 24 0.0737 layoutAndSpacing | Spaces per token | defined 134
+ETA 25 0.0786 layoutAndSpacing | Long blank sequences per line | defined 134
+ETA 26 0.0000 layoutAndSpacing | Tabs per line | defined 134
+ETA 27 0.0521 layoutAndSpacing | Indented lines per line | defined 134
+ETA 28 0.1802 layoutAndSpacing | Padded share of operators | defined 133
+ETA 29 0.2389 variableMetrics | Variable instances per token | defined 134
+ETA 30 0.2085 variableMetrics | String share of variable instances | defined 131
+ETA 31 0.1817 variableMetrics | Distinct names per variable instance | defined 131
+ETA 32 0.2442 variableMetrics | String share of distinct names | defined 131
+ETA 33 0.1718 stringLiterals | Relative string frequency | defined 134
+ETA 34 0.2446 stringLiterals | Average string length | defined 125
+ETA 35 0.1965 stringLiterals | Shortest string length | defined 125
+ETA 36 0.2758 stringLiterals | Longest string length | defined 125
+ETA 37 0.0698 petsciiGraphics | PETSCII graphics frequency | defined 134
+ETA 38 0.2248 documentation | Remarks per line | defined 134
+ETA 39 0.3990 ioDeviceTracking | I/O device commands per token | defined 134
+ETA 40 0.1986 codeDensity | ':' delimiters per line | defined 134
+ETA 41 0.1023 dataPayloadVolume | DATA payload share of tokens | defined 134
+ETA 42 0.1862 dataPayloadVolume | Numeric share of DATA payload | defined 93
+ETA 43 0.2096 subroutineMapping | Distinct GOSUB targets per line | defined 134
+ETA 44 0.1536 memoryManipulation | POKE/PEEK/SYS arguments per token | defined 134
+ETA 45 0.0528 interruptHijacking | Interrupt vectors referenced | defined 134
+ETA 46 0.0932 pointerRelocation | Zero-page pointers referenced | defined 134
+ETA 47 0.3399 vicDisplayMapping | VIC-II addresses referenced | defined 134
+ETA 48 0.1082 hexDataParsing | Hexadecimal string parsing | defined 134
+ETA 49 0.0363 bcdConversion | BCD conversion | defined 134
+ETA 50 0.0312 selfDestructWipe | Self-destruct memory wipe | defined 134
+ETA 51 0.2388 naturalLanguageInversion | Perspective inversion (I/YOU/MY/YOUR strings) | defined 134
+ETA 52 0.1430 sentinelArrayScanning | Sentinel pre-scan before DIM | defined 134
+ETA 53 0.0979 soundTeletypeText | Sound-synchronised teletype | defined 134
+ETA 54 0.0932 matrixPerimeterOffsets | Matrix perimeter offsets (39/40/41) | defined 134
+ETA 55 0.0000 restoreRunChaining | RESTORE:RUN chaining | defined 134
+ETA 56 0.3748 sidSynthesis | SID register access | defined 134
+ETA 57 0.1867 ciaClockSync | CIA register access | defined 134
+ETA 58 0.0000 checksumDataLoading | Checksum DATA loading | defined 134
+ETA 59 0.1323 lineBreakBuffer | Line-break buffer (MID$) | defined 134
+ETA 60 0.3232 userportInterfacing | Userport access | defined 134
+ETA chance (K-1)/(N-1) = 0.0602
+NORM single-program values at centre or rim 4232/7867 = 0.538 ; spread s_j+s0 range 0.262-0.742 ; s0 0.2618
+NORM category-average values at centre or rim 99/540 = 0.183
+EXAMPLE Space Invaders: Games 70.0% d=22.5; Graphic 11.5% d=26.1; Utility 6.9% d=27.1; Hardware 4.2% d=28.2; Music 3.5% d=28.5; Floppy 2.1% d=29.6; Printer 0.7% d=31.8; Programming 0.6% d=32.0; Application 0.5% d=32.3; 
+EXAMPLE held out: Games/space invaders, training programs 133
+EXAMPLE pull spoke 56: +2.05 (games penalty 0.81, position 1.00)
+EXAMPLE pull spoke 47: +1.83 (games penalty 0.60, position 1.00)
+EXAMPLE pull spoke 57: +1.67 (games penalty 1.70, position 1.00)
+EXAMPLE pull spoke 34: +1.15 (games penalty 0.82, position 1.00)
+EXAMPLE pull spoke 36: +1.15 (games penalty 0.71, position 1.00)
+EXAMPLE pull spoke 51: +1.02 (games penalty 0.46, position 1.00)
+EXAMPLE push spoke 11: -0.42 (games penalty 0.78, position 0.03)
+EXAMPLE push spoke 14: -0.44 (games penalty 0.66, position 0.05)
+EXAMPLE push spoke 12: -0.45 (games penalty 0.70, position 0.03)
+EXAMPLE push spoke 40: -0.47 (games penalty 0.72, position 0.06)
+EXAMPLE metrics lines 834 tokens 10072 dataTokens 7624 remarks 4 gosubTargets [55, 40, 58]
+TEST New BASIC Programs: 3/23 top1 (wilson 0.045-0.321), top3 10/23; lexer-clean 23/23 (errors 0); per category Application 2/3, Floppy 0/2, Games 1/2, Graphic 0/5, Music 0/1, Utility 0/10
+TEST New BASIC Programs (other sources): 11/38 top1 (wilson 0.170-0.448), top3 21/38; lexer-clean 36/38 (errors 2); per category Application 0/2, Floppy 3/4, Games 3/4, Graphic 3/6, Hardware 0/1, Music 0/6, Printer 0/4, Programming 0/7, Utility 2/4
+LEXER corpus: 149/159 files without lexical errors, 676 errors in total
+PARSER corpus: 1 files with syntax errors, 2 syntax errors in total
+TIME analyse one program: 21 ms on average (first 40)
