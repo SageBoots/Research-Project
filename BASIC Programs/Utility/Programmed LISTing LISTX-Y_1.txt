@@ -1,0 +1,10 @@
+63000 rem list xy
+63001 rem ========
+63002 rem
+63010 fori=0to45:poke828+i,peek(50707+i):next
+63020 poke845,252:poke856,251
+63030 fori=0to120:poke874+i,peek(50889+i):next
+63040 poke896,254:poke900,253:poke935,19:poke949,96
+63050 poke252,x/256:poke251,x-256*peek(252)
+63060 poke254,y/256:poke253,y-256*peek(254)
+63070 sys828:return

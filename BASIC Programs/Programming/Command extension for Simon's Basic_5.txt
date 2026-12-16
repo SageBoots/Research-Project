@@ -1,0 +1,16 @@
+30 rem ********************************t
+31 rem * joy *
+32 rem ********************************
+33 rem * supplement to Simon's Basic *
+34 rem * format: ($64)qn *
+35 rem * sets ($64)qstickport *
+36 rem * > example: ($64)q1 (for port1)*
+37 rem * ($64)q2 (for port2)*
+38 rem ********************************
+39 k=0:print"{down}{rvon} joy {rvof} ?checksum ";
+40 fori=$bfe3 to $bff1:read j:poke i,j:k=k+j:next
+41 data32,115,,32,6,129,138,41,1,141
+42 data213,136,76,42,130
+43 poke$88da,111:poke$88fc,16
+44 poke$8764,226:poke$8765,191
+45 ifk=1232thenprint"ok":($64)g:print"error"

@@ -1,0 +1,12 @@
+63100 rem print lines 100*a to 100*a+4
+63105 rem
+63110 gosub63000:printchr$(147);
+63120 x=0
+63130 getx$:ifx$=""then63130
+63140 ifx$=chr$(13)then63200
+63150 ifx$<>chr$(17)then63120
+63160 y=x+4:gosub63050:printchr$(145);
+63170 x=x+100:ifx>63999thenx=0:goto63130
+63180 i=peek(781)+256*peek(780):ifi<y+1ori>x+4thenx=int(i/100)*100
+63190 goto63130
+63200 return

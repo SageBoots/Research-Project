@@ -1,0 +1,11 @@
+5 remtool-kit
+10 poke183,8:rem length of the file name
+20 poke185,0:rem secondary address
+30 poke186,0:rem device address (8 for floppy)
+40 poke187,peek(43)+5:poke188,peek(44):rem pointer to filename
+50 poke193,16:poke194,192:rem hi- and low byte start address
+60 poke174,151:poke175,200:rem hi- and low byte end address +1
+70 sys62954:rem to the save routine
+80 rem load with load "tool-kit", 1.1 (.8.1 for floppy)
+Enter 90 rem after loading new
+Activate 95 rem with sys 51100 tool-kit

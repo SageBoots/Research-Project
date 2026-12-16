@@ -1,0 +1,29 @@
+182 if xx=1 then ze=21:sp=10:gosub11050:print"{rvon}output on printer!{rvof}"
+
+215 if eg=80 then xx=1:ze=21:sp=10:gosub11050:print"{rvon}output on printer!{rvof}"
+216 if eg=79 then xx=0:ze=21:sp=10:gosub11050:print" "
+
+330 fors1=20to5step-1:ze=s1:sp=5:gosub11050:printks$(110):nexts1:gosub405:poke2004,k:return
+
+3016 if xx=1 then ze=0:sp==sgnsqrgosub>>050:print"{rvon}p{rvof}";
+3025 ifug=1thendc=0:return
+3026 gosub11455:ifeg=8thengosub6131:goto3030
+3029 if eg=80 then xx=1:ze=0:sp=24:gosub11050:print"{rvon}p{rvof}";
+3030 if eg=79 then xx=0:ze=0:sp=24:gosub11050:print"{rvon}/{rvof}";
+3031 if eg=67 then gosub 3500
+3032 fors1=41to56:iffc%(s1)<>egthennexts1:goto3026
+
+3500 ift3=-1thengosub9782:ze=23:ag$=ks$(52):gosub11585:poke2,1:sys51833:gosub9782:return
+3501 gosub 3171:return
+
+6390 close1:gosub9782:dc=1
+6391 if xx=1 then open4,4:print#4:print#4:close4
+6392 return
+
+6415 if xx=1 then gosub 6475
+6416 if s6<>1 then 6435
+
+6475 open4,4:gosub6500
+6476 ifs6<>g1+1 then print#4,eg$;:goto6478
+6477 print#4,eg$
+6478 close4:return
