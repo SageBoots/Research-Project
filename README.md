@@ -4,11 +4,14 @@ A Java desktop tool for analysing Commodore 64 (and VIC-20) BASIC V2 program lis
 
 COS700 Honours research project (Digital History).
 
+![Main window: a program's radar chart, its data points and its source code](docs/images/main-window.png)
+
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
 | `C64 BASIC compiler/` | The Java source code (lexer, parser, analyzer, GUI) |
+| `docs/images/` | Screenshots used in this README |
 | `BASIC Programs/` | The main corpus, one folder per category (Games, Utility, Graphic, ...) |
 | `New BASIC Programs/` | Additional listings for testing |
 | `New BASIC Programs (other sources)/` | Listings from other magazines and books |
@@ -37,14 +40,32 @@ On Windows, use the same commands in Command Prompt or PowerShell.
 ### Using the GUI
 
 1. **Open** a BASIC listing (`.txt`), or type or paste one into the editor.
-2. Click **Analyze** to tokenise and parse it. Lexical and syntax errors are underlined in the editor, and the metrics appear in the analysis panel.
+2. Click **Analyze** to tokenise and parse it. Lexical and syntax errors are underlined in the editor. The **Tokens**, **Errors**, **XML** and **Analysis** tabs show the results.
 3. Use **Options** to choose which analysis criteria are included.
-4. Click **Radar Chart** to compare programs, categories or authors from the corpus. Charts can be saved as **PNG + CSV**.
+4. Click **Radar Chart** to plot the program's 60 data points. Add other programs, categories or authors to compare them, as an overlay or side by side. **Save PNG + CSV** exports the chart and its values.
 5. **Export XML** saves the token stream of the current program.
 
-### Category prediction (optional)
+Press **F1** in the program for a list of keyboard shortcuts.
 
-The category profiler and the "Determine Program Type" feature are switched off by default. To turn them on, start the GUI with:
+### Predicting a program's category
+
+In the Radar Chart panel, click **Predict category** to see which corpus category (Games, Utility, Graphic, ...) the current program fits best. Each category's probability is shown, along with the program's chart against the closest category.
+
+![Predict category: Space Invaders is predicted as Games at 70%](docs/images/predict-category.png)
+
+**Loop the corpus** (or press **L**) steps through every program in the corpus and predicts each one. Each program is judged by a model trained without its own listing, and the panel keeps a running score of correct predictions.
+
+![Corpus loop: each program is predicted in turn](docs/images/corpus-loop.png)
+
+### Comparing categories
+
+Select several categories and choose **Side by side** to see how their average profiles differ.
+
+![Average radar profile of each corpus category](docs/images/categories-side-by-side.png)
+
+### Category profiler (optional)
+
+The older category profiler and its **Determine Program Type** button are switched off by default. To turn them on, start the GUI with:
 
 ```bash
 java -Dc64.profiler=true MainGUI
