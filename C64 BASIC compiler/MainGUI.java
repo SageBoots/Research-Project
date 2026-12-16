@@ -274,7 +274,6 @@ public class MainGUI extends JFrame
                     String xml = AnalyzerRunner.readXML();
                     List<LexicalError> errors = AnalyzerRunner.getLexicalErrors();
                     String style = AnalyzerRunner.runStyleAnalysis(analysisConfig);
-                    // Explicit in-program credit only (REM/PRINT header "by NAME" etc.) --
                     // the banner only appears when the author is actually named in the source.
                     List<String> authors;
                     try {

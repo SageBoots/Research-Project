@@ -32,9 +32,7 @@ public class Parser
     private final Deque<OpenLoop> loopStack = new ArrayDeque<>();
     private long eventSequence = 0;
 
-    // Loops closed by a NEXT inside an IF...THEN branch. At run time such a NEXT only
-    // continues the loop when the condition holds; a later NEXT for the same loop is its
-    // real end, so it extends the recorded body instead of closing some outer loop.
+    // Loops closed by a NEXT inside an IF...THEN branch.
     private final List<OpenLoop> conditionallyClosed = new ArrayList<>();
 
     // IF nesting: depth of the IF whose branch is being parsed (0 = not inside an IF), and
@@ -75,23 +73,19 @@ public class Parser
             }
             catch (SyntaxError e)
             {
-                // Panic-mode recovery: note the error, skip to the next line and carry on, so
-                // one bad line (often a transcription slip in a printed listing) doesn't lose
-                // the metrics for the whole program.
+                // Panic-mode recovery
                 syntaxErrors.add(e.getMessage());
                 ifDepth = 0;
                 while (!isAtEnd() && !isLineStart()) advance();
             }
         }
-        // Loops still open at EOF (an unterminated FOR) are simply not counted -- only
-        // well-matched FOR/NEXT pairs contribute to the averages.
     }
 
     private void parseLine(SyntaxNode parent) throws SyntaxError
     {
         if (!isLineStart())
         {
-            advance(); // defensive recovery: never spin forever on unexpected input
+            advance(); // defensive recovery
             return;
         }
 
@@ -121,7 +115,7 @@ public class Parser
 
     private void parseStatement(SyntaxNode parent) throws SyntaxError
     {
-        globalStatementCounter++;
+        ++globalStatementCounter;
 
         String kw = keywordOrNull();
         if ("FOR".equals(kw)) { parseFor(parent); return; }
@@ -156,8 +150,7 @@ public class Parser
             skipExpressionUntil(node, Set.of());
         }
 
-        // C64 semantics: a FOR on a variable that already has an open loop replaces that
-        // loop (and abandons any loops opened inside it) instead of nesting a new one.
+
         OpenLoop existing = findOpenLoop(varName);
         if (existing != null)
         {
@@ -221,8 +214,7 @@ public class Parser
         // otherwise NEXT WITHOUT FOR: nothing to close
     }
 
-    /** NEXT name: that loop (abandoning loops opened inside it), or a later end for a loop a
-     *  conditional NEXT already closed. A name with no loop at all closes nothing. */
+    // NEXT name
     private void closeNamedLoop(String name, boolean conditional)
     {
         OpenLoop open = findOpenLoop(name);
@@ -249,8 +241,7 @@ public class Parser
         return null;
     }
 
-    /** C64 BASIC only distinguishes the first two characters of a name (plus its $ or % type),
-     *  so COUNT and CO are the same loop variable. */
+    // C64 BASIC only distinguishes the first two characters of a name (plus its $ or % type)
     private static boolean sameVariable(String a, String b)
     {
         return a != null && b != null && significantName(a).equals(significantName(b));
@@ -301,9 +292,6 @@ public class Parser
 
     private int currentBodyLength(OpenLoop loop)
     {
-        // globalStatementCounter was already bumped for the NEXT statement itself when
-        // this is called (parseStatement increments before dispatch), so back it out to
-        // measure only what's strictly between the FOR and this NEXT.
         return Math.max(0, (globalStatementCounter - 1) - loop.statementCountAtOpen);
     }
 
@@ -335,8 +323,6 @@ public class Parser
                 else if (!isAtEnd() && !isLineStart() && !isSymbol(":")) parseStatement(node);
             }
 
-            // Everything else up to the end of the line only runs when the condition holds,
-            // so it belongs to this IF's branch; an IF found here nests one level deeper.
             while (isSymbol(":"))
             {
                 advance();
@@ -349,7 +335,7 @@ public class Parser
             ifDepth = enclosingDepth;
         }
 
-        // The outermost IF records its chain's width: how deep the IF nesting went.
+        // How deep the IF nesting went.
         if (depth == 1) branchWidths.add(chainDepth);
     }
 
@@ -390,10 +376,6 @@ public class Parser
 
     private void parseOnGoto(SyntaxNode parent) throws SyntaxError
     {
-        // ON <expr> GOTO/GOSUB n1,n2,... -- each target is its own jump-distance sample.
-        // Not one of the four requested metrics on its own, but GOTO/GOSUB with multiple
-        // targets is common enough in this corpus that skipping it would silently under-
-        // count jump distances on real programs, so it's folded into the same bookkeeping.
         SyntaxNode node = new SyntaxNode(nodeId++, "ON_STMT", false);
         parent.addChild(node);
         matchKeyword(node, "ON");
@@ -454,8 +436,7 @@ public class Parser
         if (currentTokenIndex == 0) return true;
         Token prev = tokens.get(currentTokenIndex - 1);
 
-        // With source line information, a line starts exactly where a line number is the
-        // first token on its physical line.
+        // A line starts exactly where a line number is the first token on its physical line.
         if (t.getLine() >= 0 && prev.getLine() >= 0) return t.getLine() != prev.getLine();
 
         // Fallback for token streams without line information: guess from the previous token.
